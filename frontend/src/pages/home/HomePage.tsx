@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import gsap from 'gsap';
 import { Navbar } from '../../features/navbar/infrastructure/components/Navbar';
 import { HeroContent } from '../../features/hero/infrastructure/components/HeroContent';
@@ -11,8 +11,14 @@ import { PixelTransition } from '../../shared/infrastructure/components/PixelTra
 import { AboutMe } from '../../features/about/infrastructure/components/AboutMe/AboutMe';
 import { Career } from '../../features/career/infrastructure/components/Career';
 import { Contact } from '../../features/contact/infrastructure/components/Contact';
+import { XylophoneSandbox } from '../../features/hero/infrastructure/components/XylophoneHero';
 
 export const HomePage = () => {
+  const [isSandbox] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('sandbox') === 'xylophone';
+  });
+
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const heroImgContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -87,6 +93,10 @@ export const HomePage = () => {
       hero.removeEventListener('mouseleave', handlePointerLeave);
     };
   }, []);
+
+  if (isSandbox) {
+    return <XylophoneSandbox />;
+  }
 
   return (
     <div className="page-wrapper" style={{ backgroundColor: '#000000', minHeight: '100vh' }}>
