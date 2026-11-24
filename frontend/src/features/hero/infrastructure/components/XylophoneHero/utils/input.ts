@@ -23,7 +23,7 @@ export class Input {
   private static dragPrevY = 0
   private static dragAxis: "none" | "x" | "y" = "none"
 
-  private static target: HTMLElement | Window | null = null
+  private static container: HTMLElement | null = null
 
   /* -------------------------------- handlers -------------------------------- */
   private static readonly onMouseMove = (e: MouseEvent) => this.onMove(e)
@@ -65,37 +65,32 @@ export class Input {
     this.dragPrevY = touch.clientY
   }
 
-  /* ---------------------------------- main ---------------------------------- */
-  static init(container?: HTMLElement | Window) {
-    this.destroy()
-    this.target = container || window
-    const target = this.target
-
-    target.addEventListener("pointermove", this.onMouseMove as EventListener)
-    target.addEventListener("wheel", this.onWheel as EventListener, { passive: true })
-    target.addEventListener("touchstart", this.onTouchStart as EventListener, { passive: true })
-    target.addEventListener("touchmove", this.onTouchMove as EventListener, { passive: true })
+  private static readonly onTouchEnd = () => {
+    this.dragAxis = "none"
   }
 
-  static destroy() {
-    if (!this.target) return
-    this.target.removeEventListener("pointermove", this.onMouseMove as EventListener)
-    this.target.removeEventListener("wheel", this.onWheel as EventListener)
-    this.target.removeEventListener("touchstart", this.onTouchStart as EventListener)
-    this.target.removeEventListener("touchmove", this.onTouchMove as EventListener)
-    this.target = null
-    this.hasPointer = false
-    this.deltaScrollY = 0
+  /* --------------------------------- public --------------------------------- */
+  static init(container?: HTMLElement) {
+    this.destroy()
+    this.container = container || null
+    this.resize()
+
+    document.addEventListener("mousemove", this.onMouseMove, { passive: true })
+    document.addEventListener("pointermove", this.onMouseMove, { passive: true })
+    document.addEventListener("wheel", this.onWheel, { passive: true })
+    document.addEventListener("touchstart", this.onTouchStart, { passive: true })
+    document.addEventListener("touchmove", this.onTouchMove, { passive: true })
+    document.addEventListener("touchend", this.onTouchEnd, { passive: true })
+    document.addEventListener("touchcancel", this.onTouchEnd, { passive: true })
   }
 
   static resize() {
-    if (this.target && this.target !== window && (this.target as HTMLElement).getBoundingClientRect) {
-      const rect = (this.target as HTMLElement).getBoundingClientRect()
-      this.invViewportWidth = rect.width ? 1 / rect.width : (Properties.viewportWidth ? 1 / Properties.viewportWidth : 0)
-      this.invViewportHeight = rect.height ? 1 / rect.height : (Properties.viewportHeight ? 1 / Properties.viewportHeight : 0)
+    if (this.container && this.container.clientWidth && this.container.clientHeight) {
+      this.invViewportWidth = 1 / this.container.clientWidth
+      this.invViewportHeight = 1 / this.container.clientHeight
     } else {
-      this.invViewportWidth = Properties.viewportWidth ? 1 / Properties.viewportWidth : 0
-      this.invViewportHeight = Properties.viewportHeight ? 1 / Properties.viewportHeight : 0
+      this.invViewportWidth = 1 / (Properties.viewportWidth || window.innerWidth || 1)
+      this.invViewportHeight = 1 / (Properties.viewportHeight || window.innerHeight || 1)
     }
   }
 
@@ -103,24 +98,32 @@ export class Input {
     this.deltaScrollY = 0
   }
 
-  /* --------------------------------- private -------------------------------- */
-  private static onMove(e: MouseEvent | Touch) {
-    this.hasPointer = true
-    this.normalizeCoords(e.clientX, e.clientY)
+  static destroy() {
+    document.removeEventListener("mousemove", this.onMouseMove)
+    document.removeEventListener("pointermove", this.onMouseMove)
+    document.removeEventListener("wheel", this.onWheel)
+    document.removeEventListener("touchstart", this.onTouchStart)
+    document.removeEventListener("touchmove", this.onTouchMove)
+    document.removeEventListener("touchend", this.onTouchEnd)
+    document.removeEventListener("touchcancel", this.onTouchEnd)
+    this.container = null
+    this.hasPointer = false
+    this.deltaScrollY = 0
   }
 
-  private static normalizeCoords(clientX: number, clientY: number) {
-    if (this.target && this.target !== window && (this.target as HTMLElement).getBoundingClientRect) {
-      const rect = (this.target as HTMLElement).getBoundingClientRect()
-      const x = clientX - rect.left
-      const y = clientY - rect.top
-      const width = rect.width || Properties.viewportWidth || 1
-      const height = rect.height || Properties.viewportHeight || 1
-      this.mouseXY.set((x / width) * 2 - 1, -(y / height) * 2 + 1)
-      this.mouseScreenXY.set(x / width, 1 - y / height)
-    } else {
-      this.mouseXY.set(clientX * this.invViewportWidth * 2 - 1, -(clientY * this.invViewportHeight * 2 - 1))
-      this.mouseScreenXY.set(clientX * this.invViewportWidth, 1 - clientY * this.invViewportHeight)
+  /* -------------------------------- internal -------------------------------- */
+  private static onMove(e: MouseEvent | Touch) {
+    let clientX = e.clientX
+    let clientY = e.clientY
+
+    if (this.container) {
+      const rect = this.container.getBoundingClientRect()
+      clientX = e.clientX - rect.left
+      clientY = e.clientY - rect.top
     }
+
+    this.mouseXY.set(clientX * this.invViewportWidth * 2 - 1, 1 - clientY * this.invViewportHeight * 2)
+    this.mouseScreenXY.set(clientX * this.invViewportWidth, 1 - clientY * this.invViewportHeight)
+    this.hasPointer = true
   }
 }

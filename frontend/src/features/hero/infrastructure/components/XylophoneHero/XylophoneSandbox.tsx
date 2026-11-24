@@ -7,7 +7,13 @@ export const XylophoneSandbox = () => {
   const [disposeInfo, setDisposeInfo] = useState<string | null>(null)
 
   useEffect(() => {
-    // Expose helpers for tests
+    // Expose helpers for tests only in DEV or sandbox
+    const isDevOrSandbox =
+      import.meta.env.DEV ||
+      (typeof window !== "undefined" && window.location.search.includes("sandbox=xylophone"))
+
+    if (!isDevOrSandbox) return
+
     (window as unknown as {
       __unmountXylophone?: () => void
       __mountXylophone?: () => void
@@ -31,6 +37,14 @@ export const XylophoneSandbox = () => {
       __mountXylophone?: () => void
       __isLoaded?: () => boolean
     }).__isLoaded = () => loaded
+
+    return () => {
+      if (typeof window !== "undefined") {
+        delete (window as unknown as { __unmountXylophone?: () => void }).__unmountXylophone
+        delete (window as unknown as { __mountXylophone?: () => void }).__mountXylophone
+        delete (window as unknown as { __isLoaded?: () => boolean }).__isLoaded
+      }
+    }
   }, [loaded])
 
   return (

@@ -28,17 +28,32 @@ export const XylophoneHero = ({
     })
     appRef.current = app
 
-    // expose for diagnostic and testing
-    if (typeof window !== "undefined") {
+    // expose for diagnostic and testing only in DEV or ?sandbox=xylophone
+    const isDevOrSandbox =
+      import.meta.env.DEV ||
+      (typeof window !== "undefined" && window.location.search.includes("sandbox=xylophone"))
+
+    if (isDevOrSandbox && typeof window !== "undefined") {
       (window as unknown as { __XYLOPHONE_APP__?: XylophoneApp }).__XYLOPHONE_APP__ = app
     }
 
     return () => {
+      const infoBefore = app.getRendererInfo()
       app.dispose()
-      appRef.current = null
-      if (typeof window !== "undefined") {
+      const infoAfter = app.getRendererInfo()
+      if (isDevOrSandbox && typeof window !== "undefined") {
+        (window as unknown as {
+          __XYLOPHONE_DISPOSE_RECORD__?: {
+            before: unknown
+            after: { memory: { geometries: number; textures: number } }
+          }
+        }).__XYLOPHONE_DISPOSE_RECORD__ = {
+          before: infoBefore,
+          after: infoAfter,
+        }
         delete (window as unknown as { __XYLOPHONE_APP__?: XylophoneApp }).__XYLOPHONE_APP__
       }
+      appRef.current = null
     }
   }, [isMobile, onLoaded])
 

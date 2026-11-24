@@ -1,3 +1,5 @@
+// Fluid solver adapted from Pavel Dobryakov's WebGL-Fluid-Simulation (MIT License).
+// https://github.com/PavelDoGreat/WebGL-Fluid-Simulation
 import {
   FloatType,
   HalfFloatType,
@@ -7,7 +9,7 @@ import {
   type RenderTargetOptions,
   RGBAFormat,
   type ShaderMaterialParameters,
-  Texture,
+  type Texture,
   Vector2,
   Vector3,
   WebGLRenderTarget,
@@ -27,6 +29,9 @@ import { Input } from "../utils/input"
 import { Properties } from "../utils/properties"
 import { RAFCollection } from "../utils/RAFCollection"
 
+/* -------------------------------------------------------------------------- */
+/*                                    types                                   */
+/* -------------------------------------------------------------------------- */
 type TouchPoint = {
   position: Vector2
   prevPosition: Vector2
@@ -45,18 +50,28 @@ type FluidSimOptions = {
   splatForce: number
 }
 
+/** Seconds of pointer stillness before the solve is skipped entirely. */
 const IDLE_SLEEP_AFTER = 2.5
+
+/** Reused for the per-frame pointer delta, so `updatePoint` allocates nothing. */
 const pointerDelta = new Vector2()
 
+/* -------------------------------------------------------------------------- */
+/*                                    utils                                   */
+/* -------------------------------------------------------------------------- */
 function shouldSolveFluid(time: number, lastUserInput: number, sleepAfter: number): boolean {
   return time - lastUserInput <= sleepAfter
 }
 
+/* -------------------------------------------------------------------------- */
+/*                                    main                                    */
+/* -------------------------------------------------------------------------- */
 export class FluidSim {
   point: TouchPoint
   private isRunning = false
   private lastUserInput = 0
 
+  // Private configuration
   private config: {
     simTexelSize: number
     aspect: number
@@ -79,8 +94,10 @@ export class FluidSim {
     pressure: FBO
   }
 
+  // output (shared by reference into consumer materials): the hover-wake velocity field
   uniforms: { velocity: { value: Texture | null } }
 
+  /* -------------------------------- materials ------------------------------- */
   private createPassMaterial(
     fragmentShader: string,
     precisionPrefix: string,
@@ -99,24 +116,21 @@ export class FluidSim {
 
   private createMaterials() {
     const high = FBOHelper.precisionPrefix
+    const medium = FBOHelper.precisionPrefix
     const texelSize = () => ({ u_texelSize: { value: new Vector2() } })
 
     return {
-      clear: this.createPassMaterial(fluidClearFrag, high, {
-        u_tTexture: { value: null },
-        u_value: { value: 0 },
-        u_dt: { value: 1 / 60 },
-      }),
-
       splat: this.createPassMaterial(fluidSplatFrag, high, {
+        ...texelSize(),
         u_tTarget: { value: null },
-        u_aspect: { value: 1 },
-        u_point: { value: new Vector2() },
-        u_color: { value: new Vector3() },
-        u_radius: { value: 1 },
+        u_aspectRatio: { value: 1 },
+        u_splatColor: { value: new Vector3() },
+        u_splatPosition: { value: new Vector2() },
+        u_prevPoint: { value: new Vector2() },
+        u_splatRadius: { value: 1 },
       }),
 
-      curl: this.createPassMaterial(fluidCurlFrag, high, {
+      curl: this.createPassMaterial(fluidCurlFrag, medium, {
         ...texelSize(),
         u_tVelocity: { value: null },
       }),
@@ -125,22 +139,29 @@ export class FluidSim {
         ...texelSize(),
         u_tVelocity: { value: null },
         u_tCurl: { value: null },
-        u_curl: { value: 0 },
+        u_curl: { value: this.config.curlStrength },
         u_dt: { value: 1 / 60 },
       }),
 
-      divergence: this.createPassMaterial(fluidDivergenceFrag, high, {
+      divergence: this.createPassMaterial(fluidDivergenceFrag, medium, {
         ...texelSize(),
         u_tVelocity: { value: null },
       }),
 
-      pressure: this.createPassMaterial(fluidPressureFrag, high, {
+      clear: this.createPassMaterial(fluidClearFrag, medium, {
+        ...texelSize(),
+        u_tTexture: { value: null },
+        u_value: { value: this.config.pressureDissipation },
+        u_dt: { value: 1 / 60 },
+      }),
+
+      pressure: this.createPassMaterial(fluidPressureFrag, medium, {
         ...texelSize(),
         u_tPressure: { value: null },
         u_tDivergence: { value: null },
       }),
 
-      gradientSubtract: this.createPassMaterial(fluidGradientSubtractFrag, high, {
+      gradientSubtract: this.createPassMaterial(fluidGradientSubtractFrag, medium, {
         ...texelSize(),
         u_tPressure: { value: null },
         u_tVelocity: { value: null },
@@ -195,46 +216,58 @@ export class FluidSim {
     this.point.position.copy(Input.mouseScreenXY)
     const point = this.point
 
-    if (time - point.lastUpdate < 1 / 60) return
+    if (time - point.lastUpdate < 0.016) return
 
-    pointerDelta.copy(point.position).sub(point.prevPosition)
-    pointerDelta.x *= this.config.aspect
-    point.prevPosition.copy(point.position)
+    pointerDelta.subVectors(point.position, point.prevPosition)
+    const distance = pointerDelta.length()
 
-    const lenSq = pointerDelta.lengthSq()
-    if (lenSq === 0) return
+    point.velocity += distance * 2
 
-    point.velocity = Math.sqrt(lenSq)
-    point.lastUpdate = time
+    if (distance > 0) {
+      if (distance > 0.001) {
+        this.lastUserInput = time
+      }
 
-    if (time - point.lastSplat < 1 / 60) return
+      const shouldStartNewLine = time - point.lastSplat > 0.15
 
-    this.splat(point.position.x, point.position.y, pointerDelta.x * this.config.splatForce, pointerDelta.y * this.config.splatForce)
-    point.lastSplat = time
-    this.lastUserInput = time
-  }
+      this.materials.splat.uniforms.u_tTarget.value = this.fbos.velocity.read.texture
+      this.materials.splat.uniforms.u_aspectRatio.value = this.config.aspect
+      this.materials.splat.uniforms.u_splatPosition.value.copy(point.position)
+      this.materials.splat.uniforms.u_prevPoint.value.copy(shouldStartNewLine ? point.position : point.prevPosition)
+      this.materials.splat.uniforms.u_splatColor.value
+        .set(pointerDelta.x * this.config.aspect, pointerDelta.y, 0)
+        .multiplyScalar(this.config.splatForce)
+        .multiplyScalar(shouldStartNewLine ? 0 : 1)
+      this.materials.splat.uniforms.u_splatRadius.value = this.config.splatRadius * point.velocity
 
-  splat(x: number, y: number, dx: number, dy: number) {
-    this.materials.splat.uniforms.u_tTarget.value = this.fbos.velocity.read.texture
-    this.materials.splat.uniforms.u_aspect.value = this.config.aspect
-    this.materials.splat.uniforms.u_point.value.set(x, y)
-    this.materials.splat.uniforms.u_color.value.set(dx, dy, 0)
-    this.materials.splat.uniforms.u_radius.value = this.config.splatRadius / 100
+      FBOHelper.render(this.materials.splat, this.fbos.velocity.write)
+      this.fbos.velocity.swap()
 
-    FBOHelper.render(this.materials.splat, this.fbos.velocity.write)
-    this.fbos.velocity.swap()
-  }
-
-  solve() {
-    if (Input.hasPointer) {
-      this.updatePoint()
+      point.lastSplat = time
     }
+
+    point.lastUpdate = time
+    point.prevPosition.copy(point.position)
+    point.velocity *= 0.9
+    point.velocity = Math.min(1, point.velocity)
+  }
+
+  private solve(): void {
+    if (!Properties.gl) return
+
+    this.config.aspect = Properties.globalUniforms.u_resolution.value.x / (Properties.globalUniforms.u_resolution.value.y || 1)
+
+    const savedAutoClear = Properties.gl.autoClear
+    const savedRenderTarget = Properties.gl.getRenderTarget()
+    Properties.gl.autoClear = false
+
+    this.updatePoint()
 
     if (!shouldSolveFluid(Properties.time, this.lastUserInput, IDLE_SLEEP_AFTER)) {
+      Properties.gl.autoClear = savedAutoClear
+      Properties.gl.setRenderTarget(savedRenderTarget)
       return
     }
-
-    this.config.aspect = (Properties.viewportWidth || 1) / (Properties.viewportHeight || 1)
 
     // Compute curl
     this.materials.curl.uniforms.u_texelSize.value.setScalar(this.config.simTexelSize)
@@ -272,7 +305,7 @@ export class FluidSim {
       this.fbos.pressure.swap()
     }
 
-    // Subtract pressure gradient from velocity to make it divergence-free
+    // Subtract pressure gradient from velocity
     this.materials.gradientSubtract.uniforms.u_texelSize.value.setScalar(this.config.simTexelSize)
     this.materials.gradientSubtract.uniforms.u_tPressure.value = this.fbos.pressure.read.texture
     this.materials.gradientSubtract.uniforms.u_tVelocity.value = this.fbos.velocity.read.texture
@@ -288,9 +321,13 @@ export class FluidSim {
     FBOHelper.render(this.materials.advection, this.fbos.velocity.write)
     this.fbos.velocity.swap()
 
+    Properties.gl.autoClear = savedAutoClear
+    Properties.gl.setRenderTarget(savedRenderTarget)
+
     this.uniforms.velocity.value = this.fbos.velocity.read.texture
   }
 
+  /* ---------------------------------- main ---------------------------------- */
   constructor(options: FluidSimOptions) {
     this.config = {
       ...options,
@@ -309,7 +346,7 @@ export class FluidSim {
     this.fbos = this.createFBOs()
     this.materials = this.createMaterials()
 
-    this.uniforms = { velocity: { value: null } }
+    this.uniforms = { velocity: { value: this.fbos.velocity.read.texture } }
 
     this.solve = this.solve.bind(this)
     this.enable()

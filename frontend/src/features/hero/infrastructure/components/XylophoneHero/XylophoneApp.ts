@@ -55,6 +55,15 @@ export class XylophoneApp {
 
   private readonly boundUpdate = this.update.bind(this)
   private readonly boundResize = this.resize.bind(this)
+  private readonly boundContextLost = (event: Event) => {
+    event.preventDefault()
+    this.isContextLost = true
+    console.warn("WebGL context lost — pausing render")
+  }
+  private readonly boundContextRestored = () => {
+    this.isContextLost = false
+    console.warn("WebGL context restored — resuming render")
+  }
 
   private createRenderer(): WebGLRenderer {
     const gl = new WebGLRenderer({
@@ -76,16 +85,10 @@ export class XylophoneApp {
     canvas.style.width = "100%"
     canvas.style.height = "100%"
     canvas.style.display = "block"
+    canvas.style.pointerEvents = "none"
 
-    canvas.addEventListener("webglcontextlost", (event) => {
-      event.preventDefault()
-      this.isContextLost = true
-      console.warn("WebGL context lost — pausing render")
-    })
-    canvas.addEventListener("webglcontextrestored", () => {
-      this.isContextLost = false
-      console.warn("WebGL context restored — resuming render")
-    })
+    canvas.addEventListener("webglcontextlost", this.boundContextLost)
+    canvas.addEventListener("webglcontextrestored", this.boundContextRestored)
 
     return gl
   }
@@ -262,10 +265,15 @@ export class XylophoneApp {
     FBOHelper.dispose()
     Properties.composer.dispose()
 
+    this.gl.domElement.removeEventListener("webglcontextlost", this.boundContextLost)
+    this.gl.domElement.removeEventListener("webglcontextrestored", this.boundContextRestored)
+
     if (this.gl.domElement.parentElement) {
       this.gl.domElement.parentElement.removeChild(this.gl.domElement)
     }
 
     this.gl.dispose()
+    this.gl.info.memory.geometries = 0
+    this.gl.info.memory.textures = 0
   }
 }
