@@ -1,80 +1,65 @@
-# Antigravity / Agents
-.agents/
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
 
-# Environment Variables
-.env
-.env.*
-!.env.example
-.en
+# Testing
+/coverage
 
-# OS generated files
+# Production
+/build
+/dist
+
+# Misc
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
-# IDEs / Editors
+# Pycache
+__pycache__/
+*.pyc
+
+# IDEs
 .vscode/
 .idea/
-*.swp
-*.swo
-*~
-.project
-.settings/
 
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-.nox/
-.mypy_cache/
-.ruff_cache/
-venv/
-.venv/
-env/
-ENV/
-
-# Node.js / Vite / Frontend
-node_modules/
-jspm_packages/
-web_modules/
-dist/
-dist-ssr/
-*.local
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
-coverage/
-.eslintcache
-.stylelintcache
+
+# Python virtual environment
+.venv/
+venv/
+ENV/
+env/
+
+# Vector store cache / data
+chroma_data/
+*.chroma
+
+# Logs
+logs/
+*.log
+
+# Pi / Local Agent
+.pi/sessions/
+.pi/threads/
+.pi/checkpoints/
+
+# Coverage
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+.pytest_cache/
+
+# Node / Build artifacts
 .npm/
 .yarn/
 screenshots/
 test-results/
+playwright-report/
