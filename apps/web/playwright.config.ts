@@ -6,6 +6,7 @@ export default defineConfig({
   testDir: './tests',
   use: {
     channel: 'chrome',
+    baseURL: `http://localhost:${port}`,
   },
   webServer: {
     command: 'npm run dev',

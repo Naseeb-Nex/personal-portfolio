@@ -4,13 +4,14 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const BASE_URL = process.env.BASE_URL || `http://localhost:${process.env.VITE_PORT || 5173}`;
 const SCREENSHOT_DIR = path.resolve(__dirname, '../../screenshots/pixel');
 
 test.describe('Pixel Companion Visual & Performance Verification', () => {
 
   test('3D mode - Desktop 1440x900 - Hero, About, Career (Dark & Light) & Performance', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('http://localhost:5173/?pixel=3d');
+    await page.goto(`${BASE_URL}/?pixel=3d`);
     await page.waitForLoadState('networkidle');
     await page.locator('.preloader-overlay').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(1500);
@@ -55,20 +56,54 @@ test.describe('Pixel Companion Visual & Performance Verification', () => {
     console.log(`Frame Time: ${perfStats.avgFrameTimeMs}ms`);
     console.log(`DPR: ${perfStats.dpr}`);
 
-    // Verify no overlap with phase labels or chat widget
+    // Verify no overlap with phase labels, chat widget, headings, orbit icons, or CTAs
     const companionBox = await companion.boundingBox();
     const chatWidget = page.locator('.chat-widget-loader');
-    const chatBox = await chatWidget.boundingBox();
-
-    if (companionBox && chatBox) {
-      const overlapsChat = !(
-        companionBox.x + companionBox.width < chatBox.x ||
-        companionBox.x > chatBox.x + chatBox.width ||
-        companionBox.y + companionBox.height < chatBox.y ||
-        companionBox.y > chatBox.y + chatBox.height
-      );
-      expect(overlapsChat).toBeFalsy();
+    if (await chatWidget.count() > 0) {
+      const chatBox = await chatWidget.boundingBox();
+      if (companionBox && chatBox) {
+        const overlapsChat = !(
+          companionBox.x + companionBox.width < chatBox.x ||
+          companionBox.x > chatBox.x + chatBox.width ||
+          companionBox.y + companionBox.height < chatBox.y ||
+          companionBox.y > chatBox.y + chatBox.height
+        );
+        expect(overlapsChat).toBeFalsy();
+      }
     }
+
+    // Verify Pixel never overlaps headings, orbit icons, or CTAs
+    const verifyNoOverlap = async () => {
+      const box = await companion.boundingBox();
+      if (!box) return;
+      const selectors = [
+        'h1', 'h2', 'h3',
+        '.about-heading', '.career-title', '.contact-title', '.manifesto-tag',
+        '.circular-badge', '.orbital-ring-container', '.orbital-icon-wrapper',
+        '.theme-toggle-btn'
+      ];
+      for (const sel of selectors) {
+        const items = page.locator(sel);
+        const count = await items.count();
+        for (let i = 0; i < count; i++) {
+          const item = items.nth(i);
+          if (await item.isVisible()) {
+            const itemBox = await item.boundingBox();
+            if (itemBox && itemBox.width > 0 && itemBox.height > 0) {
+              const overlaps = !(
+                box.x + box.width <= itemBox.x ||
+                box.x >= itemBox.x + itemBox.width ||
+                box.y + box.height <= itemBox.y ||
+                box.y >= itemBox.y + itemBox.height
+              );
+              expect(overlaps, `Pixel (${box.x},${box.y}) overlaps ${sel} (${itemBox.x},${itemBox.y})`).toBeFalsy();
+            }
+          }
+        }
+      }
+    };
+
+    await verifyNoOverlap();
 
     // 1. Hero Dark
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '3d-desktop-1440x900-hero-dark.png') });
@@ -112,7 +147,7 @@ test.describe('Pixel Companion Visual & Performance Verification', () => {
 
   test('2D mode - Desktop 1440x900 - Hero, About, Career (Dark & Light) (?pixel=2d)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('http://localhost:5173/?pixel=2d');
+    await page.goto(`${BASE_URL}/?pixel=2d`);
     await page.waitForLoadState('networkidle');
     await page.locator('.preloader-overlay').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(1500);
@@ -160,7 +195,7 @@ test.describe('Pixel Companion Visual & Performance Verification', () => {
 
   test('2D mode - Mobile 390x844 - Hero, About, Career (Dark & Light)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('http://localhost:5173/');
+    await page.goto(`${BASE_URL}/`);
     await page.waitForLoadState('networkidle');
     await page.locator('.preloader-overlay').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(2000);
@@ -207,7 +242,7 @@ test.describe('Pixel Companion Visual & Performance Verification', () => {
 
   test('3D mode - Mobile 390x844 - Hero, About, Career (Dark & Light) (?pixel=3d)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('http://localhost:5173/?pixel=3d');
+    await page.goto(`${BASE_URL}/?pixel=3d`);
     await page.waitForLoadState('networkidle');
     await page.locator('.preloader-overlay').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(2000);
@@ -255,7 +290,7 @@ test.describe('Pixel Companion Visual & Performance Verification', () => {
   test('Reduced motion - Desktop 1440x900 (prefers-reduced-motion: reduce)', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('http://localhost:5173/');
+    await page.goto(`${BASE_URL}/`);
     await page.waitForLoadState('networkidle');
     await page.locator('.preloader-overlay').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(1500);
@@ -273,7 +308,7 @@ test.describe('Pixel Companion Visual & Performance Verification', () => {
 
   test('Click interaction cycles expression and displays speech bubble', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('http://localhost:5173/?pixel=2d');
+    await page.goto(`${BASE_URL}/?pixel=2d`);
     await page.waitForLoadState('networkidle');
     await page.locator('.preloader-overlay').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(1500);
@@ -299,7 +334,7 @@ test.describe('Pixel Companion Visual & Performance Verification', () => {
     });
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('http://localhost:5173/');
+    await page.goto(`${BASE_URL}/`);
     await page.waitForLoadState('networkidle');
     await page.locator('.preloader-overlay').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(1500);
