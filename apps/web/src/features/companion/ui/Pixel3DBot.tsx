@@ -7,7 +7,7 @@ import {
   ledsFor,
   ledLevel,
   type Leds,
-} from "./expressions";
+} from "../model/expressions";
 
 interface Pixel3DBotProps {
   expression: ExpressionName;

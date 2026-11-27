@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { PixelBrain, type BrainSnapshot } from "./brain";
+import { PixelBrain, type BrainSnapshot } from "../model/brain";
 import { Pixel3DBot } from "./Pixel3DBot";
 import { Pixel2DBot } from "./Pixel2DBot";
 import {
   resolvePixelMode,
   persistPixelMode,
   type PixelMode,
-} from "./mode";
+} from "../model/mode";
 import "./PixelCompanion.css";
 
 export const PixelCompanion: React.FC = () => {

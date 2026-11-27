@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Hero } from '../../../widgets/hero';
 import { ThemeToggle } from '../../../features/theme-toggle';
+import { PixelCompanion } from '../../../features/companion';
 import { Manifesto } from '../../../widgets/manifesto';
 import { PixelTransition } from '../../../shared/ui/PixelTransition';
 import { AboutMe } from '../../../widgets/about';
@@ -55,6 +56,7 @@ export const HomePage = () => {
       <AboutMe />
       <Career />
       <Contact />
+      <PixelCompanion />
     </div>
   );
 };

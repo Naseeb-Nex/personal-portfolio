@@ -4,7 +4,7 @@ import {
   eyeGrids,
   ledsFor,
   type Leds,
-} from "./expressions";
+} from "../model/expressions";
 
 interface Pixel2DBotProps {
   expression: ExpressionName;

@@ -39,9 +39,9 @@ export interface BrainSnapshot {
   reducedMotion: boolean;
 }
 
-const BODY_SIZE_DESKTOP = 140; // Desktop companion body bounding box in px
+const BODY_SIZE_DESKTOP = 160; // Desktop companion body bounding box in px
 const BODY_SIZE_MOBILE = 96; // Mobile companion body bounding box in px
-const AVOID_PADDING = 14; // Safety margin around avoid zones
+const AVOID_PADDING = 20; // Safety margin around avoid zones, headings, orbit icons, CTAs
 const SLEEP_TIMEOUT_MS = 20000; // 20s idle -> sleep
 const FAST_SCROLL_VELOCITY = 1.6; // px/ms threshold for dizzy
 
@@ -50,6 +50,7 @@ export class PixelBrain {
   private currentExpression: ExpressionName = "neutral";
   private targets: Map<HTMLElement, PixelTarget> = new Map();
   private observer: IntersectionObserver | null = null;
+  private themeObserver: MutationObserver | null = null;
   private rafScheduled = false;
 
   private currentPos: BrainPosition = { x: 40, y: 120 };
@@ -161,6 +162,19 @@ export class PixelBrain {
       },
       { passive: true }
     );
+
+    if (typeof document !== "undefined") {
+      this.themeObserver = new MutationObserver(() => {
+        this.scheduleRectUpdate();
+        if (this.state === "PERCH" || this.state === "IDLE") {
+          this.perchOnVisibleSection();
+        }
+      });
+      this.themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme", "class"],
+      });
+    }
   }
 
   private initRegistry() {
@@ -199,6 +213,29 @@ export class PixelBrain {
         this.observer?.observe(el);
       }
     });
+
+    // Verify initial targetPos does not collide with avoid rects
+    const avoidRects = this.getAvoidRects();
+    const bSize = this.isMobile ? BODY_SIZE_MOBILE : BODY_SIZE_DESKTOP;
+    const candidateRect = {
+      left: this.targetPos.x,
+      top: this.targetPos.y,
+      right: this.targetPos.x + bSize,
+      bottom: this.targetPos.y + bSize,
+    };
+    const collides = avoidRects.some((avoid) => {
+      return !(
+        candidateRect.right + AVOID_PADDING < avoid.left ||
+        candidateRect.left - AVOID_PADDING > avoid.right ||
+        candidateRect.bottom + AVOID_PADDING < avoid.top ||
+        candidateRect.top - AVOID_PADDING > avoid.bottom
+      );
+    });
+    if (collides) {
+      this.targetPos = this.findSafeFallbackPosition(avoidRects);
+      this.currentPos = { ...this.targetPos };
+      this.notify();
+    }
   }
 
   private scheduleRectUpdate() {
@@ -261,18 +298,41 @@ export class PixelBrain {
     }, 400);
   }
 
+  public getAvoidRects(): DOMRect[] {
+    if (typeof document === "undefined") return [];
+    const avoidSelectors = [
+      '[data-pixel="avoid"]',
+      'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+      '[data-pixel="point"]',
+      '.hero-heading', '.about-heading', '.career-title', '.contact-title', '.manifesto-tag', '.section-title',
+      '.circular-badge', '.orbital-ring-container', '.orbital-icon-wrapper', '[class*="orbit"]',
+      'button', '.theme-toggle-btn', '.creative-btn', 'a[href]', '[role="button"]',
+    ].join(', ');
+
+    const avoidElements = Array.from(document.querySelectorAll<HTMLElement>(avoidSelectors));
+    const rects: DOMRect[] = [];
+
+    avoidElements.forEach((el) => {
+      if (el.closest('.pixel-companion-container')) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        rects.push(rect);
+      }
+    });
+
+    return rects;
+  }
+
   public perchOnVisibleSection() {
     this.scheduleRectUpdate();
-    const avoidRects: DOMRect[] = [];
+    const avoidRects = this.getAvoidRects();
     const candidates: PixelTarget[] = [];
 
     this.targets.forEach((target) => {
       if (target.element.isConnected) {
         target.rect = target.element.getBoundingClientRect();
       }
-      if (target.type === "avoid") {
-        avoidRects.push(target.rect);
-      } else if (target.element.isConnected) {
+      if (target.element.isConnected && target.type !== "avoid") {
         const r = target.rect;
         // Check if inside viewport
         if (r.top < window.innerHeight && r.bottom > 0) {
@@ -291,7 +351,12 @@ export class PixelBrain {
       }
     });
 
-    if (candidates.length === 0) return;
+    if (candidates.length === 0) {
+      const fallback = this.findSafeFallbackPosition(avoidRects);
+      this.targetPos = fallback;
+      this.notify();
+      return;
+    }
 
     // Sort by proximity to upper-middle viewport
     candidates.sort((a, b) => Math.abs(a.rect.top - 150) - Math.abs(b.rect.top - 150));
@@ -308,36 +373,9 @@ export class PixelBrain {
     }
 
     // Fallback: If no candidate perch fits, pick a safe corner that avoids all avoid zones
-    if (this.isMobile) {
-      const bSize = BODY_SIZE_MOBILE;
-      const corners: BrainPosition[] = [
-        { x: window.innerWidth - bSize - 16, y: 60 },
-        { x: 16, y: 60 },
-        { x: 16, y: window.innerHeight - bSize - 32 },
-        { x: window.innerWidth - bSize - 16, y: window.innerHeight - bSize - 32 },
-      ];
-      for (const corner of corners) {
-        const candidateRect = {
-          left: corner.x,
-          top: corner.y,
-          right: corner.x + bSize,
-          bottom: corner.y + bSize,
-        };
-        const collides = avoidRects.some((avoid) => {
-          return !(
-            candidateRect.right + AVOID_PADDING < avoid.left ||
-            candidateRect.left - AVOID_PADDING > avoid.right ||
-            candidateRect.bottom + AVOID_PADDING < avoid.top ||
-            candidateRect.top - AVOID_PADDING > avoid.bottom
-          );
-        });
-        if (!collides) {
-          this.targetPos = corner;
-          this.notify();
-          return;
-        }
-      }
-    }
+    const fallback = this.findSafeFallbackPosition(avoidRects);
+    this.targetPos = fallback;
+    this.notify();
   }
 
   public handleClick() {
@@ -443,14 +481,11 @@ export class PixelBrain {
 
   private pickNextDestination() {
     this.scheduleRectUpdate();
-    const avoidRects: DOMRect[] = [];
+    const avoidRects = this.getAvoidRects();
     const candidates: PixelTarget[] = [];
 
     this.targets.forEach((target) => {
-      if (target.type === "avoid") {
-        avoidRects.push(target.rect);
-      } else if (target.isVisible) {
-        // Mobile plan: perches only on section headings if roving
+      if (target.type !== "avoid" && target.isVisible) {
         if (this.isMobile) {
           const isHeading =
             target.element.tagName === "H1" ||
@@ -467,13 +502,11 @@ export class PixelBrain {
 
     if (candidates.length === 0) {
       if (this.isMobile && this.state !== "PERCH") {
-        // Reset to docked corner only if not currently perched
         this.initDefaultPosition();
       }
       return;
     }
 
-    // Pick random candidate
     const chosen = candidates[Math.floor(Math.random() * candidates.length)];
     const pos = this.calculatePerchPosition(chosen, avoidRects);
 
@@ -493,8 +526,56 @@ export class PixelBrain {
     }
   }
 
+  public findSafeFallbackPosition(avoidRects: DOMRect[]): BrainPosition {
+    const viewW = typeof window !== "undefined" ? window.innerWidth : 1440;
+    const viewH = typeof window !== "undefined" ? window.innerHeight : 900;
+    const bSize = this.isMobile ? BODY_SIZE_MOBILE : BODY_SIZE_DESKTOP;
+
+    const candidatePoints: BrainPosition[] = this.isMobile
+      ? [
+          { x: 16, y: Math.max(16, viewH - bSize - 32) },
+          { x: 16, y: 72 },
+          { x: Math.max(16, viewW - bSize - 16), y: Math.max(16, viewH - bSize - 32) },
+          { x: Math.max(16, viewW - bSize - 72), y: 72 },
+        ]
+      : [
+          { x: Math.max(20, viewW - bSize - 60), y: 160 },
+          { x: 40, y: 160 },
+          { x: Math.max(20, viewW - bSize - 60), y: Math.max(60, viewH - bSize - 60) },
+          { x: 40, y: Math.max(60, viewH - bSize - 60) },
+          { x: Math.max(20, viewW - bSize - 40), y: 240 },
+          { x: 40, y: 240 },
+        ];
+
+    for (const pt of candidatePoints) {
+      const clampedX = Math.max(12, Math.min(viewW - bSize - 12, pt.x));
+      const clampedY = Math.max(60, Math.min(viewH - bSize - 20, pt.y));
+      const candidateRect = {
+        left: clampedX,
+        top: clampedY,
+        right: clampedX + bSize,
+        bottom: clampedY + bSize,
+      };
+      const collides = avoidRects.some((avoid) => {
+        return !(
+          candidateRect.right + AVOID_PADDING < avoid.left ||
+          candidateRect.left - AVOID_PADDING > avoid.right ||
+          candidateRect.bottom + AVOID_PADDING < avoid.top ||
+          candidateRect.top - AVOID_PADDING > avoid.bottom
+        );
+      });
+      if (!collides) {
+        return { x: clampedX, y: clampedY };
+      }
+    }
+
+    return this.isMobile
+      ? { x: 16, y: Math.max(16, viewH - bSize - 32) }
+      : { x: Math.max(20, viewW - bSize - 60), y: 160 };
+  }
+
   /**
-   * Calculates perch coordinate ensuring it never overlaps body text or CTAs (avoid zones).
+   * Calculates perch coordinate ensuring it never overlaps body text, headings, orbit icons, or CTAs.
    */
   private calculatePerchPosition(
     target: PixelTarget,
@@ -505,22 +586,24 @@ export class PixelBrain {
     const viewH = window.innerHeight;
 
     if (this.isMobile) {
-      // Mobile: perch strictly in available header margin above heading
+      const bSize = BODY_SIZE_MOBILE;
+      // Mobile: perch strictly above target or in safe margins with clear gap
       const mobileAttempts: BrainPosition[] = [
-        { x: Math.max(16, viewW - BODY_SIZE_MOBILE - 14), y: 12 },
-        { x: 16, y: 12 },
-        { x: Math.max(16, viewW - BODY_SIZE_MOBILE - 14), y: Math.max(10, r.top - BODY_SIZE_MOBILE - 8) },
-        { x: 16, y: Math.max(10, r.top - BODY_SIZE_MOBILE - 8) },
+        { x: r.left, y: r.top - bSize - AVOID_PADDING },
+        { x: Math.max(16, viewW - bSize - 16), y: r.top - bSize - AVOID_PADDING },
+        { x: 16, y: 72 },
+        { x: Math.max(16, viewW - bSize - 72), y: 72 },
+        { x: 16, y: Math.max(16, viewH - bSize - 32) },
       ];
 
       for (const pt of mobileAttempts) {
-        const clampedX = Math.max(8, Math.min(viewW - BODY_SIZE_MOBILE - 8, pt.x));
-        const clampedY = Math.max(12, Math.min(viewH - BODY_SIZE_MOBILE - 16, pt.y));
+        const clampedX = Math.max(8, Math.min(viewW - bSize - 8, pt.x));
+        const clampedY = Math.max(12, Math.min(viewH - bSize - 16, pt.y));
         const candidateRect = {
           left: clampedX,
           top: clampedY,
-          right: clampedX + BODY_SIZE_MOBILE,
-          bottom: clampedY + BODY_SIZE_MOBILE,
+          right: clampedX + bSize,
+          bottom: clampedY + bSize,
         };
         const collidesWithAvoid = avoidRects.some((avoid) => {
           return !(
@@ -535,32 +618,35 @@ export class PixelBrain {
       return null;
     }
 
+    const bSize = BODY_SIZE_DESKTOP;
     // Potential perch anchor points around target on desktop:
-    // 1. Top right corner / edge
-    // 2. Top left corner / edge
-    // 3. Right margin outside card
-    // 4. Left margin outside card
+    // Placed strictly OUTSIDE target bounding box with AVOID_PADDING gap
     const attempts: BrainPosition[] = [
-      { x: r.right - 40, y: r.top - BODY_SIZE_DESKTOP + 20 },
-      { x: r.left - 40, y: r.top - BODY_SIZE_DESKTOP + 20 },
-      { x: r.right + 16, y: r.top + 10 },
-      { x: r.left - BODY_SIZE_DESKTOP - 16, y: r.top + 10 },
-      { x: r.right - BODY_SIZE_DESKTOP / 2, y: r.bottom - 20 },
+      // Above target with clean margin
+      { x: r.right - bSize, y: r.top - bSize - AVOID_PADDING },
+      { x: r.left, y: r.top - bSize - AVOID_PADDING },
+      // To right of target
+      { x: r.right + AVOID_PADDING, y: r.top },
+      // To left of target
+      { x: r.left - bSize - AVOID_PADDING, y: r.top },
+      // Below target with clean margin
+      { x: r.right - bSize, y: r.bottom + AVOID_PADDING },
+      { x: r.left, y: r.bottom + AVOID_PADDING },
     ];
 
     for (const pt of attempts) {
       // Clamp inside screen bounds
-      const clampedX = Math.max(12, Math.min(viewW - BODY_SIZE_DESKTOP - 12, pt.x));
-      const clampedY = Math.max(60, Math.min(viewH - BODY_SIZE_DESKTOP - 20, pt.y));
+      const clampedX = Math.max(12, Math.min(viewW - bSize - 12, pt.x));
+      const clampedY = Math.max(60, Math.min(viewH - bSize - 20, pt.y));
 
       const candidateRect = {
         left: clampedX,
         top: clampedY,
-        right: clampedX + BODY_SIZE_DESKTOP,
-        bottom: clampedY + BODY_SIZE_DESKTOP,
+        right: clampedX + bSize,
+        bottom: clampedY + bSize,
       };
 
-      // Check collision with all avoid zones
+      // Check collision with all avoid zones, headings, orbit icons, CTAs
       const collidesWithAvoid = avoidRects.some((avoid) => {
         return !(
           candidateRect.right + AVOID_PADDING < avoid.left ||
@@ -589,9 +675,11 @@ export class PixelBrain {
 
   public destroy() {
     if (this.dizzyTimeout) clearTimeout(this.dizzyTimeout);
+    if (this.scrollSettleTimer) clearTimeout(this.scrollSettleTimer);
     if (this.roamTimer) clearTimeout(this.roamTimer);
     if (this.speechTimeout) clearTimeout(this.speechTimeout);
     this.observer?.disconnect();
+    this.themeObserver?.disconnect();
     this.onChangeCallbacks.clear();
   }
 }
