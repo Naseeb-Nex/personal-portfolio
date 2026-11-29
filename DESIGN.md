@@ -219,8 +219,8 @@ Derived from hero capsules:
 
 ## Typography
 Framer-derived typographic scale with high display impact and tight tracking:
-- Existing project fonts: `'Stack Sans Notch'` for brand titles / hero headings, `'Inter'` for UI/body, and `'Geist'` for career/supporting copy. Fallback: sans-serif.
-- *Note on Framer analysis source fonts*: Framer used GT Walsheim Medium for display with Inter Variable for body; our equivalents are Stack Sans Notch / Inter.
+- Trial fonts: Display font `'Mona Sans'` (open-source OFL substitute for Framer's GT Walsheim Medium), body `'Inter'` (Inter Variable with Framer variant set `cv01`, `cv05`, `cv09`, `cv11`, `ss03`, `ss07`, `dlig` and `tabular-nums`), `'Stack Sans Notch'` kept as fallback for display, and `'Geist'` for career/supporting copy. Fallback: sans-serif.
+- *Note on Framer analysis source fonts*: Framer used GT Walsheim Medium for display with Inter Variable for body; our trial equivalents are Mona Sans (primary display) / Stack Sans Notch (fallback display) / Inter Variable (body).
 
 ### Scale Table
 - `display-xxl`: 110px / Weight: 500 / Line-height: 0.85 / Letter-spacing: -5.5px / Largest hero headline

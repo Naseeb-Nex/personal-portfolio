@@ -15,7 +15,7 @@ test.describe('Typography Design Tokens', () => {
       const cs = window.getComputedStyle(el);
       return { fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight };
     });
-    expect(manifestoStyles.fontFamily).toContain('Stack Sans Notch');
+    expect(manifestoStyles.fontFamily).toContain('Mona Sans');
     expect(manifestoStyles.fontSize).toBe('62px'); // --text-display-lg-size
 
     // 2. About Heading (display-lg: 62px)
@@ -25,18 +25,25 @@ test.describe('Typography Design Tokens', () => {
       const cs = window.getComputedStyle(el);
       return { fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight };
     });
-    expect(aboutStyles.fontFamily).toContain('Stack Sans Notch');
+    expect(aboutStyles.fontFamily).toContain('Mona Sans');
     expect(aboutStyles.fontSize).toBe('62px'); // --text-display-lg-size
 
-    // 3. About Body Text (body-lg: 18px)
+    // 3. About Body Text (body-lg: 18px with Framer feature set)
     const aboutBody = page.locator('.about-right p').first();
     await expect(aboutBody).toBeVisible();
     const aboutBodyStyles = await aboutBody.evaluate((el) => {
       const cs = window.getComputedStyle(el);
-      return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
+      return { fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontFeatureSettings: cs.fontFeatureSettings };
     });
     expect(aboutBodyStyles.fontFamily).toContain('Inter');
     expect(aboutBodyStyles.fontSize).toBe('18px'); // --text-body-lg-size
+    expect(aboutBodyStyles.fontFeatureSettings).toContain('"cv01"');
+    expect(aboutBodyStyles.fontFeatureSettings).toContain('"cv05"');
+    expect(aboutBodyStyles.fontFeatureSettings).toContain('"cv09"');
+    expect(aboutBodyStyles.fontFeatureSettings).toContain('"cv11"');
+    expect(aboutBodyStyles.fontFeatureSettings).toContain('"ss03"');
+    expect(aboutBodyStyles.fontFeatureSettings).toContain('"ss07"');
+    expect(aboutBodyStyles.fontFeatureSettings).toContain('"dlig"');
 
     // 4. Career Title (display-lg: 62px)
     const careerTitle = page.locator('.career-title');
@@ -45,7 +52,7 @@ test.describe('Typography Design Tokens', () => {
       const cs = window.getComputedStyle(el);
       return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
     });
-    expect(careerStyles.fontFamily).toContain('Stack Sans Notch');
+    expect(careerStyles.fontFamily).toContain('Mona Sans');
     expect(careerStyles.fontSize).toBe('62px'); // --text-display-lg-size
 
     // 5. Career Copy (supporting: Geist, body-lg: 18px)
@@ -65,8 +72,17 @@ test.describe('Typography Design Tokens', () => {
       const cs = window.getComputedStyle(el);
       return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
     });
-    expect(contactStyles.fontFamily).toContain('Stack Sans Notch');
+    expect(contactStyles.fontFamily).toContain('Mona Sans');
     expect(contactStyles.fontSize).toBe('110px'); // --text-display-xxl-size
+
+    // 7. Career year (tabular-nums)
+    const careerYear = page.locator('.career-info h3').first();
+    await expect(careerYear).toBeVisible();
+    const yearStyles = await careerYear.evaluate((el) => {
+      const cs = window.getComputedStyle(el);
+      return { fontVariantNumeric: cs.fontVariantNumeric };
+    });
+    expect(yearStyles.fontVariantNumeric).toContain('tabular-nums');
 
     // 7. Buttons / CTAs (button: 14px)
     const contactSocial = page.locator('.contact-socials a').first();
