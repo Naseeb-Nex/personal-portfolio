@@ -43,8 +43,9 @@ colors:
     success: "#22c55e"
 typography:
   fontFamily:
-    display: "'Stack Sans Notch', 'Inter', sans-serif"
-    body: "'Inter', 'Geist', -apple-system, BlinkMacSystemFont, sans-serif"
+    display: "'Be Vietnam Pro', system-ui, -apple-system, sans-serif"
+    body: "'Be Vietnam Pro', system-ui, -apple-system, sans-serif"
+    support: "'Be Vietnam Pro', system-ui, -apple-system, sans-serif"
     mono: "monospace"
   scale:
     display-xxl:
@@ -57,13 +58,11 @@ typography:
       fontWeight: 500
       lineHeight: 0.95
       letterSpacing: "-4.25px"
-      fontFeature: "ss02"
     display-lg:
       fontSize: "62px"
       fontWeight: 500
       lineHeight: 1.0
       letterSpacing: "-3.1px"
-      fontFeature: "ss02"
     display-md:
       fontSize: "32px"
       fontWeight: 500
@@ -74,49 +73,41 @@ typography:
       fontWeight: 700
       lineHeight: 1.2
       letterSpacing: "-0.8px"
-      fontFeature: "cv05"
     subhead:
       fontSize: "24px"
       fontWeight: 400
       lineHeight: 1.3
       letterSpacing: "-0.01px"
-      fontFeature: "cv11"
     body-lg:
       fontSize: "18px"
       fontWeight: 400
       lineHeight: 1.3
       letterSpacing: "-0.18px"
-      fontFeature: "cv11"
     body:
       fontSize: "15px"
       fontWeight: 400
       lineHeight: 1.3
       letterSpacing: "-0.15px"
-      fontFeature: "cv11"
     body-sm:
       fontSize: "14px"
       fontWeight: 500
       lineHeight: 1.4
       letterSpacing: "-0.14px"
-      fontFeature: "cv11"
     caption:
       fontSize: "13px"
       fontWeight: 500
       lineHeight: 1.2
       letterSpacing: "-0.13px"
-      fontFeature: "cv11"
     micro:
       fontSize: "12px"
       fontWeight: 400
       lineHeight: 1.2
       letterSpacing: "-0.12px"
-      fontFeature: "cv11"
     button:
       fontSize: "14px"
       fontWeight: 500
       lineHeight: 1.0
       letterSpacing: "-0.14px"
-      fontFeature: "cv11"
 rounded:
   xs: "4px"
   sm: "6px"
@@ -219,22 +210,23 @@ Derived from hero capsules:
 
 ## Typography
 Framer-derived typographic scale with high display impact and tight tracking:
-- Existing project fonts: `'Stack Sans Notch'` for brand titles / hero headings, `'Inter'` for UI/body, and `'Geist'` for career/supporting copy. Fallback: sans-serif.
-- *Note on Framer analysis source fonts*: Framer used GT Walsheim Medium for display with Inter Variable for body; our equivalents are Stack Sans Notch / Inter.
+- Existing project fonts: `'Be Vietnam Pro'` for display, body, and supporting copy (system fallbacks: system-ui, -apple-system, sans-serif). Monospace stays for code (`monospace`).
+- *Note on Framer analysis source fonts*: Framer used GT Walsheim Medium for display with Inter Variable for body; we substitute the owner's chosen open font: Be Vietnam Pro.
 
 ### Scale Table
 - `display-xxl`: 110px / Weight: 500 / Line-height: 0.85 / Letter-spacing: -5.5px / Largest hero headline
-- `display-xl`: 85px / Weight: 500 / Line-height: 0.95 / Letter-spacing: -4.25px / OpenType: `ss02` / Section opener headlines
-- `display-lg`: 62px / Weight: 500 / Line-height: 1.00 / Letter-spacing: -3.1px / OpenType: `ss02` / Sub-section openers
+- `display-xl`: 85px / Weight: 500 / Line-height: 0.95 / Letter-spacing: -4.25px / Section opener headlines
+- `display-lg`: 62px / Weight: 500 / Line-height: 1.00 / Letter-spacing: -3.1px / Sub-section openers
 - `display-md`: 32px / Weight: 500 / Line-height: 1.13 / Letter-spacing: -1.0px / Card titles, smaller display
-- `headline`: 22px / Weight: 700 / Line-height: 1.20 / Letter-spacing: -0.8px / OpenType: `cv05` / Pricing tier headlines, category titles
-- `subhead`: 24px / Weight: 400 / Line-height: 1.30 / Letter-spacing: -0.01px / OpenType: `cv11` / Lead body next to display headlines
-- `body-lg`: 18px / Weight: 400 / Line-height: 1.30 / Letter-spacing: -0.18px / OpenType: `cv11` / Hero subhead, lead paragraphs
-- `body`: 15px / Weight: 400 / Line-height: 1.30 / Letter-spacing: -0.15px / OpenType: `cv11` / Default body, card descriptions
-- `body-sm`: 14px / Weight: 500 / Line-height: 1.40 / Letter-spacing: -0.14px / OpenType: `cv11` / Dense data rows
-- `caption`: 13px / Weight: 500 / Line-height: 1.20 / Letter-spacing: -0.13px / OpenType: `cv11` / Eyebrows, footer columns, meta
-- `micro`: 12px / Weight: 400 / Line-height: 1.20 / Letter-spacing: -0.12px / OpenType: `cv11` / Disclaimer, footnote
-- `button`: 14px / Weight: 500 / Line-height: 1.0 / Letter-spacing: -0.14px / OpenType: `cv11` / Pill buttons
+- `headline`: 22px / Weight: 700 / Line-height: 1.20 / Letter-spacing: -0.8px / Pricing tier headlines, category titles
+- `subhead`: 24px / Weight: 400 / Line-height: 1.30 / Letter-spacing: -0.01px / Lead body next to display headlines
+- `body-lg`: 18px / Weight: 400 / Line-height: 1.30 / Letter-spacing: -0.18px / Hero subhead, lead paragraphs
+- `body`: 15px / Weight: 400 / Line-height: 1.30 / Letter-spacing: -0.15px / Default body, card descriptions
+- `body-sm`: 14px / Weight: 500 / Line-height: 1.40 / Letter-spacing: -0.14px / Dense data rows
+- `caption`: 13px / Weight: 500 / Line-height: 1.20 / Letter-spacing: -0.13px / Eyebrows, footer columns, meta
+- `micro`: 12px / Weight: 400 / Line-height: 1.20 / Letter-spacing: -0.12px / Disclaimer, footnote
+- `button`: 14px / Weight: 500 / Line-height: 1.0 / Letter-spacing: -0.14px / Pill buttons
+*(Note: Framer source reference used OpenType features ss02, cv05, cv11 for Inter/Stack Sans Notch; removed for Be Vietnam Pro).*
 
 ### Typography Principles
 - **Letter-spacing scales with size, hard**: `display-xxl` at -5.5px is ~5% of font size; body sizes scale down to about -1%.
