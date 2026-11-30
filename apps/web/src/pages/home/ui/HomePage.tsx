@@ -4,6 +4,7 @@ import { PixelTransition } from '../../../shared/ui/PixelTransition';
 import { AboutMe } from '../../../widgets/about';
 import { Career } from '../../../widgets/career';
 import { Contact } from '../../../widgets/contact';
+import { Navbar } from '../../../widgets/navbar';
 
 export const HomePage = () => {
 
@@ -18,6 +19,7 @@ export const HomePage = () => {
       }}
     >
       <main className="app-container">
+        <Navbar />
         <Hero />
       </main>
 
