@@ -5,7 +5,7 @@ import {
   HalfFloatType,
   LinearFilter,
   NearestFilter,
-  RawShaderMaterial,
+  type RawShaderMaterial,
   type RenderTargetOptions,
   RGBAFormat,
   type ShaderMaterialParameters,
@@ -100,23 +100,26 @@ export class FluidSim {
   /* -------------------------------- materials ------------------------------- */
   private createPassMaterial(
     fragmentShader: string,
-    precisionPrefix: string,
+    precision: string,
     uniforms: ShaderMaterialParameters["uniforms"],
     defines?: Record<string, unknown>
   ) {
-    return new RawShaderMaterial({
-      vertexShader: precisionPrefix + fluidVert,
-      fragmentShader: precisionPrefix + fragmentShader,
+    return FBOHelper.createRawShaderMaterial({
       uniforms,
-      defines: defines ?? {},
+      vertexShader: fluidVert,
+      fragmentShader,
       depthTest: false,
       depthWrite: false,
+      fragmentShaderPrefix: `precision ${precision} float;\nprecision ${precision} sampler2D;\n`,
+      ...(defines ? { defines } : {}),
     })
   }
 
   private createMaterials() {
-    const high = FBOHelper.precisionPrefix
-    const medium = FBOHelper.precisionPrefix
+    const capabilities = Properties.gl!.capabilities
+    const high = capabilities.getMaxPrecision("highp")
+    const medium = capabilities.getMaxPrecision("mediump")
+
     const texelSize = () => ({ u_texelSize: { value: new Vector2() } })
 
     return {

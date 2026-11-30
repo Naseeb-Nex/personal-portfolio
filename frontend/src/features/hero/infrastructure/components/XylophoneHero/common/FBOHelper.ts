@@ -14,14 +14,21 @@ import blitFrag from "../shaders/postprocessing/blitFrag.glsl?raw"
 import blitVert from "../shaders/postprocessing/blitVert.glsl?raw"
 import { Properties } from "../utils/properties"
 
+/* -------------------------------------------------------------------------- */
+/*                                    main                                    */
+/* -------------------------------------------------------------------------- */
 export class FBOHelper {
   static fsQuad: FullScreenQuad
 
+  // prescision
   static precisionPrefix = ""
 
   static init() {
+    // fullscreen quad used to drive every GPGPU pass
     this.fsQuad = new FullScreenQuad()
-    this.precisionPrefix = `precision ${Properties.gl?.capabilities.precision || 'highp'} float;\n`
+
+    // get precision
+    this.precisionPrefix = `precision ${Properties.gl?.capabilities.precision ?? 'highp'} float;\n`
   }
 
   static render(material: Material, renderTarget: WebGLRenderTarget | null) {
@@ -34,6 +41,7 @@ export class FBOHelper {
     Properties.gl.setRenderTarget(null)
   }
 
+  /* ----------------------------- render targets ----------------------------- */
   static createRenderTarget(width: number, height: number, options?: RenderTargetOptions) {
     return new WebGLRenderTarget(width, height, {
       wrapS: ClampToEdgeWrapping,
@@ -48,18 +56,26 @@ export class FBOHelper {
     })
   }
 
+  /* -------------------------------- materials ------------------------------- */
   static createRawShaderMaterial(
-    options: ShaderMaterialParameters & {
-      fragmentShader: string
-      vertexShader: string
-    }
+    options: ShaderMaterialParameters & { vertexShaderPrefix?: string; fragmentShaderPrefix?: string }
   ) {
-    return new RawShaderMaterial({
-      ...options,
-      defines: options.defines ?? {},
-      vertexShader: this.precisionPrefix + options.vertexShader,
-      fragmentShader: this.precisionPrefix + options.fragmentShader,
-    })
+    const { vertexShaderPrefix, fragmentShaderPrefix, ...rest } = options
+    const _options: ShaderMaterialParameters = {
+      vertexShader: blitVert,
+      fragmentShader: blitFrag,
+      ...rest,
+    }
+
+    _options.vertexShader =
+      (vertexShaderPrefix !== undefined ? vertexShaderPrefix : this.precisionPrefix) +
+      _options.vertexShader
+
+    _options.fragmentShader =
+      (fragmentShaderPrefix !== undefined ? fragmentShaderPrefix : this.precisionPrefix) +
+      _options.fragmentShader
+
+    return new RawShaderMaterial(_options)
   }
 
   static createBlitMaterial() {

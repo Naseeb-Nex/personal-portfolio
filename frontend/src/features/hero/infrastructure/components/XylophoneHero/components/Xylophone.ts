@@ -26,6 +26,10 @@ import { Properties } from "../utils/properties"
 import { buildInstancedGeometry, writeHelixTransforms, type BuiltGeometry } from "./helix"
 import { createHitWorkspace, hitBarIndex, type InstanceAttributes } from "./picking"
 
+/* -------------------------------------------------------------------------- */
+/*                                    utils                                   */
+/* -------------------------------------------------------------------------- */
+/** 1px-tall spectrum ramp the bars sample for their hover tint. */
 function buildGradientTexture(): Texture {
   const width = 256
   const canvas = document.createElement("canvas")
@@ -52,6 +56,9 @@ function buildGradientTexture(): Texture {
   return tex
 }
 
+/* -------------------------------------------------------------------------- */
+/*                                    main                                    */
+/* -------------------------------------------------------------------------- */
 export class Xylophone {
   readonly group = new Group()
 
@@ -93,26 +100,33 @@ export class Xylophone {
     u_iridBody: { value: 0.12 },
   }
 
+  // mesh
   private mesh?: Mesh
   private material?: ShaderMaterial
   private instances?: BuiltGeometry
   private hitInstances?: InstanceAttributes
-  private geometryHeight = 1
+  private geometryHeight = 1 // bar bbox height — the helix's vertical pitch
 
+  // strike (audio dropped, visual swing only)
   private lastHitIndex = -1
   private readonly raycast = new Raycaster()
   private readonly hitWorkspace = createHitWorkspace()
 
+  // scroll — target accumulates raw wheel input, current eases toward it
   private phaseTarget = 0
   private phaseCurrent = 0
-  private phaseWritten = 0
+  private phaseWritten = 0 // last phase actually written to the buffers
   private readonly scrollEuler = new Euler(0, 0, 0, "YXZ")
   private readonly scrollQuat = new Quaternion()
 
+  /* --------------------------------- public --------------------------------- */
+  /** Shares the fluid's velocity uniform by reference — no per-frame copy. */
   setFluid(fluidVelocity: { value: Texture | null }) {
     this.uniforms.u_tFluid = fluidVelocity
   }
 
+  /* --------------------------------- update --------------------------------- */
+  /** Scroll drives the conveyor: rewrite the helix only when the eased phase actually moved. */
   private updateScroll(delta: number) {
     if (!this.instances) return
 
@@ -137,6 +151,7 @@ export class Xylophone {
     this.phaseWritten = this.phaseCurrent
   }
 
+  /** Hovering a new bar strikes it: stamp the strike time (drives the swing) */
   private updateStrike(camera: PerspectiveCamera) {
     if (!this.instances || !this.hitInstances || !Input.hasPointer) return
 
@@ -177,6 +192,7 @@ export class Xylophone {
     this.build(modelGeometry)
   }
 
+  /* ---------------------------------- main ---------------------------------- */
   private build(modelGeometry: BufferGeometry) {
     this.instances = buildInstancedGeometry(modelGeometry, XYLOPHONE, XYLOPHONE.tintWrap)
     this.geometryHeight = this.instances.localBox.max.y - this.instances.localBox.min.y
@@ -187,6 +203,7 @@ export class Xylophone {
 
     this.uniforms.u_tGradient.value = buildGradientTexture()
 
+    // prefers-reduced-motion suppresses the strike swing, not the interaction
     this.uniforms.u_swingScale.value = Properties.reduceMotion ? 0 : 1
     this.uniforms.u_spinSpeed.value = Properties.reduceMotion ? 0 : XYLOPHONE.spinSpeed
 
@@ -198,7 +215,7 @@ export class Xylophone {
     })
 
     this.mesh = new Mesh(this.instances.geometry, this.material)
-    this.mesh.layers.enable(GLASS_LAYER)
+    this.mesh.layers.enable(GLASS_LAYER) // also rendered in isolation into the view-normal buffer (SSAO)
     this.group.add(this.mesh)
   }
 

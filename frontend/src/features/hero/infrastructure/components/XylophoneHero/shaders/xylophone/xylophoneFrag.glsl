@@ -1,4 +1,3 @@
-
 /* -------------------------------- uniforms -------------------------------- */
 // color interaction
 uniform sampler2D u_tFluid;
@@ -28,7 +27,7 @@ varying vec3 vWorldPos;
 varying vec2 vScreenUv;
 varying float vTintOffset;
 
-const float PI = 3.141592653589793;
+const float PI = 3.151592653589793;
 
 /* -------------------------------------------------------------------------- */
 /*                                    look                                    */
@@ -48,6 +47,13 @@ const float RIM_LIFT = 0.06;  // flat brightness added at the silhouette, to sep
 /* -------------------------------------------------------------------------- */
 /*                                 iridescence                                */
 /* -------------------------------------------------------------------------- */
+/**
+ * Approximate thin-film iridescence (spectral interference colour at phase `t`).
+ *
+ * Inigo Quilez's cosine gradient palette `a + b * cos(2pi * (c*t + d))`, parameterized
+ * as a simple rainbow across [0, 1]. Phase is driven by grazing angle and vertex y so
+ * adjacent bars don't match, and shifts as the bar swings.
+ */
 vec3 iridescence(float t) {
   return 0.5 + 0.5 * cos(2.0 * PI * (t + vec3(0.0, 0.33, 0.67)));
 }

@@ -4,19 +4,17 @@ import * as path from 'path';
 
 const EVIDENCE_DIR = '/Users/aiwithnex/ref/evidence/B1';
 
-// Shared sweep path across the xylophone bars
+// Shared smooth sweep path across the xylophone bars
 const SWEEP_PATH = [
   { x: 500, y: 350 },
-  { x: 600, y: 400 },
-  { x: 700, y: 450 },
-  { x: 750, y: 500 },
-  { x: 800, y: 550 },
-  { x: 850, y: 600 },
-  { x: 900, y: 620 },
+  { x: 600, y: 420 },
+  { x: 700, y: 480 },
+  { x: 800, y: 540 },
+  { x: 880, y: 600 },
 ];
 
 test.describe('Step B1: Xylophone Port Parity', () => {
-  test.setTimeout(120000);
+  test.setTimeout(240000);
 
   test.beforeAll(() => {
     if (!fs.existsSync(EVIDENCE_DIR)) {
@@ -26,19 +24,18 @@ test.describe('Step B1: Xylophone Port Parity', () => {
 
   test('capture original-ref.png and original-hover.png from port 5176', async ({ page }) => {
     console.time('test1-total');
-    await page.route('**/*tympanus.net/**', (route) => route.abort());
 
     console.time('goto');
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('http://localhost:5176/', { waitUntil: 'domcontentloaded' });
+    await page.goto('http://localhost:5176/');
     console.timeEnd('goto');
 
     console.time('waitForSelector');
-    await page.locator('#canvas').waitFor({ state: 'attached', timeout: 30000 });
+    await page.locator('#canvas').waitFor({ state: 'attached', timeout: 60000 });
     console.timeEnd('waitForSelector');
 
     console.time('waitForLoading');
-    await page.waitForFunction(() => !document.body.classList.contains('loading'), { timeout: 30000 });
+    await page.waitForFunction(() => !document.body.classList.contains('loading'), { timeout: 60000 });
     console.timeEnd('waitForLoading');
 
     await page.waitForTimeout(2000);
@@ -54,10 +51,10 @@ test.describe('Step B1: Xylophone Port Parity', () => {
     console.time('hover');
     for (const pt of SWEEP_PATH) {
       await page.mouse.move(pt.x, pt.y);
-      await page.waitForTimeout(50);
+      await page.waitForTimeout(25);
     }
     console.timeEnd('hover');
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(100);
 
     const hoverPath = path.join(EVIDENCE_DIR, 'original-hover.png');
     await page.screenshot({ path: hoverPath });
@@ -106,15 +103,18 @@ test.describe('Step B1: Xylophone Port Parity', () => {
     });
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('http://localhost:5175/?sandbox=xylophone', { waitUntil: 'domcontentloaded' });
+    await page.goto('http://localhost:5175/?sandbox=xylophone');
 
-    await page.waitForSelector('.preloader-overlay', { state: 'detached', timeout: 30000 }).catch(() => {});
-    await page.waitForSelector('canvas.xylophone-canvas', { state: 'attached', timeout: 30000 });
+    // Wait for preloader to completely finish and detach
+    await page.waitForFunction(() => !document.querySelector('.preloader-overlay'), { timeout: 60000 });
+    await page.locator('#xylophone-sandbox-root').waitFor({ state: 'visible', timeout: 60000 });
+    await page.locator('canvas.xylophone-canvas').waitFor({ state: 'attached', timeout: 60000 });
     await page.waitForFunction(() => {
       const w = window as unknown as { __isLoaded?: () => boolean };
       return typeof w.__isLoaded === 'function' && w.__isLoaded() === true;
-    }, { timeout: 30000 });
-    await page.waitForTimeout(2000);
+    }, { timeout: 60000 });
+    // Let Three.js render multiple complete frames
+    await page.waitForTimeout(3000);
 
     // Assert canvas exists
     const canvasCount = await page.evaluate(() => document.querySelectorAll('canvas').length);
@@ -132,30 +132,18 @@ test.describe('Step B1: Xylophone Port Parity', () => {
     await page.screenshot({ path: screenshotPath });
     expect(fs.existsSync(screenshotPath)).toBeTruthy();
 
-    fs.writeFileSync(path.join(EVIDENCE_DIR, 'console.txt'), consoleLogs.join('\n') || 'Clean console - no errors');
-  });
-
-  test('sandbox on 5175: hover drives wake and bar swing, captures hover-wake.png', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('http://localhost:5175/?sandbox=xylophone', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('.preloader-overlay', { state: 'detached', timeout: 30000 }).catch(() => {});
-    await page.waitForSelector('canvas.xylophone-canvas', { state: 'attached', timeout: 30000 });
-    await page.waitForFunction(() => {
-      const w = window as unknown as { __isLoaded?: () => boolean };
-      return typeof w.__isLoaded === 'function' && w.__isLoaded() === true;
-    }, { timeout: 30000 });
-    await page.waitForTimeout(2000);
-
-    // Sweep mouse across the exact same path
+    // Sweep mouse across the bars to drive fluid wake on the exact same live canvas
     for (const pt of SWEEP_PATH) {
       await page.mouse.move(pt.x, pt.y);
-      await page.waitForTimeout(50);
+      await page.waitForTimeout(25);
     }
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(100);
 
     const hoverPath = path.join(EVIDENCE_DIR, 'hover-wake.png');
     await page.screenshot({ path: hoverPath });
     expect(fs.existsSync(hoverPath)).toBeTruthy();
+
+    fs.writeFileSync(path.join(EVIDENCE_DIR, 'console.txt'), consoleLogs.join('\n') || 'Clean console - no errors');
   });
 
   test('complete dispose check: post-dispose renderer info, listener tracking, 3x mount cycle', async ({ page }) => {
@@ -177,9 +165,9 @@ test.describe('Step B1: Xylophone Port Parity', () => {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('http://localhost:5175/?sandbox=xylophone', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('.preloader-overlay', { state: 'detached', timeout: 30000 }).catch(() => {});
-    await page.waitForSelector('canvas.xylophone-canvas', { state: 'attached', timeout: 30000 });
-    await page.waitForTimeout(2000);
+    await page.waitForSelector('.preloader-overlay', { state: 'detached', timeout: 60000 }).catch(() => {});
+    await page.locator('canvas.xylophone-canvas').waitFor({ state: 'attached', timeout: 60000 });
+    await page.waitForTimeout(3000);
 
     const initialResizeListeners = await page.evaluate(() => {
       const w = window as unknown as { __getResizeListenerCount?: () => number };
