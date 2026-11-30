@@ -134,6 +134,7 @@
   line-height: var(--text-display-lg-lh);
   letter-spacing: var(--text-display-lg-ls);
   font-feature-settings: var(--text-display-lg-features);
+  font-variant-numeric: tabular-nums;
   color: #fff;
 }
 

@@ -155,6 +155,10 @@
   transform-origin: center;
 }
 
+.spinning-text text {
+  font-family: var(--font-display);
+}
+
 @keyframes spin {
   from {
     transform: rotate(0deg);

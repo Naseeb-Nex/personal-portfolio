@@ -2,11 +2,11 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Typography Design Tokens', () => {
   test('matches design tokens at desktop viewport (1440px)', async ({ page }) => {
+    test.setTimeout(60000);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    // Wait for preloader to finish and detach
-    await page.waitForSelector('.preloader-overlay', { state: 'detached', timeout: 10000 }).catch(() => {});
-    await page.waitForTimeout(1000);
+    // Wait for preloader and hero entrance to finish.
+    await expect(page.locator('.hero-heading')).toBeVisible({ timeout: 15000 });
 
     // 1. Manifesto Heading (display-lg: 62px)
     const manifesto = page.locator('.manifesto-text');
@@ -15,7 +15,7 @@ test.describe('Typography Design Tokens', () => {
       const cs = window.getComputedStyle(el);
       return { fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight };
     });
-    expect(manifestoStyles.fontFamily).toContain('Stack Sans Notch');
+    expect(manifestoStyles.fontFamily).toContain('Be Vietnam Pro');
     expect(manifestoStyles.fontSize).toBe('62px'); // --text-display-lg-size
 
     // 2. About Heading (display-lg: 62px)
@@ -25,7 +25,7 @@ test.describe('Typography Design Tokens', () => {
       const cs = window.getComputedStyle(el);
       return { fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight };
     });
-    expect(aboutStyles.fontFamily).toContain('Stack Sans Notch');
+    expect(aboutStyles.fontFamily).toContain('Be Vietnam Pro');
     expect(aboutStyles.fontSize).toBe('62px'); // --text-display-lg-size
 
     // 3. About Body Text (body-lg: 18px)
@@ -35,7 +35,7 @@ test.describe('Typography Design Tokens', () => {
       const cs = window.getComputedStyle(el);
       return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
     });
-    expect(aboutBodyStyles.fontFamily).toContain('Inter');
+    expect(aboutBodyStyles.fontFamily).toContain('Be Vietnam Pro');
     expect(aboutBodyStyles.fontSize).toBe('18px'); // --text-body-lg-size
 
     // 4. Career Title (display-lg: 62px)
@@ -45,17 +45,17 @@ test.describe('Typography Design Tokens', () => {
       const cs = window.getComputedStyle(el);
       return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
     });
-    expect(careerStyles.fontFamily).toContain('Stack Sans Notch');
+    expect(careerStyles.fontFamily).toContain('Be Vietnam Pro');
     expect(careerStyles.fontSize).toBe('62px'); // --text-display-lg-size
 
-    // 5. Career Copy (supporting: Geist, body-lg: 18px)
+    // 5. Career Copy (supporting: Be Vietnam Pro, body-lg: 18px)
     const careerCopy = page.locator('.career-info-box p').first();
     await expect(careerCopy).toBeVisible();
     const careerCopyStyles = await careerCopy.evaluate((el) => {
       const cs = window.getComputedStyle(el);
       return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
     });
-    expect(careerCopyStyles.fontFamily).toContain('Geist');
+    expect(careerCopyStyles.fontFamily).toContain('Be Vietnam Pro');
     expect(careerCopyStyles.fontSize).toBe('18px'); // --text-body-lg-size
 
     // 6. Contact Title (display-xxl: 110px)
@@ -65,25 +65,71 @@ test.describe('Typography Design Tokens', () => {
       const cs = window.getComputedStyle(el);
       return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
     });
-    expect(contactStyles.fontFamily).toContain('Stack Sans Notch');
+    expect(contactStyles.fontFamily).toContain('Be Vietnam Pro');
     expect(contactStyles.fontSize).toBe('110px'); // --text-display-xxl-size
 
-    // 7. Buttons / CTAs (button: 14px)
+    // 7. Hero Heading (display-lg: 62px)
+    const heroHeading = page.locator('.hero-heading');
+    await expect(heroHeading).toBeVisible();
+    const heroH1Styles = await heroHeading.evaluate((el) => {
+      const cs = window.getComputedStyle(el);
+      return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
+    });
+    expect(heroH1Styles.fontFamily).toContain('Be Vietnam Pro');
+    expect(heroH1Styles.fontSize).toBe('62px');
+
+    // 8. Hero Subheading (body-lg: 18px)
+    const heroSubhead = page.locator('.hero-subheading');
+    await expect(heroSubhead).toBeVisible();
+    const heroSubStyles = await heroSubhead.evaluate((el) => {
+      const cs = window.getComputedStyle(el);
+      return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
+    });
+    expect(heroSubStyles.fontFamily).toContain('Be Vietnam Pro');
+    expect(heroSubStyles.fontSize).toBe('18px');
+
+    // 9. Career Year (.career-info h3)
+    const careerYear = page.locator('.career-info h3').first();
+    await expect(careerYear).toBeVisible();
+    const careerYearStyles = await careerYear.evaluate((el) => {
+      const cs = window.getComputedStyle(el);
+      return { fontFamily: cs.fontFamily, fontVariantNumeric: cs.fontVariantNumeric };
+    });
+    expect(careerYearStyles.fontFamily).toContain('Be Vietnam Pro');
+    expect(careerYearStyles.fontVariantNumeric).toBe('tabular-nums');
+
+    // 10. Robot Badge (.hero-robot-badge)
+    const robotBadge = page.locator('.hero-robot-badge');
+    await expect(robotBadge).toBeVisible();
+    const robotBadgeStyles = await robotBadge.evaluate((el) => {
+      const cs = window.getComputedStyle(el);
+      return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
+    });
+    expect(robotBadgeStyles.fontFamily).toContain('Be Vietnam Pro');
+
+    // 11. Buttons / CTAs (button: 14px)
     const contactSocial = page.locator('.contact-socials a').first();
     await expect(contactSocial).toBeVisible();
     const btnStyles = await contactSocial.evaluate((el) => {
       const cs = window.getComputedStyle(el);
-      return { fontSize: cs.fontSize };
+      return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
     });
+    expect(btnStyles.fontFamily).toContain('Be Vietnam Pro');
     expect(btnStyles.fontSize).toBe('14px'); // --text-button-size
+
+    // 12. Document Font Check
+    const fontReady = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return document.fonts.check('16px "Be Vietnam Pro"');
+    });
+    expect(fontReady).toBe(true);
   });
 
   test('matches responsive scale step-downs at mobile viewport (390px)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    // Wait for preloader to finish and detach
-    await page.waitForSelector('.preloader-overlay', { state: 'detached', timeout: 10000 }).catch(() => {});
-    await page.waitForTimeout(1000);
+    // Wait for preloader and hero entrance to finish.
+    await expect(page.locator('.hero-heading')).toBeVisible({ timeout: 15000 });
 
     // Contact Title steps down: 110px -> 32px (mobile display-xxl)
     const contactTitle = page.locator('.contact-title');
