@@ -20,12 +20,12 @@
 }
 @media (max-width: 380px) { .nav-button { padding: 0 10px; } }
 /* Override legacy global navbar rules loaded after component CSS. */
-nav.navbar { padding: 0; }
+nav.navbar { top: max(16px, env(safe-area-inset-top)); bottom: auto; padding: 0; }
 nav.navbar .nav-links-container { gap: 2px; padding: 6px; }
 nav.navbar .nav-link { padding: 0 14px; min-height: 44px; }
 nav.navbar .nav-button { padding: 0 18px; min-height: 44px; }
 @media (max-width: 768px) {
-  nav.navbar { padding: 0 14px; }
+  nav.navbar { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); padding: 0 14px; }
   nav.navbar .nav-links-container { gap: 0; padding: 5px; }
   nav.navbar .nav-link { min-height: 44px; padding: 0 5px; }
   nav.navbar .nav-button { min-height: 44px; padding: 0 14px; }
