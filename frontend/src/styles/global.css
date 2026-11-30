@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@1,400;1,500&display=swap');
 
 @font-face {
@@ -796,4 +797,147 @@ body {
   .phase-num {
     font-size: 8px;
   }
+}
+
+/* Island dock navigation */
+.navbar {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  z-index: 1000;
+  display: flex;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+.nav-links-container {
+  --active-x: 0px;
+  --active-width: 0px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 99px;
+  background: rgba(10, 2, 0, 0.82);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4), 0 0 40px rgba(255, 90, 0, 0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+
+.nav-active-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: var(--active-width);
+  border-radius: 99px;
+  background: linear-gradient(105deg, rgba(255, 90, 0, 0.5), rgba(255, 255, 255, 0.1));
+  box-shadow: 0 0 18px rgba(255, 90, 0, 0.28);
+  opacity: 0.9;
+  pointer-events: none;
+  transform: translateX(var(--active-x));
+  transition: transform 180ms cubic-bezier(.2, .8, .2, 1), width 180ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.nav-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  border-radius: 99px;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+
+.nav-link svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.25;
+}
+
+.nav-link:hover,
+.nav-link:focus-visible,
+.nav-link.is-active { color: #fff; }
+
+.nav-link:focus-visible,
+.nav-button:focus-visible {
+  outline: 2px solid #ff8a4c;
+  outline-offset: 3px;
+}
+
+.nav-button {
+  min-height: 38px;
+  padding: 0 17px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 99px;
+  background: #fff;
+  color: #090402;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.nav-button:hover { background: #ff5a00; color: #fff; }
+
+@media (max-width: 768px) {
+  .navbar {
+    top: auto;
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    left: 14px;
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+
+  .nav-links-container {
+    width: 100%;
+    justify-content: space-around;
+    padding: 4px;
+    border-radius: 20px;
+  }
+
+  .nav-link {
+    min-width: 44px;
+    min-height: 44px;
+    flex: 1;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 5px;
+    font-size: 11px;
+    flex-direction: column;
+  }
+
+  .nav-link svg { width: 16px; height: 16px; }
+  .nav-button { display: none; }
+  .nav-active-indicator { top: 4px; bottom: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-active-indicator,
+  .nav-link,
+  .nav-button { transition: none; }
 }
