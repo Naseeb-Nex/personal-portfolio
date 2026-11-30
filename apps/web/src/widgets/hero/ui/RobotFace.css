@@ -1,11 +1,7 @@
 .hero-robot-wrapper { position: relative; width: clamp(264px, 74vw, 520px); max-width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; touch-action: manipulation; outline: none; pointer-events: auto; }
 .hero-robot-wrapper:focus-visible { outline: 2px solid #ffffff; outline-offset: 8px; border-radius: 20px; }
 .hero-robot-canvas { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; }
-.hero-robot-badge { position: absolute; bottom: 2%; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 6px 14px; background: #141414; border: 1px solid #383838; border-radius: 100px; pointer-events: none; font-family: var(--font-body); font-size: var(--text-micro-size); font-weight: var(--text-caption-weight); line-height: var(--text-micro-lh); letter-spacing: var(--text-micro-ls); text-transform: uppercase; color: #ffffff; white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
-.hero-robot-pulse { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,.8); }
-.hero-robot-expression { display: inline-block; }
 @media (max-width: 960px) and (orientation: landscape) { .hero-robot-wrapper { width: clamp(260px, 64svh, 460px); } }
 @media (min-width: 601px) and (max-width: 960px) and (orientation: portrait) { .hero-robot-wrapper { width: clamp(420px, 58vw, 640px); } }
 @media (min-width: 961px) { .hero-robot-wrapper { width: clamp(520px, 67svh, 820px); } }
 @media (max-height: 640px) and (min-width: 961px) { .hero-robot-wrapper { width: min(82svh, 820px); } }
-@media (prefers-reduced-motion: reduce) { .hero-robot-badge { transition: none; } }

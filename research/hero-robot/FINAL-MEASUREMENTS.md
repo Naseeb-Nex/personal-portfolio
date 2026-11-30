@@ -1,6 +1,6 @@
 # Final verification measurements
 
-Captured against `http://127.0.0.1:5195/` after `.preloader-overlay` disappeared (12s wait), DPR 1. Visible robot bbox measured from screenshots with xylophone canvas hidden, thresholding the robot's non-black body pixels inside wrapper (badge excluded); wrapper is DOM geometry.
+Captured against `http://127.0.0.1:5195/` after `.preloader-overlay` disappeared (12s wait), DPR 1. Visible robot bbox measured from screenshots with xylophone canvas hidden, thresholding the robot's non-black body pixels inside wrapper (wrapper is now robot-only); wrapper is DOM geometry.
 
 | viewport | wrapper px | measured visible robot bbox px | horizontal scroll |
 |---|---:|---:|---|

@@ -68,13 +68,11 @@ const VIEW = new Vector3(16, 9, 44).normalize();
 export interface RobotSceneOptions {
   canvas: HTMLCanvasElement;
   container: HTMLElement;
-  onExpressionChange?: (name: ExpressionName) => void;
 }
 
 export class RobotScene {
   private canvas: HTMLCanvasElement;
   private container: HTMLElement;
-  private onExpressionChange?: (name: ExpressionName) => void;
 
   private scene: Scene;
   private camera: PerspectiveCamera;
@@ -112,7 +110,6 @@ export class RobotScene {
   constructor(options: RobotSceneOptions) {
     this.canvas = options.canvas;
     this.container = options.container;
-    this.onExpressionChange = options.onExpressionChange;
 
     this.checkReducedMotion();
 
@@ -301,10 +298,6 @@ export class RobotScene {
 
     // Squint animation on expression change
     this.eyesGroup.scale.y = 0.05;
-
-    if (this.onExpressionChange) {
-      this.onExpressionChange(name);
-    }
   }
 
   public nextExpression() {
