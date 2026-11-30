@@ -282,6 +282,7 @@
 
 .chat-input::placeholder {
   color: rgba(255, 255, 255, 0.3);
+  font-family: inherit;
 }
 
 .chat-input:focus {
@@ -322,7 +323,7 @@
   padding: 16px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-micro-size);
   line-height: var(--text-micro-lh);
   letter-spacing: var(--text-micro-ls);

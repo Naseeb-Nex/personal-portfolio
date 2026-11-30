@@ -71,6 +71,18 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+button,
+input,
+textarea,
+select,
+optgroup {
+  font-family: inherit;
+}
+
+::placeholder {
+  font-family: inherit;
+}
+
 .app-container {
   position: relative;
   min-height: 100vh;
