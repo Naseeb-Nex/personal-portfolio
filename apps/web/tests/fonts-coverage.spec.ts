@@ -456,7 +456,6 @@ test.describe('Fonts Coverage Audit — Be Vietnam Pro', () => {
         expect(typedAudit.failingCount).toBe(0);
 
         // Click send button
-        const chatSend = page.locator('.chat-send');
         await page.waitForTimeout(100);
         await chatInput.press('Enter');
         // Wait for mocked SSE stream cards to render
