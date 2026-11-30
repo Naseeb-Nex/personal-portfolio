@@ -302,7 +302,7 @@ test.describe('Fonts Coverage Audit — Be Vietnam Pro', () => {
         });
 
         // (a) First paint during preloader
-        const preloaderPromise = page.goto('/', { waitUntil: 'commit' });
+        const preloaderPromise = page.goto('/', { waitUntil: 'domcontentloaded' });
         // Check preloader overlay
         const preloaderEl = page.locator('.preloader-overlay');
         const isPreloaderVisible = await preloaderEl.isVisible().catch(() => false);
@@ -312,9 +312,8 @@ test.describe('Fonts Coverage Audit — Be Vietnam Pro', () => {
         }
         await preloaderPromise;
 
-        // Wait for preloader to finish
-        await page.waitForSelector('.preloader-overlay', { state: 'detached', timeout: 15000 }).catch(() => {});
-        await page.waitForTimeout(400);
+        // Wait for preloader and hero entrance to finish.
+        await expect(page.locator('.hero-heading')).toBeVisible({ timeout: 15000 });
 
         // Set theme
         if (theme === 'light') {
@@ -322,13 +321,11 @@ test.describe('Fonts Coverage Audit — Be Vietnam Pro', () => {
             document.documentElement.setAttribute('data-theme', 'light');
             localStorage.setItem('portfolio-theme', 'light');
           });
-          await page.waitForTimeout(200);
         } else {
           await page.evaluate(() => {
             document.documentElement.setAttribute('data-theme', 'dark');
             localStorage.setItem('portfolio-theme', 'dark');
           });
-          await page.waitForTimeout(200);
         }
 
         // Check document.fonts has Be Vietnam Pro loaded
@@ -402,7 +399,6 @@ test.describe('Fonts Coverage Audit — Be Vietnam Pro', () => {
           const loc = page.locator(sec.selector);
           if (await loc.count() > 0) {
             await loc.first().scrollIntoViewIfNeeded();
-            await page.waitForTimeout(250);
             const secAudit = await auditDomFonts(page, `(c) ${sec.name} [${theme} - ${vp.name}]`);
             if (secAudit.failingCount > 0) {
               console.error(`${sec.name} Failing:`, secAudit.failingElements);
@@ -431,12 +427,8 @@ test.describe('Fonts Coverage Audit — Be Vietnam Pro', () => {
         // Footer scroll can leave animated canvas layers over fixed launcher; invoke its
         // real click handler after visibility check instead of relying on hit testing.
         await chatLauncher.click({ force: true });
-        await page.waitForTimeout(300);
 
         const chatWindow = page.locator('.chat-window');
-        if (!(await chatWindow.isVisible())) {
-          await chatLauncher.click({ force: true });
-        }
         await expect(chatWindow).toBeVisible({ timeout: 15000 });
 
         // Check placeholder font
@@ -448,15 +440,12 @@ test.describe('Fonts Coverage Audit — Be Vietnam Pro', () => {
         });
         expect(placeholderFont).toContain('Be Vietnam Pro');
 
-        // Allow React session state to commit after mocked init response.
-        await page.waitForTimeout(500);
         // Type a message in input
         await chatInput.fill('Give me full experience summary', { force: true });
         const typedAudit = await auditDomFonts(page, `(d) Chat Typed Input [${theme} - ${vp.name}]`);
         expect(typedAudit.failingCount).toBe(0);
 
         // Click send button
-        await page.waitForTimeout(100);
         await chatInput.press('Enter');
         // Wait for mocked SSE stream cards to render
         // Cards are feature-dependent; audit any rendered card UI when available.
@@ -471,7 +460,6 @@ test.describe('Fonts Coverage Audit — Be Vietnam Pro', () => {
         // (h) Chat error state / fallback
         await chatInput.fill('Trigger error flow', { force: true });
         await chatInput.press('Enter');
-        await page.waitForTimeout(500);
         const errorStateAudit = await auditDomFonts(page, `(h) Chat Error / Fallback [${theme} - ${vp.name}]`);
         expect(errorStateAudit.failingCount).toBe(0);
 

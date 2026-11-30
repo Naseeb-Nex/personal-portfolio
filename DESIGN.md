@@ -226,7 +226,7 @@ Framer-derived typographic scale with high display impact and tight tracking:
 - `caption`: 13px / Weight: 500 / Line-height: 1.20 / Letter-spacing: -0.13px / Eyebrows, footer columns, meta
 - `micro`: 12px / Weight: 400 / Line-height: 1.20 / Letter-spacing: -0.12px / Disclaimer, footnote
 - `button`: 14px / Weight: 500 / Line-height: 1.0 / Letter-spacing: -0.14px / Pill buttons
-*(Note: Framer source reference used OpenType features ss02, cv05, cv11 for Inter/Stack Sans Notch; removed for Be Vietnam Pro).*
+*(Note: Framer source reference used OpenType features ss02, cv05, cv11; removed for Be Vietnam Pro).*
 
 ### Typography Principles
 - **Letter-spacing scales with size, hard**: `display-xxl` at -5.5px is ~5% of font size; body sizes scale down to about -1%.

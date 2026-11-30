@@ -5,9 +5,8 @@ test.describe('Typography Design Tokens', () => {
     test.setTimeout(60000);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    // Wait for preloader to finish and detach
-    await page.waitForSelector('.preloader-overlay', { state: 'detached', timeout: 15000 }).catch(() => {});
-    await page.waitForTimeout(500);
+    // Wait for preloader and hero entrance to finish.
+    await expect(page.locator('.hero-heading')).toBeVisible({ timeout: 15000 });
 
     // 1. Manifesto Heading (display-lg: 62px)
     const manifesto = page.locator('.manifesto-text');
@@ -129,9 +128,8 @@ test.describe('Typography Design Tokens', () => {
   test('matches responsive scale step-downs at mobile viewport (390px)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    // Wait for preloader to finish and detach
-    await page.waitForSelector('.preloader-overlay', { state: 'detached', timeout: 10000 }).catch(() => {});
-    await page.waitForTimeout(1000);
+    // Wait for preloader and hero entrance to finish.
+    await expect(page.locator('.hero-heading')).toBeVisible({ timeout: 15000 });
 
     // Contact Title steps down: 110px -> 32px (mobile display-xxl)
     const contactTitle = page.locator('.contact-title');
