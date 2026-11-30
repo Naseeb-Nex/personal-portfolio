@@ -336,3 +336,20 @@ Framer-derived typographic scale with high display impact and tight tracking:
 1. Inspect `DESIGN.md` for tokens before writing any UI style rule.
 2. In React/CSS, bind properties to tokens or CSS variables corresponding to this spec.
 3. If new component states or tokens are introduced, update `DESIGN.md` simultaneously.
+
+## UI/UX Practices Checklist
+
+Black Spectrum rules remain first: keep pure `#000000` canvas, Be Vietnam Pro, tokenized surfaces, and gradients only on hero capsules or spotlight cards.
+
+- [ ] **Type and rhythm:** use scale tokens only; preserve 5px spacing grid, 8px minimum control gap, ~96px section rhythm (64px for dense sections), and body text at 15px or larger with readable line-height.
+- [ ] **Contrast:** verify normal text and controls at WCAG AA, minimum 4.5:1 (3:1 for large text); do not use `ink-faint` for readable copy or color alone for meaning.
+- [ ] **Touch and focus:** make every actionable target at least 44×44px on touch viewports, with 8px separation; provide an immediate, visible `:focus-visible` ring and never remove the keyboard outline.
+- [ ] **Keyboard and semantics:** use landmarks, one logical heading hierarchy, native links/buttons, visible labels, useful alt text, skip link, `aria-expanded`/`aria-current` where applicable, and a logical Tab order (no positive `tabindex`).
+- [ ] **Motion:** animate only purposeful feedback or hierarchy with transform/opacity; provide hover, pressed, loading, success, and error feedback; honor `prefers-reduced-motion: reduce` with visible settled content and no autoplay loops.
+- [ ] **Responsive:** test 320, 390, 768, 1280, 1920, and 2560px; mobile becomes one column without horizontal overflow, preserves readable measure, safe areas, and full-width actions where needed.
+- [ ] **Content states:** design loading, empty, hover, focus, pressed, disabled, success, and inline error states; errors sit beside their cause and explain recovery.
+- [ ] **Navigation and actions:** keep labels predictable, current location clear, menu usable by keyboard, and one clear primary CTA per section; avoid competing hero actions.
+- [ ] **Performance:** target CLS < 0.1 and LCP < 2.5s; reserve image/canvas space, set image dimensions, use responsive WebP/AVIF and lazy-load below-fold media, defer non-critical code, and avoid layout shift or oversized WebGL contexts.
+- [ ] **Black Spectrum restraint:** use hairlines/surface lifts for depth, no standard-card shadows, no decorative gradients/background washes, and no arbitrary colors, radii, or spacing.
+
+These checks synthesize installed UI/UX Pro Max, taste, Impeccable, Hallmark, and anti-slop guidance plus reference review of Lee Robinson (`leerob.io`), Guillermo Rauch (`rauchg.com`), Andrej Karpathy (`andrejkarpathy.com`), Shawn Wang (`swyx.io`), and A1 Gallery's dark-AI collection (`a1.gallery/websites/dark-ai`).
