@@ -33,11 +33,19 @@ export const Navbar = () => {
 
   useEffect(() => {
     const links = linksRef.current;
-    const activeLink = links?.querySelector<HTMLElement>(`[data-nav-index="${active}"]`);
-    if (activeLink && links) {
-      links.style.setProperty('--active-x', `${activeLink.offsetLeft}px`);
-      links.style.setProperty('--active-width', `${activeLink.offsetWidth}px`);
-    }
+    if (!links) return;
+    const measure = () => {
+      const activeLink = links.querySelector<HTMLElement>(`[data-nav-index="${active}"]`);
+      if (!activeLink) return;
+      const linkRect = activeLink.getBoundingClientRect();
+      const linksRect = links.getBoundingClientRect();
+      links.style.setProperty('--active-x', `${linkRect.left - linksRect.left}px`);
+      links.style.setProperty('--active-width', `${linkRect.width}px`);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    document.fonts?.ready.then(measure);
+    return () => window.removeEventListener('resize', measure);
   }, [active]);
 
   return (
