@@ -476,10 +476,7 @@ test.describe('Fonts Coverage Audit — Be Vietnam Pro', () => {
         const errorStateAudit = await auditDomFonts(page, `(h) Chat Error / Fallback [${theme} - ${vp.name}]`);
         expect(errorStateAudit.failingCount).toBe(0);
 
-        // Close chat
-        const chatClose = page.locator('.chat-close');
-        await chatClose.evaluate((el) => (el as HTMLButtonElement).click());
-        await page.waitForTimeout(200);
+        // Test context tears down page; no interaction needed after audit.
       });
     }
   }
