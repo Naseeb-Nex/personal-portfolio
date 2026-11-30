@@ -42,7 +42,6 @@ import { createHitWorkspace, hitBarIndex, type InstanceAttributes } from "./pick
 export interface XylophoneSceneOptions {
   canvas: HTMLCanvasElement;
   container: HTMLElement;
-  initialTheme?: "dark" | "light";
 }
 
 const HELIX_CONFIG: HelixConfig = {
@@ -133,7 +132,6 @@ export class XylophoneScene {
   private totalTime = 0;
   private isDisposed = false;
   private reduceMotion = false;
-  private currentTheme: "dark" | "light" = "dark";
 
   // Uniforms
   private xylophoneUniforms = {
@@ -173,7 +171,6 @@ export class XylophoneScene {
   constructor(options: XylophoneSceneOptions) {
     this.canvas = options.canvas;
     this.container = options.container;
-    this.currentTheme = options.initialTheme || "dark";
 
     const width = this.container.clientWidth || window.innerWidth;
     const height = this.container.clientHeight || window.innerHeight;
@@ -267,7 +264,6 @@ export class XylophoneScene {
     this.onWheel = this.onWheel.bind(this);
     this.renderFrame = this.renderFrame.bind(this);
 
-    this.setTheme(this.currentTheme);
     this.updateResponsiveLayout(width, height);
     (window as unknown as { __SCENE: unknown }).__SCENE = this;
 
@@ -319,23 +315,6 @@ export class XylophoneScene {
     (window as unknown as { __MODEL_LOADED?: boolean; __IS_ACTIVE_SCENE_READY?: () => boolean }).__MODEL_LOADED = true;
     (window as unknown as { __IS_ACTIVE_SCENE_READY?: () => boolean }).__IS_ACTIVE_SCENE_READY = () =>
       !this.isDisposed && !!this.instances && !!this.xylophoneMesh;
-
-    if (this.reduceMotion) {
-      this.renderStatic();
-    }
-  }
-
-  setTheme(theme: "dark" | "light") {
-    this.currentTheme = theme;
-    // Keep every element/glass colour exactly as in the xylophone source.
-    // LIGHT theme background = xylophone source (0xa391d3 diagonal ramp to white).
-    // DARK theme background = flat pure #000000.
-    if (theme === "dark") {
-      this.mainBgUniforms.u_isDark.value = 1;
-    } else {
-      this.mainBgUniforms.u_isDark.value = 0;
-      this.mainBgUniforms.u_color.value.set(0xa391d3);
-    }
 
     if (this.reduceMotion) {
       this.renderStatic();
