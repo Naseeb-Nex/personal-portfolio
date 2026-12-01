@@ -60,22 +60,19 @@ const LOOK_Y = 0.65;
 const MAX_PIXELS = 96;
 const LED_GLOW = 2.4;
 
-const FIT_WIDTH = 42;
-const FIT_HEIGHT = 38;
+// Frame body at roughly two-thirds of visual wrapper; preserve breathing room for pointer rotation.
+const FIT_WIDTH = 25;
+const FIT_HEIGHT = 24;
 const VIEW = new Vector3(16, 9, 44).normalize();
 
 export interface RobotSceneOptions {
   canvas: HTMLCanvasElement;
   container: HTMLElement;
-  initialTheme?: 'dark' | 'light';
-  onExpressionChange?: (name: ExpressionName) => void;
 }
 
 export class RobotScene {
   private canvas: HTMLCanvasElement;
   private container: HTMLElement;
-  private theme: 'dark' | 'light';
-  private onExpressionChange?: (name: ExpressionName) => void;
 
   private scene: Scene;
   private camera: PerspectiveCamera;
@@ -113,8 +110,6 @@ export class RobotScene {
   constructor(options: RobotSceneOptions) {
     this.canvas = options.canvas;
     this.container = options.container;
-    this.theme = options.initialTheme ?? 'dark';
-    this.onExpressionChange = options.onExpressionChange;
 
     this.checkReducedMotion();
 
@@ -137,14 +132,14 @@ export class RobotScene {
     this.renderer.toneMappingExposure = 1.1;
 
     // Lights
-    this.ambientLight = new AmbientLight(0xffffff, this.theme === 'dark' ? 0.35 : 0.6);
+    this.ambientLight = new AmbientLight(0xffffff, 0.35);
     this.scene.add(this.ambientLight);
 
-    this.keyLight = new DirectionalLight(0xffffff, this.theme === 'dark' ? 1.6 : 2.0);
+    this.keyLight = new DirectionalLight(0xffffff, 1.6);
     this.keyLight.position.set(10, 18, 14);
     this.scene.add(this.keyLight);
 
-    this.fillLight = new DirectionalLight(0xd4e2ff, this.theme === 'dark' ? 0.6 : 0.8);
+    this.fillLight = new DirectionalLight(0xd4e2ff, 0.6);
     this.fillLight.position.set(-12, -4, 10);
     this.scene.add(this.fillLight);
 
@@ -303,10 +298,6 @@ export class RobotScene {
 
     // Squint animation on expression change
     this.eyesGroup.scale.y = 0.05;
-
-    if (this.onExpressionChange) {
-      this.onExpressionChange(name);
-    }
   }
 
   public nextExpression() {
@@ -316,13 +307,6 @@ export class RobotScene {
 
   public getExpression(): ExpressionName {
     return this.currentExpression;
-  }
-
-  public setTheme(theme: 'dark' | 'light') {
-    this.theme = theme;
-    this.ambientLight.intensity = theme === 'dark' ? 0.35 : 0.6;
-    this.keyLight.intensity = theme === 'dark' ? 1.6 : 2.0;
-    this.fillLight.intensity = theme === 'dark' ? 0.6 : 0.8;
   }
 
   private updateCameraFit(forcedWidth?: number, forcedHeight?: number) {

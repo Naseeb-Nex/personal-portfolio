@@ -4,16 +4,11 @@ import { HeroContent } from './HeroContent';
 import { RobotFace } from './RobotFace';
 import './Hero.css';
 
-interface HeroProps {
-  theme: 'dark' | 'light';
-}
-
-export const Hero: React.FC<HeroProps> = ({ theme }) => {
+export const Hero: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<XylophoneScene | null>(null);
 
-  const initialThemeRef = useRef(theme);
 
   useEffect(() => {
     if (!containerRef.current || !canvasRef.current) return;
@@ -21,7 +16,6 @@ export const Hero: React.FC<HeroProps> = ({ theme }) => {
     const scene = new XylophoneScene({
       canvas: canvasRef.current,
       container: containerRef.current,
-      initialTheme: initialThemeRef.current,
     });
     sceneRef.current = scene;
 
@@ -30,12 +24,6 @@ export const Hero: React.FC<HeroProps> = ({ theme }) => {
       sceneRef.current = null;
     };
   }, []); // Run once on mount
-
-  useEffect(() => {
-    if (sceneRef.current) {
-      sceneRef.current.setTheme(theme);
-    }
-  }, [theme]);
 
   return (
     <section className="hero-container" aria-label="Interactive 3D Glass Hero with lilpix robot">
@@ -50,7 +38,7 @@ export const Hero: React.FC<HeroProps> = ({ theme }) => {
           <HeroContent />
         </div>
         <div className="hero-right-col">
-          <RobotFace theme={theme} />
+          <RobotFace />
         </div>
       </div>
     </section>

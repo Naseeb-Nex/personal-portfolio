@@ -1,4 +1,4 @@
-@import '../../shared/theme/typography.css';
+@import './typography.css';
 
 :root {
   /* DESIGN.md Spectrum tokens */
@@ -12,12 +12,11 @@
   --spectrum-lime: #c2ef4e;
   --spectrum-violet-deep: #422082;
 
-  /* Theme-selected accent for hero headline */
+  /* Dark hero accent for headline */
   --hero-accent-color: var(--spectrum-coral);
 }
 
-:root,
-:root[data-theme="dark"] {
+:root {
   --primary-orange: #FF5A00;
   --primary-accent: #a391d3;
   --bg-dark: #000000;
@@ -26,29 +25,8 @@
   --text-muted: rgba(255, 255, 255, 0.7);
   --glass-bg: rgba(255, 255, 255, 0.08);
   --glass-border: rgba(255, 255, 255, 0.15);
-  --theme-toggle-bg: rgba(255, 255, 255, 0.12);
-  --theme-toggle-bg-hover: rgba(255, 255, 255, 0.22);
-  --theme-toggle-color: #ffffff;
-  --theme-toggle-border: rgba(255, 255, 255, 0.2);
   --hero-accent-color: var(--spectrum-coral);
   color-scheme: dark;
-}
-
-:root[data-theme="light"] {
-  --primary-orange: #FF5A00;
-  --primary-accent: #7b61b8;
-  --bg-dark: #a391d3;
-  --bg-color: #a391d3;
-  --text-main: #141120;
-  --text-muted: rgba(20, 17, 32, 0.7);
-  --glass-bg: rgba(0, 0, 0, 0.05);
-  --glass-border: rgba(0, 0, 0, 0.12);
-  --theme-toggle-bg: rgba(0, 0, 0, 0.06);
-  --theme-toggle-bg-hover: rgba(0, 0, 0, 0.12);
-  --theme-toggle-color: #141120;
-  --theme-toggle-border: rgba(0, 0, 0, 0.15);
-  --hero-accent-color: var(--spectrum-violet-deep);
-  color-scheme: light;
 }
 
 * {
@@ -66,7 +44,7 @@ body {
   font-feature-settings: var(--text-body-features);
   background-color: var(--bg-dark);
   color: var(--text-main);
-  overflow-x: hidden;
+  overflow-x: clip;
   margin: 0;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
