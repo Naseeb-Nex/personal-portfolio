@@ -4,7 +4,7 @@ import * as path from 'path';
 
 test('measure hero robot vs headline offsets and take screenshots at 375, 768, 1024, 1440', async ({ page }) => {
   const widths = [375, 768, 1024, 1440];
-  const results: any = {};
+  const results: Record<string, unknown> = {};
 
   for (const w of widths) {
     await page.setViewportSize({ width: w, height: 900 });
@@ -32,7 +32,6 @@ test('measure hero robot vs headline offsets and take screenshots at 375, 768, 1
 
     results[w] = measurements;
 
-    // Take screenshot
     const dir = path.resolve('docs/evidence');
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
