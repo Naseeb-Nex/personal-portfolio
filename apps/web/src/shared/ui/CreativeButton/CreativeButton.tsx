@@ -7,7 +7,7 @@ interface CreativeButtonProps {
   color?: string;
 }
 
-export const CreativeButton = ({ href, children, className = '', color = '#FF5A00' }: CreativeButtonProps) => {
+export const CreativeButton = ({ href, children, className = '', color = 'var(--hero-accent-color)' }: CreativeButtonProps) => {
   return (
     <a 
       href={href} 

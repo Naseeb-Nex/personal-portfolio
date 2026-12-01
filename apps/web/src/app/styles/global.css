@@ -27,7 +27,7 @@
 
 
 :root {
-  --primary-orange: #FF5A00;
+  --primary-orange: var(--hero-accent-color);
   --primary-accent: #a391d3;
   --bg-dark: #000000;
   --bg-color: #000000;
@@ -107,7 +107,7 @@ optgroup {
 }
 
 .logo-nex {
-  background: linear-gradient(135deg, var(--accent-color, #FF5A00) 0%, #FFC107 50%, var(--accent-color, #FF5A00) 100%);
+  background: linear-gradient(135deg, var(--accent-color, var(--hero-accent-color)) 0%, var(--spectrum-teal) 50%, var(--accent-color, var(--hero-accent-color)) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -303,8 +303,8 @@ optgroup {
     transparent 0deg,
     transparent 180deg,
     #FF3B00 240deg,
-    #FF5A00 300deg,
-    #FFC107 360deg
+    var(--hero-accent-color) 300deg,
+    var(--spectrum-teal) 360deg
   );
   transition: opacity var(--transition);
   animation: rotate var(--spark) linear infinite both;
@@ -353,7 +353,7 @@ optgroup {
 }
 
 .particle {
-  fill: var(--accent-color, #FF5A00);
+  fill: var(--accent-color, var(--hero-accent-color));
   width: calc(var(--size, 0.25) * 1rem);
   aspect-ratio: 1;
   position: absolute;
@@ -366,7 +366,7 @@ optgroup {
 }
 
 .particle path {
-  fill: var(--accent-color, #FF5A00);
+  fill: var(--accent-color, var(--hero-accent-color));
   stroke: none;
 }
 
@@ -435,7 +435,7 @@ optgroup {
   line-height: var(--text-micro-lh);
   letter-spacing: var(--text-micro-ls);
   font-feature-settings: var(--text-micro-features);
-  color: var(--primary-orange);
+  color: var(--hero-accent-color);
   margin-bottom: 2px;
 }
 
@@ -540,7 +540,7 @@ optgroup {
 }
 
 .primary-cta {
-  background: var(--primary-orange);
+  background: var(--hero-accent-color);
   color: #fff;
   border: none;
   border-radius: 40px;
@@ -673,7 +673,7 @@ optgroup {
 
 .card-val .asterisk {
   font-size: var(--text-headline-size);
-  color: var(--primary-orange);
+  color: var(--hero-accent-color);
 }
 
 .card-lbl {
@@ -744,7 +744,7 @@ optgroup {
 
 .bar.b4 {
   height: 48px;
-  background: var(--primary-orange);
+  background: var(--hero-accent-color);
 }
 
 .bar-text {

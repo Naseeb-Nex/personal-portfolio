@@ -35,7 +35,7 @@ export default function LiquidEther({
   BFECC = true,
   resolution = 0.5,
   isBounce = false,
-  colors = ['#FF5A00', '#E65100', '#5A1A00'], // Default to current portfolio orange colors
+  colors = ['var(--hero-accent-color)', 'var(--spectrum-coral)', 'var(--spectrum-red)'], // Default to current portfolio orange colors
   style = {},
   className = '',
   autoDemo = true,

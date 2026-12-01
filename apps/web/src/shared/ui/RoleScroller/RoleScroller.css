@@ -91,7 +91,7 @@
   line-height: var(--text-micro-lh);
   letter-spacing: 2px;
   font-feature-settings: var(--text-micro-features);
-  color: var(--accent-color, #FF5A00);
+  color: var(--accent-color, var(--hero-accent-color));
   margin-bottom: 6px;
   opacity: 0.95;
   text-align: left;
@@ -110,7 +110,7 @@
   font-weight: var(--text-headline-weight);
   line-height: var(--text-subhead-lh);
   letter-spacing: var(--text-subhead-ls);
-  background: linear-gradient(135deg, #FFC107 0%, var(--accent-color, #FF5A00) 100%);
+  background: linear-gradient(135deg, var(--spectrum-teal) 0%, var(--accent-color, var(--hero-accent-color)) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-right: 10px;

@@ -46,7 +46,7 @@
   background: linear-gradient(
     100deg,
     #FF8800 0%,
-    #FF5A00 50%,
+    var(--hero-accent-color) 50%,
     #CC2200 100%
   );
   -webkit-background-clip: text;
