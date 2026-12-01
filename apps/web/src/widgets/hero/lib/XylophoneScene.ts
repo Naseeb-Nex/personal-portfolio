@@ -42,7 +42,6 @@ import { createHitWorkspace, hitBarIndex, type InstanceAttributes } from "./pick
 export interface XylophoneSceneOptions {
   canvas: HTMLCanvasElement;
   container: HTMLElement;
-  initialTheme?: "dark" | "light";
 }
 
 const HELIX_CONFIG: HelixConfig = {
@@ -133,7 +132,6 @@ export class XylophoneScene {
   private totalTime = 0;
   private isDisposed = false;
   private reduceMotion = false;
-  private currentTheme: "dark" | "light" = "dark";
 
   // Uniforms
   private xylophoneUniforms = {
@@ -173,7 +171,6 @@ export class XylophoneScene {
   constructor(options: XylophoneSceneOptions) {
     this.canvas = options.canvas;
     this.container = options.container;
-    this.currentTheme = options.initialTheme || "dark";
 
     const width = this.container.clientWidth || window.innerWidth;
     const height = this.container.clientHeight || window.innerHeight;
@@ -267,7 +264,6 @@ export class XylophoneScene {
     this.onWheel = this.onWheel.bind(this);
     this.renderFrame = this.renderFrame.bind(this);
 
-    this.setTheme(this.currentTheme);
     this.updateResponsiveLayout(width, height);
     (window as unknown as { __SCENE: unknown }).__SCENE = this;
 
@@ -325,36 +321,21 @@ export class XylophoneScene {
     }
   }
 
-  setTheme(theme: "dark" | "light") {
-    this.currentTheme = theme;
-    // Keep every element/glass colour exactly as in the xylophone source.
-    // LIGHT theme background = xylophone source (0xa391d3 diagonal ramp to white).
-    // DARK theme background = flat pure #000000.
-    if (theme === "dark") {
-      this.mainBgUniforms.u_isDark.value = 1;
-    } else {
-      this.mainBgUniforms.u_isDark.value = 0;
-      this.mainBgUniforms.u_color.value.set(0xa391d3);
-    }
-
-    if (this.reduceMotion) {
-      this.renderStatic();
-    }
-  }
-
   private updateResponsiveLayout(width: number, height: number) {
     const aspect = width / height;
+    // Keep stacked robot in a clear black pocket; desktop focal framing stays unchanged.
+    this.xylophoneGroup.position.x = width <= 1024 ? (aspect < 1 ? -1 : 0) : 0;
     this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
 
     if (aspect < 0.6) {
       // Small mobile portrait
       this.camera.position.set(0, -0.15, 6.2);
-      this.xylophoneGroup.scale.setScalar(0.44);
+      this.xylophoneGroup.scale.setScalar(0.65);
     } else if (aspect < 1.0) {
       // Tablet portrait
       this.camera.position.set(0, -0.1, 5.4);
-      this.xylophoneGroup.scale.setScalar(0.48);
+      this.xylophoneGroup.scale.setScalar(0.65);
     } else {
       // Desktop / landscape
       this.camera.position.set(0, 0, 5.0);

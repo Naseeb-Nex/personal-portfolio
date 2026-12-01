@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { ThemeProvider } from '../shared/theme';
 import { HomePage } from '../pages/home';
 import { Preloader } from '../shared/ui/Preloader';
 import './styles/global.css';
@@ -9,10 +8,10 @@ function App() {
   const [loading, setLoading] = useState(true);
 
   return (
-    <ThemeProvider>
+    <>
       {loading && <Preloader onComplete={() => setLoading(false)} />}
       <HomePage />
-    </ThemeProvider>
+    </>
   );
 }
 
