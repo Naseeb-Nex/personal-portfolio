@@ -1,199 +1,21 @@
-.navbar {
-  position: fixed;
-  top: max(16px, env(safe-area-inset-top));
-  left: 0;
-  right: 0;
-  z-index: 100;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-  padding: 0;
-}
-
-.nav-links-container {
-  --active-x: 0px;
-  --active-width: 0px;
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 6px;
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.2));
-  border-radius: 99px;
-  background: rgba(10, 2, 0, 0.82);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4), 0 0 24px var(--primary-orange, rgba(255, 90, 0, 0.18));
-  backdrop-filter: blur(18px);
-  pointer-events: auto;
-}
-
-.nav-active-indicator {
-  position: absolute;
-  z-index: 0;
-  top: 6px;
-  bottom: 6px;
-  left: var(--active-x);
-  width: var(--active-width);
-  border-radius: 99px;
-  background: var(--primary-orange, linear-gradient(110deg, #ff5a00, #ffb000));
-  box-shadow: 0 0 14px var(--primary-orange, rgba(255, 90, 0, 0.45));
-  transition: left 0.28s ease, width 0.28s ease;
-}
-
-.nav-link,
-.nav-button {
-  position: relative;
-  z-index: 1;
-  min-height: 44px;
-}
-
-.nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0 14px;
-  border-radius: 99px;
-  color: var(--text-muted, rgba(255, 255, 255, 0.72));
-  text-decoration: none;
-  font: 500 13px/1 var(--font-body);
-  white-space: nowrap;
-  transition: color 0.2s ease;
-}
-
-.nav-link svg {
-  width: 16px;
-  height: 16px;
-}
-
-.nav-link:hover,
-.nav-link:focus-visible,
-.nav-link.is-active {
-  color: var(--text-main, #fff);
-}
-
-.nav-link:focus-visible,
-.nav-button:focus-visible {
-  outline: 2px solid var(--primary-orange, #ff9d52);
-  outline-offset: 2px;
-}
-
-.nav-button {
-  margin-left: 4px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 99px;
-  background: var(--text-main, #fff);
-  color: var(--bg-dark, #000);
-  cursor: pointer;
-  font: 600 13px/1 var(--font-body);
-}
-
-.nav-button:hover {
-  background: var(--primary-orange, #ff9d52);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-active-indicator {
-    transition: none;
-  }
-}
-
+.navbar { position: fixed; top: max(16px, env(safe-area-inset-top)); left: 0; right: 0; z-index: 100; display: flex; justify-content: center; pointer-events: none; padding: 0; }
+.nav-links-container { --active-x: 0px; --active-width: 0px; position: relative; display: flex; align-items: center; gap: 2px; padding: 6px; border: 1px solid var(--glass-border); border-radius: 99px; background: var(--glass-bg); box-shadow: 0 8px 28px rgba(0,0,0,.4), 0 0 24px var(--primary-orange-shadow, rgba(255,90,0,.18)); backdrop-filter: blur(18px); pointer-events: auto; }
+.nav-active-indicator { position: absolute; z-index: 0; top: 6px; bottom: 6px; left: var(--active-x); width: var(--active-width); border-radius: 99px; background: linear-gradient(110deg, var(--primary-orange), #ffb000); box-shadow: 0 0 14px var(--primary-orange-shadow, rgba(255,90,0,.45)); transition: left .28s ease, width .28s ease; }
+.nav-link, .nav-button { position: relative; z-index: 1; min-height: 44px; }
+.nav-link { display: inline-flex; align-items: center; gap: 7px; padding: 0 14px; border-radius: 99px; color: var(--text-muted); text-decoration: none; font: 500 13px/1 var(--font-body); white-space: nowrap; transition: color .2s ease; }
+.nav-link svg { width: 16px; height: 16px; }
+.nav-link:hover, .nav-link:focus-visible, .nav-link.is-active { color: var(--text-main); }
+.nav-link:focus-visible, .nav-button:focus-visible { outline: 2px solid var(--primary-orange); outline-offset: 2px; }
+.nav-button { margin-left: 4px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--text-main); color: var(--bg-dark); cursor: pointer; font: 600 13px/1 var(--font-body); }
+.nav-button:hover { background: var(--primary-orange); color: var(--text-main); }
+@media (prefers-reduced-motion: reduce) { .nav-active-indicator { transition: none; } }
 @media (max-width: 768px) {
-  .navbar {
-    top: max(16px, env(safe-area-inset-top));
-    bottom: auto;
-    padding: 0 14px;
-  }
-  .chat-widget-loader.chat-widget-loader {
-    bottom: max(24px, env(safe-area-inset-bottom));
-  }
-  .nav-links-container {
-    width: 100%;
-    justify-content: space-between;
-    gap: 0;
-    padding: 5px;
-  }
-  .nav-link {
-    min-width: 44px;
-    flex: 1;
-    justify-content: center;
-    padding: 0 5px;
-  }
-  .nav-link span {
-    display: none;
-  }
-  .nav-link svg {
-    width: 18px;
-    height: 18px;
-  }
-  .nav-button {
-    flex: 0 0 auto;
-    min-height: 44px;
-    padding: 0 14px;
-  }
-  .nav-active-indicator {
-    top: 5px;
-    bottom: 5px;
-  }
+  .navbar { top: max(16px, env(safe-area-inset-top)); bottom: auto; padding: 0 14px; }
+  .nav-links-container { width: 100%; justify-content: space-between; gap: 0; padding: 5px; }
+  .nav-link { min-width: 44px; flex: 1; justify-content: center; padding: 0 5px; }
+  .nav-link span { display: none; }
+  .nav-link svg { width: 18px; height: 18px; }
+  .nav-button { flex: 0 0 auto; min-height: 44px; padding: 0 14px; }
+  .nav-active-indicator { top: 5px; bottom: 5px; }
 }
-
-@media (max-width: 380px) {
-  .nav-button {
-    padding: 0 10px;
-  }
-}
-
-/* Override legacy global navbar rules loaded after component CSS. */
-nav.navbar {
-  position: fixed;
-  top: max(16px, env(safe-area-inset-top));
-  bottom: auto;
-  left: 0;
-  right: 0;
-  width: 100%;
-  justify-content: center;
-  padding: 0;
-}
-
-nav.navbar .nav-links-container {
-  gap: 2px;
-  padding: 6px;
-}
-
-nav.navbar .nav-link {
-  padding: 0 14px;
-  min-height: 44px;
-}
-
-nav.navbar .nav-button {
-  padding: 0 18px;
-  min-height: 44px;
-}
-
-@media (max-width: 768px) {
-  nav.navbar {
-    top: max(16px, env(safe-area-inset-top));
-    bottom: auto;
-    padding: 0 14px;
-  }
-  .chat-widget-loader.chat-widget-loader {
-    bottom: max(24px, env(safe-area-inset-bottom));
-  }
-  nav.navbar .nav-links-container {
-    gap: 0;
-    padding: 5px;
-  }
-  nav.navbar .nav-link {
-    min-height: 44px;
-    padding: 0 5px;
-  }
-  nav.navbar .nav-button {
-    min-height: 44px;
-    padding: 0 14px;
-  }
-}
-
-@media (max-width: 380px) {
-  nav.navbar .nav-button {
-    padding: 0 10px;
-  }
-}
+@media (max-width: 380px) { .nav-button { padding: 0 10px; } }
