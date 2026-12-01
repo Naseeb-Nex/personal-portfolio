@@ -12,9 +12,19 @@
   --spectrum-lime: #c2ef4e;
   --spectrum-violet-deep: #422082;
 
-  /* Dark hero accent for headline */
-  --hero-accent-color: var(--spectrum-coral);
+  /* Hero spectrum gradient */
+  --gradient-spectrum: linear-gradient(
+    90deg,
+    var(--spectrum-red) 0%,
+    var(--spectrum-coral) 20%,
+    var(--spectrum-magenta) 40%,
+    var(--spectrum-violet) 60%,
+    var(--spectrum-blue) 80%,
+    var(--spectrum-teal) 100%
+  );
 }
+
+
 
 :root {
   --primary-orange: #FF5A00;
