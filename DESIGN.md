@@ -206,7 +206,8 @@ Derived from hero capsules:
 
 ### Hover & Gradient Rules
 - **Hover rule**: On hover, interactive elements take ONE spectrum hue as a glow ring (`box-shadow: 0 0 0 1px rgba(<hue>, 0.15)` e.g. `rgba(0,153,255,0.15)` for blue); cycle through spectrum hues across items.
-- **Gradient rule**: Gradients are strictly reserved for hero capsules and spotlight cards (fills using `#d44df0`, `#6a4cf5`, `#ff5577`). Never apply gradients to standard body surfaces or flat cards.
+- **Gradient rule**: Gradients are no longer strictly reserved for hero capsules and spotlight cards. They are now used site-wide as accents (text gradients, capsule fills, active states) replacing previous orange accent colors.
+
 
 ## Typography
 Framer-derived typographic scale with high display impact and tight tracking:
