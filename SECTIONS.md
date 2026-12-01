@@ -24,7 +24,7 @@ Principles:
 Optional sections:
 
 - Open work strip: include only when there are 2+ real items.
-- Testimonials: do not include until real quotes exist. until real quotes exist.
+- Testimonials: do not include until real quotes exist.
 
 ## Section 3: Selected work
 
@@ -76,10 +76,10 @@ Keep this template stable as more case studies are added. Do not fill content ga
 
 - Chat widget label: "Talk to my portfolio"; use as demo: yes.
 - Open work strip: only with 2+ real items.
-- Testimonials: no until real quotes exist.
+- Testimonials: none until real quotes exist.
 - Tone: confident-plain.
-- Case study: separate page.
-- Orange gradients: none anywhere. Gradients only on capsules and spotlight cards, per DESIGN.md.
+- Case study: separate page at /work/<slug>.
+- Gradient: the hero glass hover spectrum gradient is the site gradient everywhere (replaces orange; DESIGN.md defines it as a token). No orange gradients.
 
 ## Open decisions (owner)
 
