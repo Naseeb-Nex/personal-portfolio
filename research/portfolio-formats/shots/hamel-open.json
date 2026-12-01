@@ -1,0 +1,18 @@
+{
+  "lifecycle": {
+    "effectiveLaunch": {
+      "browserLaunched": true,
+      "engine": "chrome",
+      "launchHash": 10555201366498914000
+    },
+    "launched": false,
+    "relaunchedBrowser": false,
+    "restartedBackground": false,
+    "restoreStatus": "not_configured",
+    "reused": true,
+    "saveStatus": "not_attempted"
+  },
+  "targetId": "96969DDB69A624F128129B84615BED29",
+  "title": "Hamel Husain’s Blog – Hamel's Blog",
+  "url": "https://hamel.dev/"
+}

@@ -1,0 +1,15 @@
+Electron apps (12 found):
+- Antigravity (com.google.antigravity) — /Applications/Antigravity.app
+- Antigravity IDE (com.google.antigravity-ide) — /Applications/Antigravity IDE.app
+- AppuBot (ai.appubot.desktop) — /Applications/AppuBot.app
+- Claude (com.anthropic.claudefordesktop) — /Applications/Claude.app
+- Figma (com.figma.Desktop) — /Applications/Figma.app
+- Notion (notion.id) [likely sensitive: notes] — /Applications/Notion.app
+- Obsidian (md.obsidian) [likely sensitive: notes] — /Applications/Obsidian.app
+- OpenCode (ai.opencode.desktop) — /Applications/OpenCode.app
+- OpenWhispr (com.gizmolabs.openwhispr) — /Applications/OpenWhispr.app
+- Orca (com.stablyai.orca) — /Applications/Orca.app
+2 additional app(s) omitted from visible output; see details.electron.apps.
+Review likely-sensitive apps and use caller-owned allow/deny policy before launch.
+Profile note: electron.launch starts an isolated temporary profile; it does not reuse the app's normal signed-in profile or attach to an already-running authenticated app.
+For already-authenticated desktop app content, do not stop here: if host tools are allowed and the app is not running, launch the normal app with --remote-debugging-port=<port>, verify the port, then run agent_browser connect <port>; if it is already running without a debug port, ask before relaunching it.
