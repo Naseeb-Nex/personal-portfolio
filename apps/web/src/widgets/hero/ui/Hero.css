@@ -17,9 +17,9 @@
 
 .hero-canvas-wrap { position: absolute; inset: 0; pointer-events: none; z-index: 1; mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%); }
 .hero-canvas { width: 100%; height: 100%; display: block; pointer-events: none; }
-.hero-content-wrap { position: relative; z-index: 5; width: min(100%, 1600px); height: 100%; margin: 0 auto; padding: clamp(32px, 8svh, 88px) var(--hero-gutter) clamp(24px, 5svh, 64px); display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); align-items: end; gap: clamp(16px, 3vw, 56px); pointer-events: none; box-sizing: border-box; }
-.hero-left-col { position: relative; pointer-events: auto; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; min-width: 0; max-width: min(760px, 100%); z-index: 30; padding-bottom: clamp(0px, 1svh, 12px); }
-.hero-right-col { pointer-events: none; display: flex; align-items: center; justify-content: flex-end; align-self: center; min-width: 0; width: 100%; height: min(82svh, 100%); z-index: 10; }
+.hero-content-wrap { position: relative; z-index: 5; width: 100%; height: 100%; margin: 0 auto; padding: clamp(32px, 8svh, 88px) var(--hero-gutter) clamp(24px, 5svh, 64px); display: flex; justify-content: space-between; align-items: end; gap: clamp(16px, 3vw, 56px); pointer-events: none; box-sizing: border-box; }
+.hero-left-col { position: relative; pointer-events: auto; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; min-width: 0; flex: 1; max-width: min(760px, 100%); z-index: 30; padding-bottom: clamp(0px, 1svh, 12px); }
+.hero-right-col { pointer-events: none; display: flex; align-items: center; justify-content: flex-end; align-self: center; min-width: 0; width: auto; height: min(82svh, 100%); z-index: 10; }
 
 @media (max-width: 960px) and (orientation: portrait) {
   .hero-container { height: auto; min-height: 100svh; }
