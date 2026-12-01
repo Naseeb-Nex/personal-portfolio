@@ -15,13 +15,13 @@
   /* Hero spectrum gradient */
   --gradient-spectrum: linear-gradient(
     90deg,
-    var(--spectrum-red) 0%,
-    var(--spectrum-coral) 20%,
-    var(--spectrum-magenta) 40%,
-    var(--spectrum-violet) 60%,
-    var(--spectrum-blue) 80%,
-    var(--spectrum-teal) 100%
+    #ff0033 0%,
+    #ff00d4 30%,
+    #6a00ff 50%,
+    #0090ff 80%,
+    #00ffe1 100%
   );
+
 }
 
 
