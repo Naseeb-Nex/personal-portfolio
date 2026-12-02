@@ -27,7 +27,7 @@ export const Navbar = () => {
         <span className="logo-text" style={{ userSelect: 'none', color: '#ffffff' }}>
           Naseeb{' '}
           <span className="logo-nex">nex</span>
-          <span style={{ color: 'var(--accent-color, #FF5A00)' }}>.</span>
+          <span style={{ color: 'var(--accent-color, #ff00d4)' }}>.</span>
         </span>
       </div>
 
