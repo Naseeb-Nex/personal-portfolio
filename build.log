@@ -1,6 +1,0 @@
-npm warn Unknown user config "allow-scripts". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
-npm error Missing script: "build"
-npm error
-npm error To see a list of scripts, run:
-npm error   npm run
-npm error A complete log of this run can be found in: /Users/aiwithnex/.npm/_logs/2026-12-01T19_44_29_944Z-debug-0.log

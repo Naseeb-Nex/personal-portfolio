@@ -71,16 +71,6 @@ optgroup {
   overflow: visible;
 }
 
-/* Navbar */
-/* .navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 24px 60px;
-  position: relative;
-  z-index: 20;
-} */
-
 .logo-area {
   display: flex;
   align-items: center;
@@ -110,57 +100,6 @@ optgroup {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
-}
-
-
-.nav-links-container {
-  display: flex;
-  gap: 28px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
-  border-radius: 40px;
-  padding: 12px 28px;
-}
-
-.nav-link {
-  color: var(--text-muted);
-  text-decoration: none;
-  font-family: var(--font-body);
-  font-size: var(--text-body-size);
-  font-weight: var(--text-body-sm-weight);
-  line-height: var(--text-body-lh);
-  letter-spacing: var(--text-body-ls);
-  font-feature-settings: var(--text-body-features);
-  transition: color 0.3s;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.nav-link:hover {
-  color: var(--text-main);
-}
-
-.nav-button {
-  background: #FFFFFF;
-  color: #000000;
-  border: none;
-  border-radius: 40px;
-  padding: 14px 28px;
-  font-family: var(--font-body);
-  font-size: var(--text-button-size);
-  font-weight: var(--text-button-weight);
-  line-height: var(--text-button-lh);
-  letter-spacing: var(--text-button-ls);
-  font-feature-settings: var(--text-button-features);
-  cursor: pointer;
-  transition: transform 0.2s;
-}
-
-.nav-button:hover {
-  transform: scale(1.05);
 }
 
 .sp {
@@ -807,21 +746,6 @@ optgroup {
 }
 
 @media (max-width: 768px) {
-  .navbar {
-    position: fixed;
-    top: 12px;
-    left: 12px;
-    right: 12px;
-    width: auto;
-    padding: 12px 20px;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
-    z-index: 100;
-  }
-
   .logo-text {
     font-size: var(--text-headline-size) !important;
   }

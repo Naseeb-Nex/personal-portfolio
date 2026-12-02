@@ -58,6 +58,7 @@ export const Navbar = () => {
             data-nav-index={index}
             href={item.target}
             key={item.label}
+            aria-label={item.label}
             aria-current={index === active ? 'page' : undefined}
             onClick={(event) => { event.preventDefault(); setActive(index); scrollToTarget(item.target); }}
           >
