@@ -221,29 +221,29 @@ optgroup {
   transition: --active var(--transition), box-shadow var(--transition), scale var(--transition), background var(--transition), border-color var(--transition);
   scale: calc(1 + (var(--active) * 0.05));
   animation: ambientGlow 4s ease-in-out infinite;
-  box-shadow: 0 0 calc((var(--active) * 15px) + 8px) calc((var(--active) * 2px) + 1px) rgba(255, 90, 0, 0.35),
+  box-shadow: 0 0 calc((var(--active) * 15px) + 8px) calc((var(--active) * 2px) + 1px) rgba(255, 85, 119, 0.35),
               0 -1px 0 0 rgba(255, 255, 255, 0.15) inset;
 }
 
 @keyframes ambientGlow {
   0%, 100% {
-    box-shadow: 0 0 calc((var(--active) * 15px) + 8px) calc((var(--active) * 2px) + 1px) rgba(255, 90, 0, 0.35),
+    box-shadow: 0 0 calc((var(--active) * 15px) + 8px) calc((var(--active) * 2px) + 1px) rgba(255, 85, 119, 0.35),
                 0 -1px 0 0 rgba(255, 255, 255, 0.15) inset;
   }
   50% {
-    box-shadow: 0 0 calc((var(--active) * 15px) + 16px) calc((var(--active) * 2px) + 2px) rgba(255, 90, 0, 0.5),
+    box-shadow: 0 0 calc((var(--active) * 15px) + 16px) calc((var(--active) * 2px) + 2px) rgba(255, 85, 119, 0.5),
                 0 -1px 0 0 rgba(255, 255, 255, 0.2) inset;
   }
 }
 
 .sparkle-button:is(:hover, :focus-visible) {
   --active: 1;
-  border-color: rgba(255, 90, 0, 0.7);
+  border-color: rgba(255, 85, 119, 0.7);
 }
 
 .sparkle-button:active {
   scale: 0.98;
-  background: rgba(255, 90, 0, 0.15);
+  background: rgba(255, 85, 119, 0.15);
 }
 
 .sparkle {
@@ -295,7 +295,7 @@ optgroup {
     from 0deg,
     transparent 0deg,
     transparent 180deg,
-    #FF3B00 240deg,
+    #ff5577 240deg,
     #ff00d4 300deg,
     #ff5577 360deg
   );
@@ -308,7 +308,7 @@ optgroup {
   position: absolute;
   inset: var(--cut);
   border-radius: 6px;
-  background: #0a0200;
+  background: #050205;
   z-index: -1;
 }
 
@@ -549,7 +549,7 @@ optgroup {
   align-items: center;
   gap: 20px;
   transition: transform 0.2s;
-  box-shadow: 0 4px 15px rgba(255, 90, 0, 0.4);
+  box-shadow: 0 4px 15px rgba(255, 85, 119, 0.4);
 }
 
 .primary-cta:hover {
@@ -580,7 +580,7 @@ optgroup {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 2px solid #2a0c00;
+  border: 2px solid #2a0c10;
   background: #ccc;
   margin-left: -12px;
 }
@@ -644,7 +644,7 @@ optgroup {
   right: -40px;
   width: 120px;
   height: 120px;
-  background: rgba(255, 90, 0, 0.4);
+  background: rgba(255, 85, 119, 0.4);
   filter: blur(40px);
   border-radius: 50%;
   z-index: -1;
