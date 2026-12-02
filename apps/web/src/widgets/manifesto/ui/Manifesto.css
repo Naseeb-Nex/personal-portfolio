@@ -30,7 +30,7 @@
     100deg,
     #FFD700 0%,
     #FF8800 33%,
-    var(--hero-accent-color) 66%,
+    var(--spectrum-coral) 66%,
     #CC2200 100%
   );
   border-radius: 50%;
@@ -71,7 +71,7 @@
     100deg,
     #FFD700 0%,
     #FF8800 33%,
-    var(--hero-accent-color) 66%,
+    var(--spectrum-coral) 66%,
     #CC2200 100%
   );
   mix-blend-mode: multiply;

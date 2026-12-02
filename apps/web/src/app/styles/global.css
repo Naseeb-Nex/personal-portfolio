@@ -21,13 +21,13 @@
     #0090ff 80%,
     #00ffe1 100%
   );
-
+  --primary-spectrum: var(--gradient-spectrum);
 }
 
 
 
 :root {
-  --primary-orange: var(--hero-accent-color);
+  --primary-spectrum: var(--gradient-spectrum);
   --primary-accent: #a391d3;
   --bg-dark: #000000;
   --bg-color: #000000;
@@ -35,7 +35,7 @@
   --text-muted: rgba(255, 255, 255, 0.7);
   --glass-bg: rgba(255, 255, 255, 0.08);
   --glass-border: rgba(255, 255, 255, 0.15);
-  --hero-accent-color: var(--spectrum-coral);
+  --spectrum-coral: var(--spectrum-coral);
   color-scheme: dark;
 }
 
@@ -107,7 +107,7 @@ optgroup {
 }
 
 .logo-nex {
-  background: linear-gradient(135deg, var(--accent-color, var(--hero-accent-color)) 0%, var(--spectrum-teal) 50%, var(--accent-color, var(--hero-accent-color)) 100%);
+  background: linear-gradient(135deg, var(--accent-color, var(--spectrum-coral)) 0%, var(--spectrum-teal) 50%, var(--accent-color, var(--spectrum-coral)) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -303,7 +303,7 @@ optgroup {
     transparent 0deg,
     transparent 180deg,
     #FF3B00 240deg,
-    var(--hero-accent-color) 300deg,
+    var(--spectrum-coral) 300deg,
     var(--spectrum-teal) 360deg
   );
   transition: opacity var(--transition);
@@ -353,7 +353,7 @@ optgroup {
 }
 
 .particle {
-  fill: var(--accent-color, var(--hero-accent-color));
+  fill: var(--accent-color, var(--spectrum-coral));
   width: calc(var(--size, 0.25) * 1rem);
   aspect-ratio: 1;
   position: absolute;
@@ -366,7 +366,7 @@ optgroup {
 }
 
 .particle path {
-  fill: var(--accent-color, var(--hero-accent-color));
+  fill: var(--accent-color, var(--spectrum-coral));
   stroke: none;
 }
 
@@ -435,7 +435,7 @@ optgroup {
   line-height: var(--text-micro-lh);
   letter-spacing: var(--text-micro-ls);
   font-feature-settings: var(--text-micro-features);
-  color: var(--hero-accent-color);
+  color: var(--spectrum-coral);
   margin-bottom: 2px;
 }
 
@@ -540,7 +540,7 @@ optgroup {
 }
 
 .primary-cta {
-  background: var(--hero-accent-color);
+  background: var(--spectrum-coral);
   color: #fff;
   border: none;
   border-radius: 40px;
@@ -673,7 +673,7 @@ optgroup {
 
 .card-val .asterisk {
   font-size: var(--text-headline-size);
-  color: var(--hero-accent-color);
+  color: var(--spectrum-coral);
 }
 
 .card-lbl {
@@ -744,7 +744,7 @@ optgroup {
 
 .bar.b4 {
   height: 48px;
-  background: var(--hero-accent-color);
+  background: var(--spectrum-coral);
 }
 
 .bar-text {

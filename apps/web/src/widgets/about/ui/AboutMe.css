@@ -91,7 +91,7 @@
     100deg,
     #FFD700 0%,
     #FF8800 33%,
-    var(--hero-accent-color) 66%,
+    var(--spectrum-coral) 66%,
     #CC2200 100%
   );
   border-radius: 50%;
@@ -112,7 +112,7 @@
   background: linear-gradient(
     100deg,
     #FF8800 0%,
-    var(--hero-accent-color) 50%,
+    var(--spectrum-coral) 50%,
     #CC2200 100%
   );
   -webkit-background-clip: text;
@@ -175,7 +175,7 @@
   background: linear-gradient(
     100deg,
     #FF8800 0%,
-    var(--hero-accent-color) 50%,
+    var(--spectrum-coral) 50%,
     #CC2200 100%
   );
   border-radius: 50%;
