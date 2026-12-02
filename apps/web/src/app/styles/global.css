@@ -100,7 +100,7 @@ optgroup {
 }
 
 .logo-nex {
-  background: linear-gradient(135deg, var(--accent-color, #ff00d4) 0%, #FFC107 50%, var(--accent-color, #ff00d4) 100%);
+  background: linear-gradient(135deg, var(--accent-color, #ff00d4) 0%, #ff5577 50%, var(--accent-color, #ff00d4) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -297,7 +297,7 @@ optgroup {
     transparent 180deg,
     #FF3B00 240deg,
     #ff00d4 300deg,
-    #FFC107 360deg
+    #ff5577 360deg
   );
   transition: opacity var(--transition);
   animation: rotate var(--spark) linear infinite both;
