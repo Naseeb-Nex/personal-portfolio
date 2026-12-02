@@ -28,7 +28,7 @@
   --text-muted: rgba(255, 255, 255, 0.7);
   --glass-bg: rgba(255, 255, 255, 0.08);
   --glass-border: rgba(255, 255, 255, 0.15);
-  --hero-accent-color: var(--spectrum-coral);
+  --spectrum-coral: var(--spectrum-coral);
   color-scheme: dark;
 }
 
@@ -100,7 +100,7 @@ optgroup {
 }
 
 .logo-nex {
-  background: linear-gradient(135deg, var(--accent-color, #FF5A00) 0%, #FFC107 50%, var(--accent-color, #FF5A00) 100%);
+  background: linear-gradient(135deg, var(--accent-color, #ff00d4) 0%, #FFC107 50%, var(--accent-color, #ff00d4) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -296,7 +296,7 @@ optgroup {
     transparent 0deg,
     transparent 180deg,
     #FF3B00 240deg,
-    #FF5A00 300deg,
+    #ff00d4 300deg,
     #FFC107 360deg
   );
   transition: opacity var(--transition);
@@ -346,7 +346,7 @@ optgroup {
 }
 
 .particle {
-  fill: var(--accent-color, #FF5A00);
+  fill: var(--accent-color, #ff00d4);
   width: calc(var(--size, 0.25) * 1rem);
   aspect-ratio: 1;
   position: absolute;
@@ -359,7 +359,7 @@ optgroup {
 }
 
 .particle path {
-  fill: var(--accent-color, #FF5A00);
+  fill: var(--accent-color, #ff00d4);
   stroke: none;
 }
 
@@ -428,7 +428,7 @@ optgroup {
   line-height: var(--text-micro-lh);
   letter-spacing: var(--text-micro-ls);
   font-feature-settings: var(--text-micro-features);
-  color: var(--primary-orange);
+  color: var(--spectrum-coral);
   margin-bottom: 2px;
 }
 
@@ -533,7 +533,7 @@ optgroup {
 }
 
 .primary-cta {
-  background: var(--primary-orange);
+  background: var(--spectrum-coral);
   color: #fff;
   border: none;
   border-radius: 40px;
@@ -666,7 +666,7 @@ optgroup {
 
 .card-val .asterisk {
   font-size: var(--text-headline-size);
-  color: var(--primary-orange);
+  color: var(--spectrum-coral);
 }
 
 .card-lbl {
@@ -683,7 +683,7 @@ optgroup {
   margin-top: 16px;
   width: 100%;
   height: 24px;
-  background: url('data:image/svg+xml;utf8,<svg preserveAspectRatio="none" viewBox="0 0 100 20" xmlns="http://www.w3.org/2000/svg"><path d="M0 20 Q 25 5, 50 15 T 100 0" fill="none" stroke="%23FF5A00" stroke-width="2"/></svg>') no-repeat center/contain;
+  background: url('data:image/svg+xml;utf8,<svg preserveAspectRatio="none" viewBox="0 0 100 20" xmlns="http://www.w3.org/2000/svg"><path d="M0 20 Q 25 5, 50 15 T 100 0" fill="none" stroke="%23ff00d4" stroke-width="2"/></svg>') no-repeat center/contain;
 }
 
 /* Foreground Right Content */
@@ -737,7 +737,7 @@ optgroup {
 
 .bar.b4 {
   height: 48px;
-  background: var(--primary-orange);
+  background: var(--spectrum-coral);
 }
 
 .bar-text {
