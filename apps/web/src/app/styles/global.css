@@ -72,14 +72,14 @@ optgroup {
 }
 
 /* Navbar */
-.navbar {
+/* .navbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 24px 60px;
   position: relative;
   z-index: 20;
-}
+} */
 
 .logo-area {
   display: flex;
