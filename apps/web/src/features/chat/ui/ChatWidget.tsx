@@ -60,7 +60,7 @@ export const ChatWidget = () => {
       <div className={`chat-window ${isOpen ? 'open' : ''}`}>
         <div className="chat-header">
           <div className="chat-title">
-            <Sparkles size={16} className="text-primary-orange" />
+            <Sparkles size={16} className="text-primary-spectrum" />
             <span>AI Assistant</span>
           </div>
         </div>

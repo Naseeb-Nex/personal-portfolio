@@ -17,7 +17,7 @@
   font-weight: var(--text-headline-weight);
   line-height: var(--text-body-lg-lh);
   letter-spacing: var(--text-body-lg-ls);
-  color: var(--primary-orange, #FF5A00);
+  color: var(--primary-spectrum, var(--spectrum-coral));
 }
 
 .chat-card-item {
