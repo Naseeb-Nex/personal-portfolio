@@ -45,7 +45,7 @@
 
 .loading-bar {
   height: 100%;
-  background: var(--hero-accent-color);
+  background: var(--spectrum-coral);
   transition: width 0.2s ease-out;
 }
 

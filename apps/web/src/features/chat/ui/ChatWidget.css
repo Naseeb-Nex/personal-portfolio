@@ -50,7 +50,7 @@
   content: "";
   position: absolute;
   inset: 1px;
-  background: linear-gradient(135deg, #1a0500 0%, #8a1200 25%, var(--hero-accent-color) 50%, #ff9500 75%, #ffe5b4 100%);
+  background: linear-gradient(135deg, #1a0500 0%, #8a1200 25%, var(--spectrum-coral) 50%, #ff9500 75%, #ffe5b4 100%);
   border-radius: 50%;
   animation: chatAnim 2s linear infinite;
   z-index: 1;
@@ -74,7 +74,7 @@
 }
 
 .chat-widget-loader:hover .chat-widget-icon {
-  color: var(--primary-orange, var(--hero-accent-color));
+  color: var(--primary-spectrum, var(--spectrum-coral));
 }
 
 /* Apple Glassmorphism Chat Window */
@@ -206,7 +206,7 @@
 }
 
 .chat-bubble-container.user .chat-bubble {
-  background: linear-gradient(135deg, var(--primary-orange, var(--hero-accent-color)) 0%, #e65100 100%);
+  background: linear-gradient(135deg, var(--primary-spectrum, var(--spectrum-coral)) 0%, #e65100 100%);
   border-bottom-right-radius: 4px;
   box-shadow: 0 4px 15px rgba(255, 90, 0, 0.2);
 }
@@ -292,7 +292,7 @@
 }
 
 .chat-send {
-  background: var(--primary-orange, var(--hero-accent-color));
+  background: var(--primary-spectrum, var(--spectrum-coral));
   border: none;
   border-radius: 50%;
   width: 44px;

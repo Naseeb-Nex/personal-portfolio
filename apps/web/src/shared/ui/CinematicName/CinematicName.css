@@ -104,7 +104,7 @@
 
 .text-nex {
   display: inline-block;
-  color: var(--hero-accent-color);
+  color: var(--spectrum-coral);
   white-space: nowrap;
 }
 
