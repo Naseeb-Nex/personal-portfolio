@@ -65,7 +65,8 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  background: var(--gradient-spectrum);
+  background: linear-gradient(#000000, #000000) padding-box, var(--gradient-spectrum) border-box;
+  border: 2px solid transparent;
   color: #ffffff;
   padding: 10px 24px;
   border-radius: 100px;

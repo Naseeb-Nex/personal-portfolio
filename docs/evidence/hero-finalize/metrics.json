@@ -1,0 +1,134 @@
+{
+  "375x812": {
+    "cta": {
+      "top": 276.296875,
+      "bottom": 320.296875,
+      "height": 44,
+      "left": 18.75,
+      "right": 163.65625,
+      "width": 144.90625
+    },
+    "navbarPresent": true,
+    "navbar": {
+      "top": 12,
+      "bottom": 70,
+      "height": 58,
+      "left": 0,
+      "right": 375,
+      "width": 375
+    },
+    "scrollWidth": 375,
+    "innerWidth": 375,
+    "overlaps": {
+      "h1_vs_navbar": false,
+      "h1_vs_canvas": true,
+      "sub_vs_navbar": false,
+      "sub_vs_canvas": true,
+      "proof_vs_navbar": false,
+      "proof_vs_canvas": true,
+      "cta_vs_navbar": false,
+      "cta_vs_canvas": true
+    },
+    "computedBg": "linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0)) repeat scroll 0% 0% / auto padding-box padding-box, rgba(0, 0, 0, 0) linear-gradient(90deg, rgb(255, 0, 51) 0%, rgb(255, 0, 212) 30%, rgb(106, 0, 255) 50%, rgb(0, 144, 255) 80%, rgb(0, 255, 225) 100%) repeat scroll 0% 0% / auto border-box border-box",
+    "computedBorderImg": "none"
+  },
+  "768x1024": {
+    "cta": {
+      "top": 314.8125,
+      "bottom": 358.8125,
+      "height": 44,
+      "left": 38.390625,
+      "right": 183.296875,
+      "width": 144.90625
+    },
+    "navbarPresent": true,
+    "navbar": {
+      "top": 16,
+      "bottom": 74,
+      "height": 58,
+      "left": 0,
+      "right": 768,
+      "width": 768
+    },
+    "scrollWidth": 768,
+    "innerWidth": 768,
+    "overlaps": {
+      "h1_vs_navbar": false,
+      "h1_vs_canvas": true,
+      "sub_vs_navbar": false,
+      "sub_vs_canvas": true,
+      "proof_vs_navbar": false,
+      "proof_vs_canvas": true,
+      "cta_vs_navbar": false,
+      "cta_vs_canvas": true
+    },
+    "computedBg": "linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0)) repeat scroll 0% 0% / auto padding-box padding-box, rgba(0, 0, 0, 0) linear-gradient(90deg, rgb(255, 0, 51) 0%, rgb(255, 0, 212) 30%, rgb(106, 0, 255) 50%, rgb(0, 144, 255) 80%, rgb(0, 255, 225) 100%) repeat scroll 0% 0% / auto border-box border-box",
+    "computedBorderImg": "none"
+  },
+  "1024x768": {
+    "cta": {
+      "top": 677.9375,
+      "bottom": 721.9375,
+      "height": 44,
+      "left": 51.1875,
+      "right": 196.09375,
+      "width": 144.90625
+    },
+    "navbarPresent": true,
+    "navbar": {
+      "top": 16,
+      "bottom": 74,
+      "height": 58,
+      "left": 0,
+      "right": 1024,
+      "width": 1024
+    },
+    "scrollWidth": 1024,
+    "innerWidth": 1024,
+    "overlaps": {
+      "h1_vs_navbar": false,
+      "h1_vs_canvas": true,
+      "sub_vs_navbar": false,
+      "sub_vs_canvas": true,
+      "proof_vs_navbar": false,
+      "proof_vs_canvas": true,
+      "cta_vs_navbar": false,
+      "cta_vs_canvas": true
+    },
+    "computedBg": "linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0)) repeat scroll 0% 0% / auto padding-box padding-box, rgba(0, 0, 0, 0) linear-gradient(90deg, rgb(255, 0, 51) 0%, rgb(255, 0, 212) 30%, rgb(106, 0, 255) 50%, rgb(0, 144, 255) 80%, rgb(0, 255, 225) 100%) repeat scroll 0% 0% / auto border-box border-box",
+    "computedBorderImg": "none"
+  },
+  "1440x900": {
+    "cta": {
+      "top": 802,
+      "bottom": 846,
+      "height": 44,
+      "left": 72,
+      "right": 216.90625,
+      "width": 144.90625
+    },
+    "navbarPresent": true,
+    "navbar": {
+      "top": 16,
+      "bottom": 74,
+      "height": 58,
+      "left": 0,
+      "right": 1440,
+      "width": 1440
+    },
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "overlaps": {
+      "h1_vs_navbar": false,
+      "h1_vs_canvas": true,
+      "sub_vs_navbar": false,
+      "sub_vs_canvas": true,
+      "proof_vs_navbar": false,
+      "proof_vs_canvas": true,
+      "cta_vs_navbar": false,
+      "cta_vs_canvas": true
+    },
+    "computedBg": "linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0)) repeat scroll 0% 0% / auto padding-box padding-box, rgba(0, 0, 0, 0) linear-gradient(90deg, rgb(255, 0, 51) 0%, rgb(255, 0, 212) 30%, rgb(106, 0, 255) 50%, rgb(0, 144, 255) 80%, rgb(0, 255, 225) 100%) repeat scroll 0% 0% / auto border-box border-box",
+    "computedBorderImg": "none"
+  }
+}

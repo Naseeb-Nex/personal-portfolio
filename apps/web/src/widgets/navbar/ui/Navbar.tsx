@@ -1,66 +1,82 @@
-const STATIC_PARTICLES = [
-  { id: 0, x: 25, y: 15, size: '0.24', delay: '0.30', duration: '1.80', originX: 320, originY: 450 },
-  { id: 1, x: 75, y: 40, size: '0.18', delay: '1.10', duration: '2.10', originX: 510, originY: 280 },
-  { id: 2, x: 45, y: 80, size: '0.30', delay: '0.75', duration: '1.60', originX: 230, originY: 600 },
-  { id: 3, x: 60, y: 20, size: '0.22', delay: '1.50', duration: '2.40', originX: 420, originY: 350 },
-  { id: 4, x: 15, y: 65, size: '0.27', delay: '0.20', duration: '1.90', originX: 380, originY: 520 },
-  { id: 5, x: 80, y: 85, size: '0.19', delay: '1.80', duration: '2.20', originX: 610, originY: 240 },
-  { id: 6, x: 35, y: 35, size: '0.25', delay: '0.90', duration: '1.70', originX: 290, originY: 410 },
-  { id: 7, x: 70, y: 60, size: '0.32', delay: '1.30', duration: '2.50', originX: 550, originY: 380 },
-  { id: 8, x: 20, y: 90, size: '0.20', delay: '0.40', duration: '1.65', originX: 340, originY: 670 },
-  { id: 9, x: 50, y: 10, size: '0.28', delay: '1.60', duration: '2.05', originX: 480, originY: 290 },
-  { id: 10, x: 85, y: 30, size: '0.21', delay: '0.80', duration: '1.95', originX: 640, originY: 510 },
-  { id: 11, x: 30, y: 70, size: '0.26', delay: '1.20', duration: '2.30', originX: 260, originY: 440 },
-  { id: 12, x: 65, y: 75, size: '0.23', delay: '0.50', duration: '1.75', originX: 580, originY: 360 },
-  { id: 13, x: 10, y: 45, size: '0.29', delay: '1.70', duration: '2.15', originX: 310, originY: 590 },
-  { id: 14, x: 55, y: 50, size: '0.17', delay: '0.60', duration: '1.85', originX: 470, originY: 480 },
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import './Navbar.css';
+
+type NavItem = { label: string; target: string; icon: ReactNode };
+
+const NAV_ITEMS: NavItem[] = [
+  { label: 'Home', target: '.app-container', icon: <HomeIcon /> },
+  { label: 'Work', target: '.manifesto-section', icon: <WorkIcon /> },
+  { label: 'About', target: '.about-me-section', icon: <AboutIcon /> },
+  { label: 'Career', target: '.career-section', icon: <CareerIcon /> },
 ];
 
+const scrollToTarget = (target: string) =>
+  document.querySelector(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
 export const Navbar = () => {
-  const handleConnectClick = () => {
-    document.querySelector('.contact-section')?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const [active, setActive] = useState(0);
+  const linksRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sections = NAV_ITEMS.map(({ target }) => document.querySelector(target)).filter(
+      (section): section is Element => section !== null,
+    );
+    if (!sections.length) return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) setActive(Math.max(0, sections.indexOf(visible.target)));
+    }, { rootMargin: '-20% 0px -60% 0px', threshold: [0.1, 0.35, 0.6] });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const links = linksRef.current;
+    if (!links) return;
+    const measure = () => {
+      const activeLink = links.querySelector<HTMLElement>(`[data-nav-index="${active}"]`);
+      if (!activeLink) return;
+      const linkRect = activeLink.getBoundingClientRect();
+      const linksRect = links.getBoundingClientRect();
+      links.style.setProperty('--active-x', `${linkRect.left - linksRect.left}px`);
+      links.style.setProperty('--active-width', `${linkRect.width}px`);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    document.fonts?.ready.then(measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [active]);
 
   return (
     <nav className="navbar" aria-label="Main Navigation">
-      <div className="logo-area">
-        <span className="logo-text" style={{ userSelect: 'none', color: '#ffffff' }}>
-          Naseeb{' '}
-          <span className="logo-nex">nex</span>
-          <span style={{ color: 'var(--accent-color, #ff00d4)' }}>.</span>
-        </span>
-      </div>
-
-      <div className="sp">
-        <button className="sparkle-button" onClick={handleConnectClick} aria-label="Let's connect">
-          <span className="spark"></span>
-          <span className="backdrop"></span>
-
-          <svg className="sparkle" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M14.187 8.096L15 5.25L15.813 8.096C16.0231 8.83114 16.4171 9.50062 16.9577 10.0413C17.4984 10.5819 18.1679 10.9759 18.903 11.186L21.75 12L18.904 12.813C18.1689 13.0231 17.4994 13.4171 16.9587 13.9577C16.4181 14.4984 16.0241 15.1679 15.814 15.903L15 18.75L14.187 15.904C13.9769 15.1689 13.5829 14.4994 13.0423 13.9587C12.5016 13.4181 11.8321 13.0241 11.097 12.814L8.25 12L11.096 11.187C11.8311 10.9769 12.5006 10.5829 13.0413 10.0423C13.5819 9.50162 13.9759 8.83214 14.186 8.097L14.187 8.096Z" fill="black" />
-          </svg>
-
-          <span className="text">Let&apos;s talk</span>
-
-          <div className="particle-wrapper" aria-hidden="true">
-            {STATIC_PARTICLES.map((p) => (
-              <div
-                key={p.id}
-                className="particle"
-                style={{
-                  '--x': `${p.x}%`,
-                  '--y': `${p.y}%`,
-                  '--scale': p.size,
-                  '--delay': `${p.delay}s`,
-                  '--duration': `${p.duration}s`,
-                  '--origin-x': `${p.originX}%`,
-                  '--origin-y': `${p.originY}%`,
-                } as React.CSSProperties}
-              />
-            ))}
-          </div>
-        </button>
+      <div className="nav-links-container" ref={linksRef}>
+        <span className="nav-active-indicator" aria-hidden="true" />
+        {NAV_ITEMS.map((item, index) => (
+          <a
+            className={`nav-link${index === active ? ' is-active' : ''}`}
+            data-nav-index={index}
+            href={item.target}
+            key={item.label}
+            aria-label={item.label}
+            aria-current={index === active ? 'page' : undefined}
+            onClick={(event) => { event.preventDefault(); setActive(index); scrollToTarget(item.target); }}
+          >
+            {item.icon}<span>{item.label}</span>
+          </a>
+        ))}
+        <button className="nav-button" type="button" onClick={() => scrollToTarget('.contact-section')}>Contact</button>
       </div>
     </nav>
   );
 };
+
+function Icon({ children }: { children: ReactNode }) {
+  return (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{children}</svg>
+  );
+}
+function HomeIcon() { return <Icon><path d="m3 11 9-7 9 7" /><path d="M5 10v10h14V10M9 20v-6h6v6" /></Icon>; }
+function WorkIcon() { return <Icon><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M8 5V3h8v2M3 11h18M10 11v2h4v-2" /></Icon>; }
+function AboutIcon() { return <Icon><circle cx="12" cy="8" r="3" /><path d="M5 21a7 7 0 0 1 14 0" /></Icon>; }
+function CareerIcon() { return <Icon><path d="M4 17V7l8-4 8 4v10l-8 4-8-4Z" /><path d="m8 9 4 2 4-2M12 11v6" /></Icon>; }
