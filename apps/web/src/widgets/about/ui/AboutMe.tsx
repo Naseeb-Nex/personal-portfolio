@@ -49,9 +49,9 @@ export const AboutMe = () => {
                 <svg viewBox="0 0 100 100" width="100%" height="100%" className="spinning-text">
                   <defs>
                     <linearGradient id="textGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#FF8800" />
+                      <stop offset="0%" stopColor="var(--spectrum-coral)" />
                       <stop offset="50%" stopColor="var(--spectrum-coral)" />
-                      <stop offset="100%" stopColor="#CC2200" />
+                      <stop offset="100%" stopColor="var(--spectrum-magenta)" />
                     </linearGradient>
                   </defs>
                   <path 
