@@ -33,21 +33,25 @@
 /* Animated gradient accent text */
 .hero-heading-accent {
   background: var(--gradient-spectrum-text);
-  background-size: 200% 100%;
+  background-size: 300% 100%;
+  background-repeat: repeat-x;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: spectrum-flow 6s linear infinite;
+  animation: spectrum-flow 8s linear infinite;
 }
 
 @keyframes spectrum-flow {
-  from { background-position: 0% 50%; }
-  to { background-position: 200% 50%; }
+  from { background-position: 0% 0%; }
+  to { background-position: -300% 0%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-heading-accent {
     animation: none;
+    background: none;
+    color: #F042FF;
+    -webkit-text-fill-color: #F042FF;
   }
 }
 
