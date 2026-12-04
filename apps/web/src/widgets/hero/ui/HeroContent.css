@@ -30,12 +30,25 @@
   display: inline-block;
 }
 
-/* Coral accent preserves contrast on black hero. */
+/* Animated gradient accent text */
 .hero-heading-accent {
-  background: var(--gradient-spectrum);
+  background: var(--gradient-spectrum-text);
+  background-size: 200% 100%;
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: spectrum-flow 6s linear infinite;
+}
+
+@keyframes spectrum-flow {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-heading-accent {
+    animation: none;
+  }
 }
 
 .hero-subheading {

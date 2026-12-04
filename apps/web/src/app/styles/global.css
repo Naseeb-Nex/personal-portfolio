@@ -8,6 +8,7 @@
 
   /* Hero spectrum gradient */
   --gradient-spectrum: linear-gradient(90deg, #FFE5F1 0%, #F042FF 50%, #7226FF 100%);
+  --gradient-spectrum-text: linear-gradient(90deg, #FFC2F2, #F042FF, #8A3DFF, #F042FF, #FFC2F2);
 }
 
 :root {
