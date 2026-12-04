@@ -32,6 +32,7 @@
 
 /* Animated gradient accent text */
 .hero-heading-accent {
+  text-shadow: none;
   background: var(--gradient-spectrum-text);
   background-size: 300% 100%;
   background-repeat: repeat-x;
