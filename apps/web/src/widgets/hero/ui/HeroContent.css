@@ -32,12 +32,10 @@
 
 /* Coral accent preserves contrast on black hero. */
 .hero-heading-accent {
-  color: var(--spectrum-coral, var(--spectrum-coral, #ff5577));
-  display: inline-block;
-  padding: 2px 0 6px 0;
-  position: relative;
-  text-shadow: none;
-  transition: color 0.2s ease;
+  background: var(--gradient-spectrum);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .hero-subheading {
