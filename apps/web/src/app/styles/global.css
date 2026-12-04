@@ -2,21 +2,12 @@
 
 :root {
   /* Spectrum stop tokens */
-  --spectrum-stop-1: #ff0033;
-  --spectrum-stop-2: #ff00d4;
-  --spectrum-stop-3: #6a00ff;
-  --spectrum-stop-4: #0090ff;
-  --spectrum-stop-5: #00ffe1;
+  --spectrum-stop-1: #FFE5F1;
+  --spectrum-stop-2: #F042FF;
+  --spectrum-stop-3: #7226FF;
 
   /* Hero spectrum gradient */
-  --gradient-spectrum: linear-gradient(
-    90deg,
-    var(--spectrum-stop-1) 0%,
-    var(--spectrum-stop-2) 30%,
-    var(--spectrum-stop-3) 50%,
-    var(--spectrum-stop-4) 80%,
-    var(--spectrum-stop-5) 100%
-  );
+  --gradient-spectrum: linear-gradient(90deg, #FFE5F1 0%, #F042FF 50%, #7226FF 100%);
 }
 
 :root {
@@ -90,7 +81,7 @@ optgroup {
 }
 
 .logo-nex {
-  background: linear-gradient(135deg, var(--accent-color, #ff00d4) 0%, #ff5577 50%, var(--accent-color, #ff00d4) 100%);
+  background: linear-gradient(135deg, var(--accent-color, var(--gradient-spectrum)) 0%, var(--spectrum-stop-2) 50%, var(--accent-color, var(--gradient-spectrum)) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -234,9 +225,9 @@ optgroup {
     from 0deg,
     transparent 0deg,
     transparent 180deg,
-    #ff5577 240deg,
-    #ff00d4 300deg,
-    #ff5577 360deg
+    var(--spectrum-stop-2) 240deg,
+    var(--spectrum-stop-2) 300deg,
+    var(--spectrum-stop-2) 360deg
   );
   transition: opacity var(--transition);
   animation: rotate var(--spark) linear infinite both;
@@ -285,7 +276,7 @@ optgroup {
 }
 
 .particle {
-  fill: var(--accent-color, #ff00d4);
+  fill: var(--accent-color, var(--gradient-spectrum));
   width: calc(var(--size, 0.25) * 1rem);
   aspect-ratio: 1;
   position: absolute;
@@ -298,7 +289,7 @@ optgroup {
 }
 
 .particle path {
-  fill: var(--accent-color, #ff00d4);
+  fill: var(--accent-color, var(--gradient-spectrum));
   stroke: none;
 }
 
@@ -622,7 +613,7 @@ optgroup {
   margin-top: 16px;
   width: 100%;
   height: 24px;
-  background: url('data:image/svg+xml;utf8,<svg preserveAspectRatio="none" viewBox="0 0 100 20" xmlns="http://www.w3.org/2000/svg"><path d="M0 20 Q 25 5, 50 15 T 100 0" fill="none" stroke="%23ff00d4" stroke-width="2"/></svg>') no-repeat center/contain;
+  background: url('data:image/svg+xml;utf8,<svg preserveAspectRatio="none" viewBox="0 0 100 20" xmlns="http://www.w3.org/2000/svg"><path d="M0 20 Q 25 5, 50 15 T 100 0" fill="none" stroke="%23F042FF" stroke-width="2"/></svg>') no-repeat center/contain;
 }
 
 /* Foreground Right Content */
