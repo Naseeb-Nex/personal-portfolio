@@ -15,10 +15,6 @@ export const HeroContent = () => {
         {HERO_CONTENT.subheading}
       </p>
 
-      <p className="hero-proof">
-        {HERO_CONTENT.proof}
-      </p>
-
       <a href="#work" className="hero-cta">
         {HERO_CONTENT.cta}
       </a>

@@ -70,12 +70,7 @@
   transition: color 0.2s ease;
 }
 
-.hero-proof {
-  font-family: var(--font-body);
-  font-size: 16px;
-  color: var(--text-muted);
-  margin-top: 10px;
-}
+
 
 .hero-cta {
   display: inline-flex;

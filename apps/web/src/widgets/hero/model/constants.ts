@@ -3,7 +3,6 @@ export const HERO_CONTENT = {
     line: "Engineering the",
     accent: "Future",
   },
-  subheading: "AI built for the real world",
-  proof: "2+ years building AI systems for real-world use.",
+  subheading: "Building AI for the real world",
   cta: "See my work",
 };
