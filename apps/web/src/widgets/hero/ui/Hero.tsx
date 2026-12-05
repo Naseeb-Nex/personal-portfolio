@@ -27,6 +27,9 @@ export const Hero: React.FC = () => {
 
   return (
     <section className="hero-container" aria-label="Interactive 3D Glass Hero with lilpix robot">
+      {/* Spectrum gradient background visible through canvas bottom mask */}
+      <div className="hero-gradient-bg" aria-hidden="true" />
+
       {/* Background Xylophone WebGL canvas */}
       <div ref={containerRef} className="hero-canvas-wrap" aria-hidden="true">
         <canvas ref={canvasRef} className="hero-canvas" />
