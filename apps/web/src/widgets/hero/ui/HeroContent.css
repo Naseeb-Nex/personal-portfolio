@@ -72,28 +72,6 @@
 
 
 
-.hero-cta {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  background: linear-gradient(#000000, #000000) padding-box, var(--gradient-spectrum) border-box;
-  border: 2px solid transparent;
-  color: #ffffff;
-  padding: 10px 24px;
-  border-radius: 100px;
-  font-weight: 600;
-  text-decoration: none;
-  margin-top: 20px;
-  width: fit-content;
-  outline: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.hero-cta:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 3px;
-}
-
 @media (max-width: 960px) {
   .hero-content {
     align-items: flex-start;

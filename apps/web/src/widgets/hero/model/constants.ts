@@ -4,5 +4,4 @@ export const HERO_CONTENT = {
     accent: "Future",
   },
   subheading: "Building AI for the real world",
-  cta: "See my work",
 };

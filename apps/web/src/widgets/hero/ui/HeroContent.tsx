@@ -15,10 +15,6 @@ export const HeroContent = () => {
         {HERO_CONTENT.subheading}
       </p>
 
-      <a href="#work" className="hero-cta">
-        {HERO_CONTENT.cta}
-      </a>
-
       <ChatWidget />
     </div>
   );
