@@ -30,6 +30,9 @@ colors:
     inverse-canvas: "#000000"
     inverse-ink: "#ffffff"
   spectrum:
+    stop-1: "#FFE5F1"
+    stop-2: "#F042FF"
+    stop-3: "#7226FF"
     red: "#ff0a3c"
     coral: "#ff5577"
     magenta: "#d44df0"
@@ -189,150 +192,47 @@ Black Spectrum is a dark-mode-first design system built on pure flat black canva
 - `ink`: `#000000`
 - Spectrum accents and semantic colors remain identical.
 
+### Gradient Palette (--gradient-spectrum)
+- `--gradient-spectrum`: `linear-gradient(90deg, #FFE5F1 0%, #F042FF 50%, #7226FF 100%)`
+- **Usage rule**: Applied **only** on capsules, spotlight cards, and the accent word (e.g. 'Future' in hero heading).
+- **Contrast note**: Light pink start (`#FFE5F1`) on black has >10:1 contrast; darkest stop (`#7226FF`) on black has ~3:1 contrast which passes for large text / display headers.
+
 ### Spectrum Accents
-Derived from hero capsules:
-- `red`: `#ff0a3c`
-- `coral`: `#ff5577`
-- `magenta`: `#d44df0`
-- `violet`: `#6a4cf5`
-- `blue`: `#0099ff`
-- `teal`: `#1ee0c8`
-- `pink`: `#fa7faa`
+- `stop-1`: `#FFE5F1` (light pink)
+- `stop-2`: `#F042FF` (magenta)
+- `stop-3`: `#7226FF` (violet)
 - `lime`: `#c2ef4e` — Highlight chip only. Never use as button fill or body text.
 - `violet-deep`: `#422082` — Spotlight card fill.
 
 ### Semantic
 - `semantic-success`: `#22c55e`
 
-### Hover & Gradient Rules
-- **Hover rule**: On hover, interactive elements take ONE spectrum hue as a glow ring (`box-shadow: 0 0 0 1px rgba(<hue>, 0.15)` e.g. `rgba(0,153,255,0.15)` for blue); cycle through spectrum hues across items.
-- **Gradient rule**: Gradients are strictly reserved for hero capsules and spotlight cards (fills using `#d44df0`, `#6a4cf5`, `#ff5577`). Never apply gradients to standard body surfaces or flat cards.
-
 ## Typography
 Framer-derived typographic scale with high display impact and tight tracking:
 - Existing project fonts: `'Be Vietnam Pro'` for display, body, and supporting copy (system fallbacks: system-ui, -apple-system, sans-serif). Monospace stays for code (`monospace`).
-- *Note on Framer analysis source fonts*: Framer used GT Walsheim Medium for display with Inter Variable for body; we substitute the owner's chosen open font: Be Vietnam Pro.
 
 ### Scale Table
-- `display-xxl`: 110px / Weight: 500 / Line-height: 0.85 / Letter-spacing: -5.5px / Largest hero headline
-- `display-xl`: 85px / Weight: 500 / Line-height: 0.95 / Letter-spacing: -4.25px / Section opener headlines
-- `display-lg`: 62px / Weight: 500 / Line-height: 1.00 / Letter-spacing: -3.1px / Sub-section openers
-- `display-md`: 32px / Weight: 500 / Line-height: 1.13 / Letter-spacing: -1.0px / Card titles, smaller display
-- `headline`: 22px / Weight: 700 / Line-height: 1.20 / Letter-spacing: -0.8px / Pricing tier headlines, category titles
-- `subhead`: 24px / Weight: 400 / Line-height: 1.30 / Letter-spacing: -0.01px / Lead body next to display headlines
-- `body-lg`: 18px / Weight: 400 / Line-height: 1.30 / Letter-spacing: -0.18px / Hero subhead, lead paragraphs
-- `body`: 15px / Weight: 400 / Line-height: 1.30 / Letter-spacing: -0.15px / Default body, card descriptions
-- `body-sm`: 14px / Weight: 500 / Line-height: 1.40 / Letter-spacing: -0.14px / Dense data rows
-- `caption`: 13px / Weight: 500 / Line-height: 1.20 / Letter-spacing: -0.13px / Eyebrows, footer columns, meta
-- `micro`: 12px / Weight: 400 / Line-height: 1.20 / Letter-spacing: -0.12px / Disclaimer, footnote
-- `button`: 14px / Weight: 500 / Line-height: 1.0 / Letter-spacing: -0.14px / Pill buttons
-*(Note: Framer source reference used OpenType features ss02, cv05, cv11; removed for Be Vietnam Pro).*
-
-### Typography Principles
-- **Letter-spacing scales with size, hard**: `display-xxl` at -5.5px is ~5% of font size; body sizes scale down to about -1%.
-- **Narrow weight band**: Weight stays in a narrow band (`display` 500, `body` 400, `body-sm`/`caption` 500). Visual hierarchy is established by size + tracking contrast, not 700/900 bold ramps.
-- **Tight line-heights everywhere**: Line-heights remain tight throughout the scale (even body text is 1.30).
-- **Display accessibility rule**: Do not reduce negative letter-spacing on display sizes for accessibility; reduce font size instead while preserving the percentage-negative letter-spacing.
+- `display-xxl`: 110px / Weight: 500 / Line-height: 0.85 / Letter-spacing: -5.5px
+- `display-xl`: 85px / Weight: 500 / Line-height: 0.95 / Letter-spacing: -4.25px
+- `display-lg`: 62px / Weight: 500 / Line-height: 1.00 / Letter-spacing: -3.1px
+- `display-md`: 32px / Weight: 500 / Line-height: 1.13 / Letter-spacing: -1.0px
+- `headline`: 22px / Weight: 700 / Line-height: 1.20 / Letter-spacing: -0.8px
+- `subhead`: 24px / Weight: 400 / Line-height: 1.30 / Letter-spacing: -0.01px
+- `body-lg`: 18px / Weight: 400 / Line-height: 1.30 / Letter-spacing: -0.18px
+- `body`: 15px / Weight: 400 / Line-height: 1.30 / Letter-spacing: -0.15px
+- `body-sm`: 14px / Weight: 500 / Line-height: 1.40 / Letter-spacing: -0.14px
+- `caption`: 13px / Weight: 500 / Line-height: 1.20 / Letter-spacing: -0.13px
+- `micro`: 12px / Weight: 400 / Line-height: 1.20 / Letter-spacing: -0.12px
+- `button`: 14px / Weight: 500 / Line-height: 1.0 / Letter-spacing: -0.14px
 
 ## Layout & Spacing
-- Base unit: 5px (non-standard 5/10/15/20/30 increments).
-- Scale:
-  - `hair`: 1px
-  - `xxs`: 4px
-  - `xs`: 8px
-  - `sm`: 12px
-  - `md`: 15px
-  - `lg`: 20px
-  - `xl`: 30px
-  - `xxl`: 40px
-  - `section`: 96px
+- Base unit: 5px.
 - Nav height: 56px fixed header height.
-- Card padding: `lg` (20px) on pricing-style cards; `xl` (30px) on gradient spotlight cards.
+- Card padding: `lg` (20px) on pricing-style cards; `xl` (30px) on spotlight cards.
 - Pill button padding: `10px 15px`.
-- Section vertical padding: ~96px (~64px on dense sections).
-- Dark canvas whitespace philosophy: The dark canvas is the whitespace—long stretches of black with one oversized statement.
+- Section vertical padding: ~96px.
 
 ## Shapes / Border Radius
-- `xs`: 4px (small chip/utility)
-- `sm`: 6px (inline tag, badge)
-- `md`: 10px (form input, list item)
-- `lg`: 15px (template card thumbnails)
-- `xl`: 20px (pricing cards, mockup tiles)
-- `xxl`: 30px (gradient spotlight cards, oversized panels)
 - `pill`: 100px (all primary text CTAs)
 - `full`: 9999px (circular icon buttons, avatars)
-- Corner preservation: Gradient spotlight cards keep `xxl` (30px) corners at every viewport.
-
-## Elevation & Depth
-- **Level 0 (Flat)**: Pure `#000000` canvas (no shadow, no border) for canvas-mounted display type, FAQ rows, footer.
-- **Level 1 (Charcoal)**: Surface-1 (`#141414`) lift on canvas (cards, mockup tiles, secondary buttons).
-- **Level 2 (Light-edge)**: `rgba(255, 255, 255, 0.10) 0.5px` top edge highlight + `rgba(0, 0, 0, 0.25) 0px 10px 30px` drop shadow. Used ONLY for floating product cards and modal cards. Standard dark cards get no drop shadows.
-- **Level 3 (Selected Ring & Focus)**: `rgba(0, 153, 255, 0.15) 0px 0px 0px 1px` ring for focused inputs / selected option. For hover states, interactive elements take ONE spectrum hue glow ring at 15% opacity (`0 0 0 1px rgba(<hue>, 0.15)`).
-- **Decorative Depth**: Gradient spotlight cards substitute colour saturation for shadow; the subtle blue ring is the only chromatic depth signal.
-- **Rules**: Standard dark cards get no drop shadows against the dark canvas (Level 2 drop shadow is strictly for floating/modal cards). Level 3 uses the blue ring for focus/selected and the spectrum hue ring for hover. Surface color contrast and hairline borders (`#262626` / `#1a1a1a`) establish boundaries on dark canvas.
-
-## Components
-
-### Buttons
-- **Primary**: Background `#ffffff`, text `#000000`, pill radius (100px), padding `10px 15px`. Pressed state: scale shrink (`transform: scale(0.97)`).
-- **Secondary**: Background `#141414`, text `#ffffff`, hairline border `#262626`, pill radius (100px).
-- **Translucent**: Background `#1c1c1c`, radius 30px, padding `8px 14px`.
-- **Icon**: Circular diameter 40px (min 44px on touch viewports), centered content.
-
-### Cards
-- **Standard Card**: Surface `#141414`, radius 20px, padding 24px.
-- **Small Card**: Surface `#141414` or `#1c1c1c`, radius 15px, padding 12px.
-- **Gradient Spotlight Card**: Radius 30px, padding 32px; gradient fills with `#d44df0` (magenta), `#6a4cf5` (violet), `#ff5577` (coral), or `#422082` (deep violet).
-
-### Inputs
-- Radius 10px, padding `10px 14px`, border `1px solid #262626`, background `#141414`.
-
-### Navigation
-- Height 56px, blur/translucent surface or pure black with hairline separator.
-
-## Do's and Don'ts
-
-### Do
-- Keep dark mode primary with pure `#000000` canvas.
-- Follow the hover glow ring pattern using 15% opacity spectrum hues.
-- Maintain exact spacing scale multiples based on 5px grid.
-- Keep touch targets at minimum 44px on mobile and tablet.
-- Use `#c2ef4e` (lime) strictly for small highlight chips and badges.
-
-### Don't
-- Do not use drop shadows on cards against the dark canvas.
-- Do not apply gradients to body surfaces, standard cards, or general backgrounds.
-- Do not use `#c2ef4e` (lime) as a button fill or body text color.
-- Do not invent arbitrary hex colors, corner radii, or spacing outside this token sheet.
-
-## Responsive Behavior
-
-### Breakpoint Table
-| Viewport | Width | Layout Behavior |
-| :--- | :--- | :--- |
-| **Desktop** | 1199px | Default desktop layout, multi-column grids |
-| **Tablet** | 810px | Card grids collapse from 4-up to 2-up, nav collapses to hamburger overlay |
-| **Mobile-Lg** | 809px | Pricing comparison table becomes per-tier accordion |
-| **Mobile-XS** | 98px | Single-column everything |
-
-*Note*: Our hero and layout QA specifically checks 1920, 1440, 1280, 650, and 390px widths.
-
-### Touch Targets
-- **Pill buttons**: Minimum 44px tap height across touch devices.
-- **Circular icon buttons**: 40px diameter on desktop, growing to 44px on touch viewports.
-- **Tabs**: At least 40px tap height; may transition to a horizontal-scroll row below 810px.
-
-### Collapsing & Hierarchy
-- **Navigation**: Collapses to hamburger overlay below 810px; primary CTA remains visible on the bar.
-- **Card Grids**: Collapse from 4-up / 2-up on desktop toward 1-up on mobile; spotlight cards keep `xxl` (30px) corners and never bleed.
-- **Comparison Tables**: Transition into per-tier accordions below 810px.
-- **Display Typography**: Scales down proportionally from `display-xxl` (110px) toward `display-lg` (62px) on tablet and `display-md` (32px) on mobile, preserving the percentage-negative letter-spacing.
-
-### Images & Visuals
-- **Mockups**: Keep aspect ratio, never crop.
-- **Gradients**: Gradient orientation is strictly kept across breakpoints.
-
-## Iteration Guide
-1. Inspect `DESIGN.md` for tokens before writing any UI style rule.
-2. In React/CSS, bind properties to tokens or CSS variables corresponding to this spec.
-3. If new component states or tokens are introduced, update `DESIGN.md` simultaneously.
+- `xxl`: 30px (spotlight cards)

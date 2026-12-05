@@ -43,12 +43,7 @@
 }
 
 .contact-gradient {
-  background: linear-gradient(
-    100deg,
-    #FF8800 0%,
-    #FF5A00 50%,
-    #CC2200 100%
-  );
+  background: var(--gradient-spectrum);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
