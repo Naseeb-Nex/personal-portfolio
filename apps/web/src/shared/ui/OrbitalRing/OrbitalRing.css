@@ -61,7 +61,7 @@
 }
 
 .orbital-icon-wrapper.front:hover .orbital-icon-bg {
-  border-color: var(--primary-orange, #ff5a00);
+  border-color: var(--primary-spectrum, var(--spectrum-coral));
   transform: scale(1.12);
   box-shadow: 0 0 28px rgba(255, 90, 0, 0.55), inset 0 0 14px rgba(255, 90, 0, 0.3);
 }

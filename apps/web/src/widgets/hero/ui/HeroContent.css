@@ -30,17 +30,32 @@
   display: inline-block;
 }
 
-/* Coral accent preserves contrast on black hero. */
+/* Animated gradient accent text */
 .hero-heading-accent {
-  color: var(--hero-accent-color, var(--spectrum-coral, #ff5577));
-  display: inline-block;
-  padding: 2px 0 6px 0;
-  position: relative;
   text-shadow: none;
-  transition: color 0.2s ease;
+  background: var(--gradient-spectrum-text);
+  background-size: 300% 100%;
+  background-repeat: repeat-x;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: spectrum-flow 8s linear infinite;
 }
 
-/* Subheading: 'AI built for the real world' with high contrast over xylophone */
+@keyframes spectrum-flow {
+  from { background-position: 0% 0%; }
+  to { background-position: -300% 0%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-heading-accent {
+    animation: none;
+    background: none;
+    color: #F042FF;
+    -webkit-text-fill-color: #F042FF;
+  }
+}
+
 .hero-subheading {
   font-family: var(--font-body);
   font-size: var(--text-body-lg-size);
@@ -54,6 +69,8 @@
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9), 0 1px 4px rgba(0, 0, 0, 0.9);
   transition: color 0.2s ease;
 }
+
+
 
 @media (max-width: 960px) {
   .hero-content {
