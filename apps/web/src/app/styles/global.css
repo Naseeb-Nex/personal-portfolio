@@ -5,7 +5,6 @@
   --spectrum-stop-1: #FFE5F1;
   --spectrum-stop-2: #F042FF;
   --spectrum-stop-3: #7226FF;
-  --spectrum-violet-deep: #422082;
 
   /* Hero spectrum gradient */
   --gradient-spectrum: linear-gradient(90deg, #FFE5F1 0%, #F042FF 50%, #7226FF 100%);

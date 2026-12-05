@@ -15,21 +15,6 @@
   background: #000000;
 }
 
-.hero-gradient-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    135deg,
-    var(--spectrum-stop-1) 0%,
-    var(--spectrum-stop-2) 35%,
-    var(--spectrum-stop-3) 70%,
-    var(--spectrum-violet-deep) 100%
-  );
-  opacity: 0.45;
-}
-
 .hero-canvas-wrap { position: absolute; inset: 0; pointer-events: none; z-index: 1; mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%); }
 .hero-canvas { width: 100%; height: 100%; display: block; pointer-events: none; }
 .hero-content-wrap { position: relative; z-index: 5; width: 100%; height: 100%; margin: 0 auto; padding: clamp(32px, 8svh, 88px) var(--hero-gutter) clamp(24px, 5svh, 64px); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: clamp(16px, 3vw, 56px); pointer-events: none; box-sizing: border-box; }
