@@ -122,6 +122,8 @@ export class RobotScene {
   private isPaused = false;
   private prefersReducedMotion = false;
   private manualMode = false;
+  private pointerTurnOffset = { x: 0, y: 0 };
+  private pointerLookOffset = { x: 0, y: 0 };
   private ledOverride: Leds | null = null;
   private resizeObserver?: ResizeObserver;
 
@@ -407,9 +409,12 @@ export class RobotScene {
     if (!this.manualMode) return;
     const p = MathUtils.clamp(progress, 0, 1);
     const yawCurve = Math.sin(p * Math.PI) * 0.35; // peak mid-scroll
-    this.targetTurn.y = yawCurve;
-    this.targetTurn.x = Math.sin(p * Math.PI * 2) * 0.08;
-    this.targetLook.y = Math.sin(p * Math.PI) * 0.3;
+    // subtle pointer look-at on top (30% gain); offsets decay via damp in animate
+    const g = 0.3;
+    this.targetTurn.y = yawCurve + this.pointerTurnOffset.y * g;
+    this.targetTurn.x = Math.sin(p * Math.PI * 2) * 0.08 + this.pointerTurnOffset.x * g;
+    this.targetLook.y = Math.sin(p * Math.PI) * 0.3 + this.pointerLookOffset.y * g;
+    this.targetLook.x = this.pointerLookOffset.x * g;
   }
 
   private updateCameraFit(forcedWidth?: number, forcedHeight?: number) {
@@ -459,7 +464,20 @@ export class RobotScene {
   }
 
   private handlePointerActivity(clientX: number, clientY: number) {
-    if (this.manualMode) return;
+    // Manual (manifesto) mode: subtle pointer look-at blended over the
+    // scroll drive — emotion machine stays stage-driven, but the head
+    // still follows the cursor. Autonomous mode: original behaviour.
+    if (this.manualMode) {
+      const nowM = performance.now();
+      this.lastPointerPos = { x: clientX, y: clientY };
+      this.lastPointerTime = nowM;
+      this.updateLookTarget(clientX, clientY);
+      this.pointerTurnOffset.x = this.targetTurn.x;
+      this.pointerTurnOffset.y = this.targetTurn.y;
+      this.pointerLookOffset.x = this.targetLook.x;
+      this.pointerLookOffset.y = this.targetLook.y;
+      return;
+    }
     const now = performance.now();
     const proximityNorm = this.updateLookTarget(clientX, clientY);
 
@@ -619,6 +637,12 @@ export class RobotScene {
 
     // After ~3s without pointer activity, gently return to neutral
     const isIdle = now - this.lastPointerTime > 3000;
+    if (this.manualMode && isIdle) {
+      this.pointerTurnOffset.x = MathUtils.damp(this.pointerTurnOffset.x, 0, 3, delta);
+      this.pointerTurnOffset.y = MathUtils.damp(this.pointerTurnOffset.y, 0, 3, delta);
+      this.pointerLookOffset.x = MathUtils.damp(this.pointerLookOffset.x, 0, 3, delta);
+      this.pointerLookOffset.y = MathUtils.damp(this.pointerLookOffset.y, 0, 3, delta);
+    }
     if (isIdle) {
       this.targetTurn.x = 0;
       this.targetTurn.y = 0;

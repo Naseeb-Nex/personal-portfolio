@@ -1,41 +1,37 @@
 import React, { useEffect, useRef } from 'react';
 import { RobotScene } from '../../hero/lib/robot';
 import { sharedRobotStore } from '../model/robotStore';
+import { ROBOT_ANCHORS } from '../model/anchors';
 import './SharedRobot.css';
 
 /**
- * ONE shared lilpix robot for Hero + Manifesto.
+ * ONE shared lilpix robot for Hero + Manifesto (+ future sections).
  *
- * Fixed-position overlay canvas, created once at page level. Its screen
- * position/size is driven per frame (gsap ticker, mutable refs only — no
- * setState per scroll tick) by the anchors:
- *   [data-robot-anchor="hero"]       (Hero right column placeholder)
- *   [data-robot-anchor="manifesto"]  (Manifesto right column placeholder)
- *
- * Behaviour:
- *  - While hero is in view: overlay sits exactly on the hero anchor;
- *    RobotScene autonomous mode (cursor follow + emotion machine) is ON.
- *  - As the manifesto pin engages (progress 0 → 0.3): overlay lerps
- *    hero anchor → manifesto anchor; scene switches to manual mode.
- *  - Through the manifesto: overlay tracks the manifesto anchor
- *    (which ScrollTrigger keeps pinned/centered); Manifesto drives
- *    expression/LED stages + scroll yaw via robotRef.
- *  - After manifesto unpins: overlay follows the manifesto anchor as it
- *    scrolls away and fades out — never lingers over Section 3. Scrolling
- *    back up reverses everything continuously.
+ * Animation model (flicker-free):
+ *  - Single requestAnimationFrame loop. Each frame reads anchor rects
+ *    once (cached), computes the target rect from the anchor chain, and
+ *    damps current -> target with THREE.MathUtils.damp semantics
+ *    (lambda ~10/s). No opacity/visibility toggling per frame, no
+ *    renderer resize unless the damped size actually changed, no React
+ *    state — mutable store only.
+ *  - RobotScene autonomous mode (window pointer tracking + emotion
+ *    machine, original origin/dev behaviour) while in Hero. Manual mode
+ *    (stage expressions + scroll drive + subtle blended pointer look-at)
+ *    after handoff. Mode flips only on real threshold crossings.
+ *  - After the last anchor scrolls away, the overlay follows it out of
+ *    the viewport and only then stops mattering (rect beyond viewport);
+ *    scrolling back reverses continuously. Never lingers over later
+ *    sections.
+ *  - prefers-reduced-motion: damping snaps (lambda -> Infinity-ish fast)
+ *    and no scroll yaw; robot still hands off between anchors.
  */
 
-declare global {
-  interface Window {
-    __HERO_ROBOT__?: {
-      getExpression: () => string;
-      getTurn?: () => unknown;
-    };
-  }
-}
-
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+// MathUtils.damp equivalent (avoids importing three here)
+const damp = (a: number, b: number, lambda: number, dt: number) =>
+  a + (b - a) * (1 - Math.exp(-lambda * dt));
+
+interface RectLike { x: number; y: number; w: number; h: number }
 
 export const SharedRobot: React.FC = () => {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -47,72 +43,141 @@ export const SharedRobot: React.FC = () => {
     const canvas = canvasRef.current;
     if (!wrap || !canvas) return;
 
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const scene = new RobotScene({ canvas, container: wrap });
     sceneRef.current = scene;
     sharedRobotStore.scene = scene;
 
     let raf = 0;
     let manual = false;
-
-    const frame = () => {
-      raf = requestAnimationFrame(frame);
-      const heroAnchor = document.querySelector<HTMLElement>('[data-robot-anchor="hero"]');
-      const manifestoAnchor = document.querySelector<HTMLElement>('[data-robot-anchor="manifesto"]');
-      if (!heroAnchor || !manifestoAnchor) return;
-
-      const p = clamp01(sharedRobotStore.progress); // manifesto pin progress
-
-      const hr = heroAnchor.getBoundingClientRect();
-      const mr = manifestoAnchor.getBoundingClientRect();
-
-      // Travel parameter: robot hands off hero-anchor -> manifesto-anchor
-      // during the natural scroll approach (before the pin engages), so by
-      // pin progress 0 it already sits on the manifesto anchor. entryT is
-      // based on the manifesto SECTION top: 0 when section top is at
-      // viewport bottom, 1 when section top reaches viewport top (pin start).
-      const section = document.querySelector<HTMLElement>('[data-testid="manifesto-section"]');
-      const vh = window.innerHeight;
-      let entryT = 1;
-      if (section) {
-        const st = section.getBoundingClientRect().top;
-        entryT = clamp01(1 - st / Math.max(1, vh));
+    let lastT = performance.now();
+    let cur: RectLike | null = null;
+    let lastApplied: RectLike | null = null;
+    let backingW = 0;
+    let backingH = 0;
+    const elCache = new Map<string, HTMLElement>();
+    const getAnchor = (id: string): HTMLElement | null => {
+      let el = elCache.get(id);
+      if (!el || !document.contains(el)) {
+        el = document.querySelector<HTMLElement>(`[data-robot-anchor="${id}"]`) ?? undefined;
+        if (el) elCache.set(id, el);
+        else return null;
       }
-      const travel = p > 0 ? 1 : Math.max(entryT, clamp01(p / 0.3));
+      return el;
+    };
 
-      const target = {
-        x: lerp(hr.left, mr.left, travel),
-        y: lerp(hr.top, mr.top, travel),
-        w: lerp(hr.width, mr.width, travel),
-        h: lerp(hr.height, mr.height, travel),
-      };
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min((now - lastT) / 1000, 1 / 20);
+      lastT = now;
+      if (dt <= 0) return;
 
-      // Fade out once both anchors are off-screen (robot scrolled away with
-      // manifesto into Section 3) — never lingers over later sections.
-      const offscreen =
-        target.y + target.h < -80 || target.y > window.innerHeight ||
-        target.x + target.w < -80 || target.x > window.innerWidth;
-      // Also hide when manifesto anchor has scrolled far above viewport.
-      const pastManifesto = mr.bottom < -120 && travel >= 1;
-      const visible = !offscreen && !pastManifesto;
+      const heroEl = getAnchor('hero');
+      if (!heroEl) return;
+      const hr = heroEl.getBoundingClientRect();
 
-      wrap.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`;
-      wrap.style.width = `${target.w}px`;
-      wrap.style.height = `${target.h}px`;
-      wrap.style.opacity = visible ? '1' : '0';
-      wrap.style.visibility = visible ? 'visible' : 'hidden';
-      wrap.style.pointerEvents = p < 0.02 ? 'auto' : 'none';
+      const p = clamp01(sharedRobotStore.progress);
 
-      const wantManual = p > 0.02;
-      if (wantManual !== manual) {
-        manual = wantManual;
+      // --- resolve target from anchor chain (data-driven) ---
+      // chain[0] = hero (current), then each ROBOT_ANCHORS entry.
+      let target: RectLike = { x: hr.left, y: hr.top, w: hr.width, h: hr.height };
+      let activeManual = false;
+
+      for (let i = 0; i < ROBOT_ANCHORS.length; i++) {
+        const def = ROBOT_ANCHORS[i];
+        const el = getAnchor(def.id);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+
+        // Travel driven 100% by LIVE viewport rects (getBoundingClientRect
+        // now). No +scrollY page coords: under Lenis the applied scroll
+        // lags window.scrollY, so page-coord targets sit far off-screen
+        // and reverse mid-travel. Travel completes as the anchor itself
+        // reaches its pinned resting position; pin progress only counts
+        // once the pin is engaged (p>0 while sectionTop <= small offset).
+        const sectionTop = el.closest('section')?.getBoundingClientRect().top ?? r.top;
+        const vh = window.innerHeight;
+        const approachT = clamp01(1 - sectionTop / Math.max(1, vh));
+        const pinT = clamp01((p - def.from) / Math.max(0.0001, def.to - def.from));
+        const t = Math.max(approachT, pinT);
+
+        const fromRect: RectLike =
+          i === 0
+            ? { x: hr.left, y: hr.top, w: hr.width, h: hr.height }
+            : (() => {
+                const prev = getAnchor(ROBOT_ANCHORS[i - 1].id);
+                if (!prev) return target;
+                const pr = prev.getBoundingClientRect();
+                return { x: pr.left, y: pr.top, w: pr.width, h: pr.height };
+              })();
+
+        target = {
+          x: fromRect.x + (r.left - fromRect.x) * t,
+          y: fromRect.y + (r.top - fromRect.y) * t,
+          w: fromRect.w + (r.width - fromRect.w) * t,
+          h: fromRect.h + (r.height - fromRect.h) * t,
+        };
+        if (t > 0.02) activeManual = true;
+        // later segments override earlier (chain order = scroll order)
+      }
+
+      // --- damped follow (butter-smooth; snap under reduced motion) ---
+      const lambda = reduced ? 60 : 10;
+      if (!cur) {
+        cur = { ...target };
+      } else {
+        cur.x = damp(cur.x, target.x, lambda, dt);
+        cur.y = damp(cur.y, target.y, lambda, dt);
+        cur.w = damp(cur.w, target.w, lambda, dt);
+        cur.h = damp(cur.h, target.h, lambda, dt);
+        // snap tiny residuals to avoid micro-jitter
+        if (Math.abs(cur.x - target.x) < 0.05) cur.x = target.x;
+        if (Math.abs(cur.y - target.y) < 0.05) cur.y = target.y;
+        if (Math.abs(cur.w - target.w) < 0.05) cur.w = target.w;
+        if (Math.abs(cur.h - target.h) < 0.05) cur.h = target.h;
+      }
+
+      // Compositor-only transform: scale wrapper from the fixed backing
+      // rect. NO width/height writes and NO renderer resize per frame
+      // (setSize clears the drawing buffer -> flicker). Backing store
+      // changes only when arrived at an anchor size.
+      const base = { w: backingW || cur.w, h: backingH || cur.h };
+      const scaleX = base.w > 0 ? cur.w / base.w : 1;
+      const scaleY = base.h > 0 ? cur.h / base.h : 1;
+      const changed =
+        !lastApplied ||
+        Math.abs(lastApplied.x - cur.x) > 0.01 ||
+        Math.abs(lastApplied.y - cur.y) > 0.01 ||
+        Math.abs(lastApplied.w - cur.w) > 0.01 ||
+        Math.abs(lastApplied.h - cur.h) > 0.01;
+      if (changed) {
+        wrap.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0) scale(${scaleX}, ${scaleY})`;
+        lastApplied = { ...cur };
+      }
+      // Arrived (within 2px of an anchor size): adopt that size as the
+      // backing store once. During travel scale() stretches smoothly.
+      if (
+        Math.abs(cur.w - target.w) < 2 &&
+        Math.abs(cur.h - target.h) < 2 &&
+        (Math.abs(target.w - backingW) > 2 || Math.abs(target.h - backingH) > 2) &&
+        target.w > 0 &&
+        target.h > 0
+      ) {
+        backingW = target.w;
+        backingH = target.h;
+        wrap.style.width = `${backingW}px`;
+        wrap.style.height = `${backingH}px`;
+        wrap.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0)`;
+        scene.syncSize();
+        lastApplied = { ...cur };
+      }
+
+      // --- mode handoff (only on crossing; hysteresis via t>0.02 above) ---
+      if (activeManual !== manual) {
+        manual = activeManual;
         scene.setManualMode(manual);
       }
-      if (manual) {
-        scene.setScrollDrive(p);
-      }
-
-      // Keep renderer sized to the (changing) wrapper
-      scene.syncSize?.();
+      if (manual) scene.setScrollDrive(p);
     };
     raf = requestAnimationFrame(frame);
 
@@ -125,7 +190,7 @@ export const SharedRobot: React.FC = () => {
   }, []);
 
   return (
-    <div ref={wrapRef} className="shared-robot" aria-hidden="false">
+    <div ref={wrapRef} className="shared-robot">
       <div className="shared-robot-inner" role="button" tabIndex={0} aria-label="Interactive robot">
         <canvas ref={canvasRef} className="shared-robot-canvas" />
       </div>

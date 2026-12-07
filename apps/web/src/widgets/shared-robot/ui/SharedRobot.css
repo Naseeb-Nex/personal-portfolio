@@ -3,6 +3,7 @@
   position: fixed;
   left: 0;
   top: 0;
+  transform-origin: 0 0;
   z-index: 50; /* below navbar (100), above section content */
   pointer-events: none;
   will-change: transform, width, height;
