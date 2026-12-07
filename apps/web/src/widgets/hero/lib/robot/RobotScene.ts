@@ -68,6 +68,10 @@ const VIEW = new Vector3(16, 9, 44).normalize();
 export interface RobotSceneOptions {
   canvas: HTMLCanvasElement;
   container: HTMLElement;
+  /** Disable the autonomous emotion machine + pointer tracking (manifesto scroll drive). */
+  manualMode?: boolean;
+  /** Optional LED override applied on top of the expression's LEDs. */
+  ledOverride?: Leds | null;
 }
 
 export class RobotScene {
@@ -117,6 +121,8 @@ export class RobotScene {
   private isDisposed = false;
   private isPaused = false;
   private prefersReducedMotion = false;
+  private manualMode = false;
+  private ledOverride: Leds | null = null;
   private resizeObserver?: ResizeObserver;
 
   private scratchColor = new Color();
@@ -124,6 +130,8 @@ export class RobotScene {
   constructor(options: RobotSceneOptions) {
     this.canvas = options.canvas;
     this.container = options.container;
+    this.manualMode = options.manualMode ?? false;
+    this.ledOverride = options.ledOverride ?? null;
 
     this.checkReducedMotion();
 
@@ -190,6 +198,10 @@ export class RobotScene {
 
     // Initial expression (square eyes)
     this.setExpression('neutral');
+
+    if (this.ledOverride) {
+      this.updateLeds(this.ledOverride, performance.now() / 1000, 1 / 60);
+    }
 
     // Events & Observers
     this.bindEvents();
@@ -361,6 +373,29 @@ export class RobotScene {
 
   public getExpression(): ExpressionName {
     return this.currentExpression;
+  }
+
+  /** Override LEDs without changing the face (e.g. dim/off in idle stage). */
+  public setLedOverride(leds: Leds | null) {
+    this.ledOverride = leds;
+  }
+
+  public getLedOverride(): Leds | null {
+    return this.ledOverride;
+  }
+
+  /**
+   * Drive robot yaw/pitch from a scroll progress value (0..1).
+   * Used by Manifesto via a shared mutable ref — called per frame from
+   * RobotScene.animate or externally; never triggers React state.
+   */
+  public setScrollDrive(progress: number) {
+    if (!this.manualMode) return;
+    const p = MathUtils.clamp(progress, 0, 1);
+    const yawCurve = Math.sin(p * Math.PI) * 0.35; // peak mid-scroll
+    this.targetTurn.y = yawCurve;
+    this.targetTurn.x = Math.sin(p * Math.PI * 2) * 0.08;
+    this.targetLook.y = Math.sin(p * Math.PI) * 0.3;
   }
 
   private updateCameraFit(forcedWidth?: number, forcedHeight?: number) {
@@ -559,9 +594,12 @@ export class RobotScene {
     const t = now / 1000;
 
     // Update emotion state machine (handles expiry & idle -> sleepy)
-    const nextExpr = this.emotionMachine.update(now);
-    if (nextExpr !== this.currentExpression) {
-      this.setExpression(nextExpr);
+    // Skipped in manual mode — Manifesto drives expression via setExpression on discrete stage crossings.
+    if (!this.manualMode) {
+      const nextExpr = this.emotionMachine.update(now);
+      if (nextExpr !== this.currentExpression) {
+        this.setExpression(nextExpr);
+      }
     }
 
     // After ~3s without pointer activity, gently return to neutral
@@ -644,7 +682,7 @@ export class RobotScene {
     }
 
     // LEDs
-    this.updateLeds(ledsFor(this.currentExpression), t, delta);
+    this.updateLeds(this.ledOverride ?? ledsFor(this.currentExpression), t, delta);
 
     // Render
     this.renderer.render(this.scene, this.camera);

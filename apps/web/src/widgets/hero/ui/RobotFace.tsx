@@ -1,12 +1,16 @@
 import React, { useEffect, useRef } from 'react';
-import { RobotScene } from '../lib/robot';
+import { RobotScene, type Leds } from '../lib/robot';
 import './RobotFace.css';
 
 export interface RobotFaceProps {
   onReady?: (scene: RobotScene) => void;
+  /** Disable autonomous emotion/pointer behaviour; caller drives via onReady ref. */
+  manualMode?: boolean;
+  /** Initial LED override for manual mode. */
+  ledOverride?: Leds | null;
 }
 
-export const RobotFace: React.FC<RobotFaceProps> = ({ onReady }) => {
+export const RobotFace: React.FC<RobotFaceProps> = ({ onReady, manualMode = false, ledOverride = null }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<RobotScene | null>(null);
@@ -22,6 +26,8 @@ export const RobotFace: React.FC<RobotFaceProps> = ({ onReady }) => {
     const scene = new RobotScene({
       canvas: canvasRef.current,
       container: containerRef.current,
+      manualMode,
+      ledOverride,
     });
     sceneRef.current = scene;
     onReadyRef.current?.(scene);
@@ -30,7 +36,7 @@ export const RobotFace: React.FC<RobotFaceProps> = ({ onReady }) => {
       scene.dispose();
       sceneRef.current = null;
     };
-  }, []); // Run once on mount
+  }, [manualMode, ledOverride]); // manual props are static for a given instance (manifesto stage)
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {

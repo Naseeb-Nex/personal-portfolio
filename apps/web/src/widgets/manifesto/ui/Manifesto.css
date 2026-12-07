@@ -1,74 +1,152 @@
-.manifesto-section {
-  background-color: #040100;
-  padding: 120px 80px 80px 80px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  color: #ffffff;
+/* Manifesto — Section 2 scroll-choreographed, lilpix continues */
+.mf-section {
   position: relative;
+  background: #000000;
+  color: #ffffff;
+  overflow: hidden;
+  /* Tall scroll span: pinned feel via long section + scrub */
+  min-height: 220vh;
+  display: block;
+}
+
+/* Sticky inner keeps copy+robot in view while scrolling through tall section */
+.mf-svg {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  flex: none;
+  pointer-events: none;
   z-index: 1;
+  overflow: visible;
 }
 
-.manifesto-tag {
-  display: flex;
+.mf-path-base {
+  stroke: #ffffff;
+  stroke-width: 1.5;
+  opacity: 0.1;
+  stroke-linecap: round;
+}
+
+.mf-path-active {
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.55)) drop-shadow(0 0 14px rgba(34, 211, 238, 0.35));
+}
+
+.mf-node {
+  fill: #000000;
+  stroke-width: 2;
+  opacity: 0.25;
+}
+.mf-node--hands { stroke: #22d3ee; filter: drop-shadow(0 0 6px rgba(34,211,238,0.8)); }
+.mf-node--memory { stroke: #a78bfa; filter: drop-shadow(0 0 6px rgba(167,139,250,0.8)); }
+.mf-node--guardrails { stroke: #34d399; filter: drop-shadow(0 0 6px rgba(52,211,153,0.8)); }
+
+.mf-node-label {
+  font-family: monospace;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  fill: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+}
+.mf-node-label--hands { fill: #22d3ee; }
+.mf-node-label--memory { fill: #a78bfa; }
+.mf-node-label--guardrails { fill: #34d399; }
+
+.mf-inner {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  margin-top: -100vh;
+  padding: clamp(48px, 8vh, 96px) clamp(20px, 5vw, 96px);
+  display: grid;
+  grid-template-columns: 60% 40%;
   align-items: center;
-  gap: 8px;
-  font-family: var(--font-body);
-  font-size: var(--text-micro-size);
-  font-weight: var(--text-body-sm-weight);
-  line-height: var(--text-micro-lh);
-  letter-spacing: 0.15em;
-  font-feature-settings: var(--text-micro-features);
-  margin-bottom: 40px;
-  text-transform: uppercase;
+  gap: clamp(24px, 4vw, 64px);
+  min-height: 100vh;
 }
 
-.manifesto-tag .dot {
-  width: 6px;
-  height: 6px;
-  background: var(--gradient-spectrum);
-  border-radius: 50%;
+.mf-copy {
+  min-width: 0;
 }
 
-.manifesto-text {
-  font-family: var(--font-display);
-  font-size: var(--text-display-lg-size);
-  line-height: var(--text-display-lg-lh);
-  font-weight: var(--text-display-lg-weight);
-  letter-spacing: var(--text-display-lg-ls);
-  font-feature-settings: var(--text-display-lg-features);
-  max-width: 1400px;
-  color: #fff;
+.mf-text {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  font-size: clamp(28px, 3.6vw, 56px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin: 0;
+  max-width: 22ch;
 }
 
-.manifesto-text .word {
+.mf-word {
   opacity: 0.2;
-  display: inline-block;
-  margin-right: 0.2em;
+  display: inline;
+  transition: none;
   will-change: opacity;
 }
 
-.gradient-group {
-  position: relative;
-  display: inline-block;
-  color: #FFFFFF; /* Ensure words inside can be colored white */
+/* Highlight words: accent glow when lit (color driven by GSAP inline) */
+.mf-word--hands { text-shadow: 0 0 18px rgba(34, 211, 238, 0.35); }
+.mf-word--memory { text-shadow: 0 0 18px rgba(167, 139, 250, 0.35); }
+.mf-word--guardrails { text-shadow: 0 0 18px rgba(52, 211, 153, 0.35); }
+
+.mf-robot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
 }
 
-.gradient-group::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -5%;
-  right: -5%;
-  bottom: 0;
-  background: var(--gradient-spectrum);
-  mix-blend-mode: multiply;
-  pointer-events: none;
-  z-index: 2;
+/* RobotFace wrapper sizing inside manifesto */
+.mf-robot .hero-robot-wrapper {
+  width: clamp(220px, 28vw, 380px);
 }
 
-@media (max-width: 768px) {
-  .manifesto-section {
-    padding: 80px 24px 40px 24px;
+/* Mobile: stack, SVG behind text, readability first */
+@media (max-width: 860px) {
+  .mf-section {
+    min-height: 200vh;
   }
+  .mf-inner {
+    grid-template-columns: 1fr;
+    padding: 64px 20px 96px;
+    gap: 32px;
+    align-content: center;
+  }
+  .mf-text {
+    font-size: clamp(26px, 7vw, 38px);
+    max-width: 100%;
+    text-shadow: 0 2px 18px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.8);
+  }
+  .mf-svg {
+    opacity: 0.7; /* muted behind text on mobile but still visible */
+  }
+  /* On narrow screens the wide viewBox crushes the cable; widen strokes so it reads */
+  .mf-path-base { stroke-width: 4; }
+  .mf-path-active { stroke-width: 5; }
+  .mf-robot {
+    min-height: 260px;
+    order: 2;
+  }
+  .mf-robot .hero-robot-wrapper {
+    width: clamp(200px, 62vw, 300px);
+  }
+  .mf-node-label {
+    font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mf-word { opacity: 1 !important; }
+  .mf-node { opacity: 1 !important; }
+  .mf-node-label { opacity: 1 !important; }
 }
