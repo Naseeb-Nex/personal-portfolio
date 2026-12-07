@@ -36,12 +36,14 @@ import xylophoneBgFrag from "./shaders/xylophoneBg/xylophoneBgFrag.glsl?raw";
 import xylophoneBgVert from "./shaders/xylophoneBg/xylophoneBgVert.glsl?raw";
 import { FBOHelper } from "./FBOHelper";
 import { FluidSim } from "./FluidSim";
+import { MouseTracePass } from "./MouseTracePass";
 import { buildInstancedGeometry, writeHelixTransforms, type BuiltGeometry, type HelixConfig } from "./helix";
 import { createHitWorkspace, hitBarIndex, type InstanceAttributes } from "./picking";
 
 export interface XylophoneSceneOptions {
   canvas: HTMLCanvasElement;
   container: HTMLElement;
+  onBarStrike?: (barIndex: number) => void;
 }
 
 const HELIX_CONFIG: HelixConfig = {
@@ -59,6 +61,17 @@ const XYLOPHONE_PROPS = {
   scroll: { sensitivity: 0.005, lerp: 5 },
 };
 
+// Matches --gradient-spectrum-text in global.css (applied to "Future" in HeroContent)
+const FUTURE_GRADIENT_STOPS: ReadonlyArray<readonly [number, string]> = [
+  [0.0, "#FFB8EE"],
+  [0.1, "#FFB8EE"],
+  [0.33, "#F042FF"],
+  [0.43, "#F042FF"],
+  [0.66, "#8A3DFF"],
+  [0.76, "#8A3DFF"],
+  [1.0, "#FFB8EE"],
+];
+
 function buildGradientTexture(): Texture {
   const width = 256;
   const canvas = document.createElement("canvas");
@@ -66,11 +79,9 @@ function buildGradientTexture(): Texture {
   canvas.height = 1;
   const ctx = canvas.getContext("2d")!;
   const grad = ctx.createLinearGradient(0, 0, width, 0);
-  grad.addColorStop(0.0, "#ff0033");
-  grad.addColorStop(0.3, "#ff00d4");
-  grad.addColorStop(0.5, "#6a00ff");
-  grad.addColorStop(0.8, "#0090ff");
-  grad.addColorStop(1.0, "#00ffe1");
+  for (const [offset, color] of FUTURE_GRADIENT_STOPS) {
+    grad.addColorStop(offset, color);
+  }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, 1);
 
@@ -86,6 +97,7 @@ function buildGradientTexture(): Texture {
 export class XylophoneScene {
   private canvas: HTMLCanvasElement;
   private container: HTMLElement;
+  private onBarStrike?: (barIndex: number) => void;
   private renderer: WebGLRenderer;
   private scene: Scene;
   private camera: PerspectiveCamera;
@@ -94,12 +106,12 @@ export class XylophoneScene {
 
   private fboHelper: FBOHelper;
   private fluidSim: FluidSim;
+  private mouseTracePass: MouseTracePass;
   private backdropTarget: WebGLRenderTarget;
 
   // Background
   private bgMesh: Mesh;
   private bgMaterial: ShaderMaterial;
-  private mainBgMaterial: ShaderMaterial;
   private bgGeometry: PlaneGeometry;
 
   // Xylophone
@@ -162,15 +174,10 @@ export class XylophoneScene {
     u_debugPattern: { value: 0 },
   };
 
-  private mainBgUniforms = {
-    u_color: { value: new Color(0xa391d3) },
-    u_isDark: { value: 1 },
-    u_debugPattern: { value: 0 },
-  };
-
   constructor(options: XylophoneSceneOptions) {
     this.canvas = options.canvas;
     this.container = options.container;
+    this.onBarStrike = options.onBarStrike;
 
     const width = this.container.clientWidth || window.innerWidth;
     const height = this.container.clientHeight || window.innerHeight;
@@ -186,6 +193,7 @@ export class XylophoneScene {
       preserveDrawingBuffer: true,
     });
     this.renderer.outputColorSpace = SRGBColorSpace;
+    this.renderer.setClearColor(0x000000, 0);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(width, height, false);
 
@@ -226,21 +234,11 @@ export class XylophoneScene {
     this.bgMesh.frustumCulled = false;
     this.bgScene.add(this.bgMesh);
 
-    // Main scene
+    // Main scene (transparent background so Hero's spectral gradient layer renders behind bars)
     this.scene = new Scene();
-    // Add bg to main scene as well (behind bars)
-    this.mainBgMaterial = new ShaderMaterial({
-      uniforms: this.mainBgUniforms,
-      vertexShader: xylophoneBgVert,
-      fragmentShader: xylophoneBgFrag,
-      side: DoubleSide,
-      depthTest: false,
-      depthWrite: false,
-    });
-    const mainBg = new Mesh(this.bgGeometry, this.mainBgMaterial);
-    mainBg.renderOrder = -1;
-    mainBg.frustumCulled = false;
-    this.scene.add(mainBg);
+
+    // Buttermax-style dual-FBO mouse trace (rendered in its own pass behind this.scene)
+    this.mouseTracePass = new MouseTracePass(this.fboHelper, width, height);
 
     // Xylophone group
     this.xylophoneGroup = new Group();
@@ -350,6 +348,7 @@ export class XylophoneScene {
 
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(width, height, false);
+    this.mouseTracePass.resize(width, height);
     this.updateResponsiveLayout(width, height);
 
     if (this.reduceMotion) {
@@ -426,6 +425,7 @@ export class XylophoneScene {
     if (index !== -1 && index !== this.lastHitIndex) {
       this.instances.aStrikeTime.setX(index, this.totalTime);
       this.instances.aStrikeTime.needsUpdate = true;
+      this.onBarStrike?.(index);
     }
     this.lastHitIndex = index;
   }
@@ -463,6 +463,17 @@ export class XylophoneScene {
     this.fluidSim.solve(this.totalTime, delta, this.mouseScreenXY, width, height, this.renderer);
     this.xylophoneUniforms.u_tFluid.value = this.fluidSim.uniforms.velocity.value;
 
+    // Buttermax mouse-trace step (dual-FBO trail + advected dye -> Future spectrum contours)
+    this.mouseTracePass.update(
+      this.totalTime,
+      delta,
+      this.mouseScreenXY,
+      this.hasPointer,
+      width,
+      height,
+      this.renderer
+    );
+
     // Update helix conveyor scroll & strike hits
     this.updateScroll(delta);
     this.updateStrike();
@@ -472,8 +483,13 @@ export class XylophoneScene {
     this.renderer.render(this.bgScene, this.bgCamera);
     this.renderer.setRenderTarget(null);
 
-    // 2. Render main scene
+    // 2. Render mouse trace on bottom layer, then main xylophone scene on top
+    const prevAutoClear = this.renderer.autoClear;
+    this.renderer.autoClear = false;
+    this.renderer.clear();
+    this.mouseTracePass.render(this.renderer);
     this.renderer.render(this.scene, this.camera);
+    this.renderer.autoClear = prevAutoClear;
     if (this.xylophoneMesh) {
       (window as unknown as { __BARS_FRAMES?: number }).__BARS_FRAMES =
         ((window as unknown as { __BARS_FRAMES?: number }).__BARS_FRAMES || 0) + 1;
@@ -494,13 +510,13 @@ export class XylophoneScene {
     window.removeEventListener("wheel", this.onWheel);
 
     this.fluidSim.dispose();
+    this.mouseTracePass.dispose();
     this.fboHelper.dispose();
     this.backdropTarget.dispose();
     this.gradientTexture.dispose();
 
     this.bgGeometry.dispose();
     this.bgMaterial.dispose();
-    this.mainBgMaterial.dispose();
 
     if (this.instances) {
       this.instances.geometry.dispose();
