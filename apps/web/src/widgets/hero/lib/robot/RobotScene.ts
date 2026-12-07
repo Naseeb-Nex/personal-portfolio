@@ -538,19 +538,31 @@ export class RobotScene {
     this.poke();
   };
 
+  private lastResizeW = 0;
+  private lastResizeH = 0;
+  private lastResizeDpr = 0;
+
   private onResize = () => {
     if (this.isDisposed) return;
-    const rect = this.container.getBoundingClientRect();
-    const width = Math.round(rect.width);
-    const height = Math.round(rect.height);
+    const width = Math.round(this.container.clientWidth);
+    const height = Math.round(this.container.clientHeight);
     if (width === 0 || height === 0) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (width === this.lastResizeW && height === this.lastResizeH && dpr === this.lastResizeDpr) {
+      return;
+    }
+    this.lastResizeW = width;
+    this.lastResizeH = height;
+    this.lastResizeDpr = dpr;
+
     this.canvas.style.width = '100%';
     this.canvas.style.height = '100%';
     this.renderer.setSize(width, height, false);
     this.renderer.setPixelRatio(dpr);
     this.updateCameraFit(width, height);
+    // Render immediately so setSize() never leaves the buffer blank before next rAF
+    this.renderer.render(this.scene, this.camera);
 
     if (this.lastPointerPos) {
       this.updateLookTarget(this.lastPointerPos.x, this.lastPointerPos.y);
