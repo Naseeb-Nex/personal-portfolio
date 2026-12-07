@@ -100,3 +100,13 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-container, .hero-canvas, .hero-canvas-wrap { scroll-behavior: auto; }
 }
+
+/* Shared-robot anchor (placeholder box the fixed overlay tracks) */
+.hero-robot-anchor {
+  width: clamp(260px, 33.5svh, 402px);
+  aspect-ratio: 1;
+  max-width: 100%;
+}
+@media (max-width: 960px) and (orientation: portrait) { .hero-robot-anchor { width: clamp(220px, 58vw, 320px); } }
+@media (max-width: 960px) and (orientation: landscape) { .hero-robot-anchor { width: clamp(143px, 32svh, 227px); } }
+@media (max-height: 640px) and (min-width: 961px) { .hero-robot-anchor { width: min(41svh, 402px); } }

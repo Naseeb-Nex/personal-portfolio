@@ -220,6 +220,7 @@ export class RobotScene {
         nextExpression: () => this.nextExpression(),
         poke: () => this.poke(),
         notifyXylophoneStrike: () => this.notifyXylophoneStrike(),
+        setManualMode: (on: boolean) => this.setManualMode(on),
       };
     }
 
@@ -389,6 +390,19 @@ export class RobotScene {
    * Used by Manifesto via a shared mutable ref — called per frame from
    * RobotScene.animate or externally; never triggers React state.
    */
+  /** Toggle hero-autonomous behaviour (pointer follow + emotion machine) at runtime. */
+  public setManualMode(on: boolean) {
+    this.manualMode = on;
+    if (on) {
+      this.targetTurn.x = 0; this.targetTurn.y = 0;
+      this.targetLook.x = 0; this.targetLook.y = 0;
+    }
+  }
+
+  public isManualMode(): boolean {
+    return this.manualMode;
+  }
+
   public setScrollDrive(progress: number) {
     if (!this.manualMode) return;
     const p = MathUtils.clamp(progress, 0, 1);
@@ -445,6 +459,7 @@ export class RobotScene {
   }
 
   private handlePointerActivity(clientX: number, clientY: number) {
+    if (this.manualMode) return;
     const now = performance.now();
     const proximityNorm = this.updateLookTarget(clientX, clientY);
 
@@ -686,6 +701,11 @@ export class RobotScene {
 
     // Render
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** Re-measure container and resize renderer (for shared fixed overlay whose box changes per frame). */
+  public syncSize() {
+    this.onResize();
   }
 
   public dispose() {

@@ -26,7 +26,7 @@
   stroke: #ffffff;
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
-  opacity: 0.1;
+  opacity: 0.08;
   stroke-linecap: round;
 }
 
@@ -47,8 +47,8 @@
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
-.mf-node-wrap--hands { left: 36%; top: 63%; }
-.mf-node-wrap--memory { left: 54%; top: 58%; }
+.mf-node-wrap--hands { left: 34%; top: 74%; }
+.mf-node-wrap--memory { left: 52%; top: 70%; }
 .mf-node-wrap--guardrails { left: 68%; top: 87%; flex-direction: row-reverse; }
 
 .mf-node {
@@ -133,8 +133,9 @@
 }
 
 /* RobotFace wrapper sizing inside manifesto — stays in right column */
-.mf-robot .hero-robot-wrapper {
+.mf-robot-anchor {
   width: clamp(200px, 26vw, 360px);
+  aspect-ratio: 1;
   max-width: 100%;
 }
 
@@ -163,7 +164,7 @@
   .mf-robot {
     order: 2;
   }
-  .mf-robot .hero-robot-wrapper {
+  .mf-robot-anchor {
     width: clamp(180px, 56vw, 280px);
   }
   .mf-svg { opacity: 0.45; }

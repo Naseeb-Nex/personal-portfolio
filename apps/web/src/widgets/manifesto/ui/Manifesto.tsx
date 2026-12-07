@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { RobotFace } from '../../hero/ui/RobotFace';
-import type { RobotScene } from '../../hero/lib/robot';
+import { sharedRobotStore } from '../../shared-robot/model/robotStore';
 import type { ExpressionName, Leds } from '../../hero/lib/robot/expressions';
 import './Manifesto.css';
 
@@ -87,28 +86,21 @@ export const Manifesto = () => {
   const svgRef = useRef<SVGSVGElement>(null);
   const basePathRef = useRef<SVGPathElement>(null);
   const activePathRef = useRef<SVGPathElement>(null);
-  const robotRef = useRef<RobotScene | null>(null);
-  const progressRef = useRef<number>(0);
   const lastStageRef = useRef<Stage>('idle');
   const prefersReducedRef = useRef(false);
   const driveRobotRef = useRef(() => {
-    const scene = robotRef.current;
-    if (scene) scene.setScrollDrive(progressRef.current);
+    const scene = sharedRobotStore.scene;
+    if (scene) scene.setScrollDrive(sharedRobotStore.progress);
   });
 
   const applyStage = useCallback((stage: Stage) => {
-    const scene = robotRef.current;
+    const scene = sharedRobotStore.scene;
     if (!scene) return;
     const cfg = STAGE_MAP[stage];
     scene.setExpression(cfg.expression);
     scene.setLedOverride(cfg.leds);
   }, []);
 
-  const onRobotReady = useCallback((scene: RobotScene) => {
-    robotRef.current = scene;
-    // Apply current stage immediately (in case ScrollTrigger already fired)
-    applyStage(lastStageRef.current);
-  }, [applyStage]);
 
   useEffect(() => {
     prefersReducedRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -129,7 +121,7 @@ export const Manifesto = () => {
       gsap.set(activePath, { strokeDashoffset: 0 });
       gsap.set(nodes, { opacity: 1, scale: 1 });
       gsap.set(labels, { opacity: 1 });
-      progressRef.current = 1;
+      sharedRobotStore.progress = 1;
       applyStage('guardrails');
       return;
     }
@@ -150,9 +142,9 @@ export const Manifesto = () => {
           pin: true,
           anticipatePin: 1,
           onUpdate: (self) => {
-            progressRef.current = self.progress;
+            sharedRobotStore.progress = self.progress;
             // Sync robot transform from mutable ref (no setState per tick)
-            const scene = robotRef.current;
+            const scene = sharedRobotStore.scene;
             if (scene) {
               scene.setScrollDrive(self.progress);
             }
@@ -223,8 +215,6 @@ export const Manifesto = () => {
     };
   }, [applyStage]);
 
-  const idleLeds = STAGE_MAP.idle.leds;
-
   const renderWords = (defs: WordDef[]) =>
     defs.map((w, i) => {
       const cls = w.highlight ? `mf-word mf-word--${w.highlight}` : 'mf-word';
@@ -268,13 +258,13 @@ export const Manifesto = () => {
         <path
           ref={basePathRef}
           className="mf-path-base"
-          d="M 0 560 C 180 510, 320 620, 520 575 C 700 535, 790 505, 930 540 C 1010 560, 1050 560, 1080 520 L 1040 650 L 980 780 L 980 900"
+          d="M 0 640 C 180 590, 320 695, 520 650 C 700 610, 790 580, 930 615 C 1010 635, 1050 635, 1080 595 L 1040 710 L 980 810 L 980 900"
           fill="none"
         />
         <path
           ref={activePathRef}
           className="mf-path-active"
-          d="M 0 560 C 180 510, 320 620, 520 575 C 700 535, 790 505, 930 540 C 1010 560, 1050 560, 1080 520 L 1040 650 L 980 780 L 980 900"
+          d="M 0 640 C 180 590, 320 695, 520 650 C 700 610, 790 580, 930 615 C 1010 635, 1050 635, 1080 595 L 1040 710 L 980 810 L 980 900"
           fill="none"
           stroke="url(#mf-cable-gradient)"
         />
@@ -304,12 +294,9 @@ export const Manifesto = () => {
           </p>
         </div>
 
-        <div className="mf-robot" aria-hidden="false">
-          <RobotFace
-            onReady={onRobotReady}
-            manualMode
-            ledOverride={idleLeds}
-          />
+        <div className="mf-robot">
+          {/* Anchor placeholder: SAME shared robot overlays this box. */}
+          <div className="mf-robot-anchor" data-robot-anchor="manifesto" aria-hidden="true" />
         </div>
       </div>
     </section>

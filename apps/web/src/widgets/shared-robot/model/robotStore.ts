@@ -1,0 +1,15 @@
+/**
+ * Module-level mutable store for the ONE shared robot.
+ * Plain object outside React: ScrollTrigger writes `progress`,
+ * SharedRobot reads it per frame, Manifesto writes stage via `scene`.
+ * No React state, no per-tick re-renders.
+ */
+import type { RobotScene } from '../../hero/lib/robot';
+
+export const sharedRobotStore: {
+  scene: RobotScene | null;
+  progress: number;
+} = {
+  scene: null,
+  progress: 0,
+};

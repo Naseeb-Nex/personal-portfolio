@@ -1,0 +1,34 @@
+/* Single persistent robot: fixed overlay, positioned by transform only. */
+.shared-robot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 50; /* below navbar (100), above section content */
+  pointer-events: none;
+  will-change: transform, width, height;
+}
+.shared-robot-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.shared-robot-inner:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 8px;
+  border-radius: 20px;
+}
+.shared-robot-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shared-robot { will-change: auto; }
+}
