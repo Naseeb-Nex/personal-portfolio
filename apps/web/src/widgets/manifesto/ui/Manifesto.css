@@ -1,31 +1,31 @@
-/* Manifesto — Section 2 scroll-choreographed, lilpix continues */
+/* Manifesto — Section 2 scroll-choreographed, lilpix continues.
+   Layout: section is exactly 100vh and GSAP-pinned for +=160% scroll.
+   Stage (svg + inner) is absolute inset:0 so pin keeps everything centered
+   in view for the whole scroll — no sticky hacks, no dead zone. */
 .mf-section {
   position: relative;
   background: #000000;
   color: #ffffff;
   overflow: hidden;
-  /* Tall scroll span: pinned feel via long section + scrub */
-  min-height: 220vh;
+  height: 100vh;
+  height: 100svh;
   display: block;
 }
 
-/* Sticky inner keeps copy+robot in view while scrolling through tall section */
 .mf-svg {
-  position: sticky;
-  top: 0;
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 100vh;
-  flex: none;
+  height: 100%;
   pointer-events: none;
   z-index: 1;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .mf-path-base {
   stroke: #ffffff;
   stroke-width: 1.5;
-  opacity: 0.1;
+  opacity: 0.16;
   stroke-linecap: round;
 }
 
@@ -46,45 +46,50 @@
 
 .mf-node-label {
   font-family: monospace;
-  font-size: 13px;
+  font-size: 15px;
   letter-spacing: 0.08em;
   fill: #ffffff;
   opacity: 0;
   pointer-events: none;
+  paint-order: stroke;
+  stroke: #000000;
+  stroke-width: 4px;
 }
 .mf-node-label--hands { fill: #22d3ee; }
 .mf-node-label--memory { fill: #a78bfa; }
 .mf-node-label--guardrails { fill: #34d399; }
 
 .mf-inner {
-  position: sticky;
-  top: 0;
+  position: absolute;
+  inset: 0;
   z-index: 2;
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
-  margin-top: -100vh;
-  padding: clamp(48px, 8vh, 96px) clamp(20px, 5vw, 96px);
+  /* Clear the navbar zone; vertically centered via align-items on full-height grid */
+  padding: 96px clamp(20px, 5vw, 96px) 48px;
   display: grid;
-  grid-template-columns: 60% 40%;
+  grid-template-columns: 58% 42%;
   align-items: center;
-  gap: clamp(24px, 4vw, 64px);
-  min-height: 100vh;
+  gap: clamp(16px, 3vw, 48px);
 }
 
 .mf-copy {
   min-width: 0;
+  max-width: 100%;
 }
 
 .mf-text {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-  font-size: clamp(28px, 3.6vw, 56px);
+  font-size: clamp(26px, 3vw, 44px);
   font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
   color: #ffffff;
   margin: 0;
-  max-width: 22ch;
+  max-width: 26ch;
+  overflow-wrap: break-word;
+  hyphens: none;
 }
 
 .mf-word {
@@ -103,45 +108,48 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 320px;
+  min-height: 0;
+  min-width: 0;
 }
 
-/* RobotFace wrapper sizing inside manifesto */
+/* RobotFace wrapper sizing inside manifesto — stays in right column */
 .mf-robot .hero-robot-wrapper {
-  width: clamp(220px, 28vw, 380px);
+  width: clamp(200px, 26vw, 360px);
+  max-width: 100%;
 }
 
 /* Mobile: stack, SVG behind text, readability first */
 @media (max-width: 860px) {
-  .mf-section {
-    min-height: 200vh;
-  }
   .mf-inner {
     grid-template-columns: 1fr;
-    padding: 64px 20px 96px;
-    gap: 32px;
+    grid-template-rows: auto auto;
     align-content: center;
+    justify-items: center;
+    padding: 88px 20px 40px;
+    gap: 20px;
+  }
+  .mf-copy {
+    justify-self: stretch;
   }
   .mf-text {
-    font-size: clamp(26px, 7vw, 38px);
+    font-size: clamp(24px, 6.4vw, 34px);
     max-width: 100%;
+    line-height: 1.3;
     text-shadow: 0 2px 18px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.8);
   }
   .mf-svg {
-    opacity: 0.7; /* muted behind text on mobile but still visible */
+    opacity: 0.7;
   }
-  /* On narrow screens the wide viewBox crushes the cable; widen strokes so it reads */
   .mf-path-base { stroke-width: 4; }
   .mf-path-active { stroke-width: 5; }
   .mf-robot {
-    min-height: 260px;
     order: 2;
   }
   .mf-robot .hero-robot-wrapper {
-    width: clamp(200px, 62vw, 300px);
+    width: clamp(180px, 56vw, 280px);
   }
   .mf-node-label {
-    font-size: 26px;
+    font-size: 30px;
   }
 }
 

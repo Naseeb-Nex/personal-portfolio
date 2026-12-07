@@ -144,10 +144,11 @@ export const Manifesto = () => {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top bottom',
-          end: 'bottom bottom',
+          start: 'top top',
+          end: '+=160%',
           scrub: 1,
-          pin: false,
+          pin: true,
+          anticipatePin: 1,
           onUpdate: (self) => {
             progressRef.current = self.progress;
             // Sync robot transform from mutable ref (no setState per tick)
@@ -228,8 +229,11 @@ export const Manifesto = () => {
     defs.map((w, i) => {
       const cls = w.highlight ? `mf-word mf-word--${w.highlight}` : 'mf-word';
       return (
-        <span key={i} className={cls} data-highlight={w.highlight ?? undefined}>
-          {w.text}
+        <span key={i}>
+          <span className={cls} data-highlight={w.highlight ?? undefined}>
+            {w.text}
+          </span>
+          {i < defs.length - 1 ? ' ' : null}
         </span>
       );
     });
@@ -246,7 +250,7 @@ export const Manifesto = () => {
         ref={svgRef}
         className="mf-svg"
         viewBox="0 0 1440 900"
-        preserveAspectRatio="none"
+        preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
         <defs>
@@ -258,30 +262,33 @@ export const Manifesto = () => {
           </linearGradient>
         </defs>
 
-        {/* Curly path: left -> weave under text -> loop to robot left edge -> down-left -> vertical exit */}
+        {/* Curl enters left edge mid-height, weaves below the text block,
+            loops up to the robot's left side, then straightens into a
+            vertical exit at bottom-center. All y >= 380 (viewBox 900 tall)
+            so nothing collides with the navbar zone at the top. */}
         <path
           ref={basePathRef}
           className="mf-path-base"
-          d="M 0 300 C 140 240, 260 360, 430 310 C 560 272, 640 230, 790 280 C 880 310, 940 330, 1010 300 L 1000 420 L 960 620 L 960 900"
+          d="M 0 430 C 160 380, 280 500, 460 450 C 600 410, 680 380, 820 420 C 920 448, 980 470, 1060 440 L 1040 560 L 1020 720 L 1020 900"
           fill="none"
         />
         <path
           ref={activePathRef}
           className="mf-path-active"
-          d="M 0 300 C 140 240, 260 360, 430 310 C 560 272, 640 230, 790 280 C 880 310, 940 330, 1010 300 L 1000 420 L 960 620 L 960 900"
+          d="M 0 430 C 160 380, 280 500, 460 450 C 600 410, 680 380, 820 420 C 920 448, 980 470, 1060 440 L 1040 560 L 1020 720 L 1020 900"
           fill="none"
           stroke="url(#mf-cable-gradient)"
         />
 
-        {/* Nodes: hands on weave, memory at robot approach, guardrails on vertical exit */}
-        <circle className="mf-node mf-node--hands" cx="500" cy="298" r="7" />
-        <text className="mf-node-label mf-node-label--hands" x="514" y="278">APIs / Tools</text>
+        {/* Nodes sit ON the path with labels offset into free space */}
+        <circle className="mf-node mf-node--hands" cx="460" cy="450" r="7" />
+        <text className="mf-node-label mf-node-label--hands" x="476" y="446">APIs / Tools</text>
 
-        <circle className="mf-node mf-node--memory" cx="880" cy="312" r="7" />
-        <text className="mf-node-label mf-node-label--memory" x="894" y="292">Context / DB</text>
+        <circle className="mf-node mf-node--memory" cx="768" cy="404" r="7" />
+        <text className="mf-node-label mf-node-label--memory" x="784" y="400">Context / DB</text>
 
-        <circle className="mf-node mf-node--guardrails" cx="960" cy="620" r="7" />
-        <text className="mf-node-label mf-node-label--guardrails" x="974" y="616">RBAC / Evals</text>
+        <circle className="mf-node mf-node--guardrails" cx="1020" cy="760" r="7" />
+        <text className="mf-node-label mf-node-label--guardrails" x="1004" y="756" textAnchor="end">RBAC / Evals</text>
       </svg>
 
       <div className="mf-inner">
