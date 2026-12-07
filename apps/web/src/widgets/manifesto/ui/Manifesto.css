@@ -1,12 +1,148 @@
 .manifesto-section {
-  background-color: #040100;
-  padding: 120px 80px 80px 80px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  color: #ffffff;
   position: relative;
+  width: 100%;
+  min-height: 100svh;
+  background-color: #050505;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(80px, 10vh, 120px) clamp(24px, 6vw, 96px);
+  overflow: hidden;
   z-index: 1;
+}
+
+/* Double-layered curly SVG data cable */
+.manifesto-svg-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.manifesto-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.manifesto-svg--mobile {
+  display: none;
+}
+
+.manifesto-wire-base {
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.1;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.manifesto-wire-active {
+  fill: none;
+  stroke-width: 2.25;
+  stroke-opacity: 0.72;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.35s ease, filter 0.35s ease;
+}
+
+/* Circuit nodes & monospace micro-labels */
+.manifesto-node {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(0.72);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.manifesto-node.is-active {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.manifesto-node-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background-color: #050505;
+  box-shadow: 0 0 12px currentColor;
+  flex-shrink: 0;
+}
+
+.manifesto-node-label {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: currentColor;
+  background: rgba(5, 5, 5, 0.78);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Desktop node coordinates matching DESKTOP_PATH (viewBox 1200 x 720) */
+.manifesto-node--hands {
+  left: 25.83%;
+  top: 68.75%;
+  color: #00e5ff;
+}
+
+.manifesto-node--memory {
+  left: 51.67%;
+  top: 63.89%;
+  color: #c084fc;
+}
+
+.manifesto-node--guardrails {
+  left: 68.33%;
+  top: 73.61%;
+  color: #22c55e;
+}
+
+/* 2-Column Responsive Layout */
+.manifesto-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1380px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.manifesto-copy-col {
+  flex: 1 1 60%;
+  max-width: 780px;
+}
+
+.manifesto-robot-col {
+  flex: 0 0 38%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.manifesto-robot-anchor {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.manifesto-robot-face {
+  width: clamp(220px, 28vw, 380px);
 }
 
 .manifesto-tag {
@@ -14,13 +150,14 @@
   align-items: center;
   gap: 8px;
   font-family: var(--font-body);
-  font-size: var(--text-micro-size);
-  font-weight: var(--text-body-sm-weight);
-  line-height: var(--text-micro-lh);
+  font-size: var(--text-micro-size, 11px);
+  font-weight: var(--text-body-sm-weight, 500);
+  line-height: var(--text-micro-lh, 1.2);
   letter-spacing: 0.15em;
   font-feature-settings: var(--text-micro-features);
-  margin-bottom: 40px;
+  margin-bottom: 28px;
   text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .manifesto-tag .dot {
@@ -32,43 +169,114 @@
 
 .manifesto-text {
   font-family: var(--font-display);
-  font-size: var(--text-display-lg-size);
-  line-height: var(--text-display-lg-lh);
-  font-weight: var(--text-display-lg-weight);
-  letter-spacing: var(--text-display-lg-ls);
-  font-feature-settings: var(--text-display-lg-features);
-  max-width: 1400px;
-  color: #fff;
+  font-size: clamp(28px, 3.3vw, 50px);
+  line-height: 1.22;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.manifesto-word-group {
+  display: inline;
 }
 
 .manifesto-text .word {
   opacity: 0.2;
   display: inline-block;
-  margin-right: 0.2em;
-  will-change: opacity;
+  will-change: opacity, color, text-shadow;
+  transition: color 0.3s ease, text-shadow 0.3s ease;
 }
 
-.gradient-group {
-  position: relative;
-  display: inline-block;
-  color: #FFFFFF; /* Ensure words inside can be colored white */
+.manifesto-text .word--attached {
+  margin-left: 0;
 }
 
-.gradient-group::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -5%;
-  right: -5%;
-  bottom: 0;
-  background: var(--gradient-spectrum);
-  mix-blend-mode: multiply;
-  pointer-events: none;
-  z-index: 2;
+/* Discrete highlight states synced to scroll thresholds */
+.manifesto-section[data-stage='hands'] .word--hands,
+.manifesto-section[data-stage='memory'] .word--hands,
+.manifesto-section[data-stage='guardrails'] .word--hands {
+  color: #00e5ff;
+  text-shadow: 0 0 22px rgba(0, 229, 255, 0.45);
 }
 
-@media (max-width: 768px) {
+.manifesto-section[data-stage='memory'] .word--memory,
+.manifesto-section[data-stage='guardrails'] .word--memory {
+  color: #c084fc;
+  text-shadow: 0 0 22px rgba(245, 158, 11, 0.4), 0 0 12px rgba(192, 132, 252, 0.45);
+}
+
+.manifesto-section[data-stage='guardrails'] .word--guardrails {
+  color: #22c55e;
+  text-shadow: 0 0 22px rgba(34, 197, 94, 0.45);
+}
+
+/* Mobile Layout (<= 900px) */
+@media (max-width: 900px) {
   .manifesto-section {
-    padding: 80px 24px 40px 24px;
+    padding: 72px 24px 64px 24px;
+    align-items: flex-start;
+  }
+
+  .manifesto-svg--desktop {
+    display: none;
+  }
+
+  .manifesto-svg--mobile {
+    display: block;
+  }
+
+  .manifesto-wire-active {
+    stroke-opacity: 0.48;
+  }
+
+  .manifesto-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 32px;
+  }
+
+  .manifesto-copy-col {
+    flex: none;
+    max-width: 100%;
+  }
+
+  .manifesto-robot-col {
+    flex: none;
+    width: 100%;
+    padding-top: 8px;
+  }
+
+  .manifesto-robot-face {
+    width: clamp(180px, 54vw, 260px);
+  }
+
+  .manifesto-text {
+    font-size: clamp(24px, 6.2vw, 34px);
+    line-height: 1.26;
+  }
+
+  /* Mobile node coordinates matching MOBILE_PATH (viewBox 400 x 760) */
+  .manifesto-node--hands {
+    left: 30%;
+    top: 50%;
+  }
+
+  .manifesto-node--memory {
+    left: 70%;
+    top: 59.2%;
+  }
+
+  .manifesto-node--guardrails {
+    left: 50%;
+    top: 90.1%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manifesto-text .word {
+    opacity: 1 !important;
+  }
+  .manifesto-node {
+    transition: none;
   }
 }

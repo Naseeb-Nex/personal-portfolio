@@ -15,7 +15,7 @@ export const HomePage = () => {
         backgroundColor: 'var(--bg-dark, #000000)',
         minHeight: '100vh',
         position: 'relative',
-        overflow: 'hidden',
+        overflowX: 'clip',
       }}
     >
       <main className="app-container">

@@ -1,9 +1,8 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { SpectralGradientBg } from '../lib/SpectralGradientBg';
 import { XylophoneScene } from '../lib/XylophoneScene';
-import type { RobotScene } from '../lib/robot';
+import { RobotFace, type RobotScene } from '../../../shared/ui/RobotFace';
 import { HeroContent } from './HeroContent';
-import { RobotFace } from './RobotFace';
 import './Hero.css';
 
 export const Hero: React.FC = () => {

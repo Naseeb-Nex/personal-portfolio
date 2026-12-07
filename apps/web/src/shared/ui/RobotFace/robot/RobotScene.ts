@@ -68,6 +68,9 @@ const VIEW = new Vector3(16, 9, 44).normalize();
 export interface RobotSceneOptions {
   canvas: HTMLCanvasElement;
   container: HTMLElement;
+  choreographed?: boolean;
+  initialExpression?: ExpressionName;
+  scrollProgressRef?: { current: number };
 }
 
 export class RobotScene {
@@ -94,6 +97,9 @@ export class RobotScene {
   private pendingExpression: ExpressionName | null = null;
   private hasInitialExpression = false;
   private emotionMachine = new RobotEmotionStateMachine();
+  private choreographed: boolean;
+  private scrollProgressRef?: { current: number };
+  private ledOverride: Leds | null = null;
 
   // Smoothing & tracking state
   public currentTurn = { x: 0, y: 0 };
@@ -124,6 +130,8 @@ export class RobotScene {
   constructor(options: RobotSceneOptions) {
     this.canvas = options.canvas;
     this.container = options.container;
+    this.choreographed = options.choreographed ?? false;
+    this.scrollProgressRef = options.scrollProgressRef;
 
     this.checkReducedMotion();
 
@@ -188,15 +196,15 @@ export class RobotScene {
 
     this.scene.add(this.bodyGroup);
 
-    // Initial expression (square eyes)
-    this.setExpression('neutral');
+    // Initial expression (square eyes by default)
+    this.setExpression(options.initialExpression ?? 'neutral');
 
     // Events & Observers
     this.bindEvents();
     this.onResize();
 
-    // Expose test hook for verification in Playwright
-    if (typeof window !== 'undefined') {
+    // Expose test hook for verification in Playwright (Hero instance only)
+    if (typeof window !== 'undefined' && !this.choreographed) {
       (window as unknown as { __HERO_ROBOT__: unknown }).__HERO_ROBOT__ = {
         getTurn: () => ({ ...this.currentTurn }),
         getTargetTurn: () => ({ ...this.targetTurn }),
@@ -299,6 +307,10 @@ export class RobotScene {
       this.bodyGroup.add(lens);
       this.ledMaterials[i] = lensMaterial;
     });
+  }
+
+  public setLedOverride(leds: Leds | null) {
+    this.ledOverride = leds;
   }
 
   public setExpression(name: ExpressionName) {
@@ -416,6 +428,8 @@ export class RobotScene {
     this.lastPointerPos = { x: clientX, y: clientY };
     this.lastPointerTime = now;
 
+    if (this.choreographed) return;
+
     const next = this.emotionMachine.onPointerMove({
       x: clientX,
       y: clientY,
@@ -442,6 +456,7 @@ export class RobotScene {
     this.targetLook.y = 0;
     const now = performance.now();
     this.lastPointerTime = now - 3001;
+    if (this.choreographed) return;
     const next = this.emotionMachine.onPointerLeave(now);
     if (next !== this.currentExpression) {
       this.setExpression(next);
@@ -546,7 +561,13 @@ export class RobotScene {
       }
 
       material.emissive.lerp(this.scratchColor, colorAlpha);
-      material.emissiveIntensity = MathUtils.damp(material.emissiveIntensity, LED_GLOW * level, 12, delta);
+      const intensityScale = leds.intensity ?? 1;
+      material.emissiveIntensity = MathUtils.damp(
+        material.emissiveIntensity,
+        LED_GLOW * level * intensityScale,
+        12,
+        delta
+      );
     });
   }
 
@@ -559,9 +580,11 @@ export class RobotScene {
     const t = now / 1000;
 
     // Update emotion state machine (handles expiry & idle -> sleepy)
-    const nextExpr = this.emotionMachine.update(now);
-    if (nextExpr !== this.currentExpression) {
-      this.setExpression(nextExpr);
+    if (!this.choreographed) {
+      const nextExpr = this.emotionMachine.update(now);
+      if (nextExpr !== this.currentExpression) {
+        this.setExpression(nextExpr);
+      }
     }
 
     // After ~3s without pointer activity, gently return to neutral
@@ -620,12 +643,32 @@ export class RobotScene {
       this.currentPitchOffset = MathUtils.damp(this.currentPitchOffset, isSleepy ? 0.1 : 0, 5, delta);
       this.currentAngryIntensity = MathUtils.damp(this.currentAngryIntensity, isAngry ? 1 : 0, 10, delta);
 
-      const floatY = Math.sin(this.floatPhase) * this.currentFloatAmp;
+      let scrollYaw = 0;
+      let scrollPitch = 0;
+      let scrollYOffset = 0;
+      if (this.choreographed && this.scrollProgressRef) {
+        const p = MathUtils.clamp(this.scrollProgressRef.current, 0, 1);
+        if (p < 0.3) {
+          const tEnter = p / 0.3;
+          scrollYOffset = (1 - tEnter) * 1.4;
+          scrollYaw = -0.14;
+          scrollPitch = 0.08;
+        } else if (p < 0.75) {
+          scrollYaw = -0.22;
+          scrollPitch = -0.02;
+        } else {
+          const tExit = (p - 0.75) / 0.25;
+          scrollYaw = MathUtils.lerp(-0.22, -0.08, tExit);
+          scrollPitch = -0.03;
+        }
+      }
+
+      const floatY = Math.sin(this.floatPhase) * this.currentFloatAmp + scrollYOffset;
       const angryHeadShakeYaw = Math.sin(t * 24) * 0.14 * this.currentAngryIntensity;
       const angryRoll = Math.sin(t * 24 + 0.5) * 0.045 * this.currentAngryIntensity;
       const targetRoll = Math.sin(t * 1.5) * 0.025 + angryRoll;
-      const targetPitch = this.currentTurn.x + Math.sin(t * 1.2) * 0.015 + this.currentPitchOffset;
-      const targetYaw = this.currentTurn.y + angryHeadShakeYaw;
+      const targetPitch = this.currentTurn.x + Math.sin(t * 1.2) * 0.015 + this.currentPitchOffset + scrollPitch;
+      const targetYaw = this.currentTurn.y + angryHeadShakeYaw + scrollYaw;
 
       this.currentBodyPitch = MathUtils.damp(this.currentBodyPitch, targetPitch, 14, delta);
       this.currentBodyYaw = MathUtils.damp(this.currentBodyYaw, targetYaw, 14, delta);
@@ -644,7 +687,7 @@ export class RobotScene {
     }
 
     // LEDs
-    this.updateLeds(ledsFor(this.currentExpression), t, delta);
+    this.updateLeds(this.ledOverride ?? ledsFor(this.currentExpression), t, delta);
 
     // Render
     this.renderer.render(this.scene, this.camera);

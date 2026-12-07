@@ -13,6 +13,7 @@ export interface Leds {
   colors: [string, string, string];
   mode: LedMode;
   speed: number;
+  intensity?: number;
 }
 
 export interface Expression {
@@ -88,6 +89,11 @@ export const EXPRESSIONS = {
     left: ['####'],
     right: ['##', '##', '##', '##'],
     leds: { colors: ['#ffb000', '#ffb000', '#ffb000'], mode: 'breathe', speed: 0.5 },
+  },
+  curious: {
+    left: ['.##.', '#..#', '#..#', '.##.'],
+    right: ['....', '.###', '.###', '....'],
+    leds: { colors: ['#a855f7', '#f59e0b', '#a855f7'], mode: 'chase', speed: 2.2 },
   },
 } as const satisfies Record<string, Expression>;
 
