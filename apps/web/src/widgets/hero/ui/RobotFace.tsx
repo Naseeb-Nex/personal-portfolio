@@ -2,11 +2,19 @@ import React, { useEffect, useRef } from 'react';
 import { RobotScene } from '../lib/robot';
 import './RobotFace.css';
 
-export const RobotFace: React.FC = () => {
+export interface RobotFaceProps {
+  onReady?: (scene: RobotScene) => void;
+}
+
+export const RobotFace: React.FC<RobotFaceProps> = ({ onReady }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<RobotScene | null>(null);
+  const onReadyRef = useRef(onReady);
 
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
 
   useEffect(() => {
     if (!containerRef.current || !canvasRef.current) return;
@@ -16,6 +24,7 @@ export const RobotFace: React.FC = () => {
       container: containerRef.current,
     });
     sceneRef.current = scene;
+    onReadyRef.current?.(scene);
 
     return () => {
       scene.dispose();
@@ -26,7 +35,7 @@ export const RobotFace: React.FC = () => {
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      sceneRef.current?.nextExpression();
+      sceneRef.current?.poke();
     }
   };
 

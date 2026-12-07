@@ -29,12 +29,12 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
-  EXPRESSION_NAMES,
   eyeGrids,
   ledsFor,
   type ExpressionName,
   type Leds,
 } from './expressions';
+import { RobotEmotionStateMachine } from './emotionStateMachine';
 
 const DEPTH = 12;
 const FRONT = DEPTH / 2; // 6
@@ -80,6 +80,9 @@ export class RobotScene {
   private ambientLight: AmbientLight;
   private keyLight: DirectionalLight;
   private fillLight: DirectionalLight;
+  private rimLight: DirectionalLight;
+  private spectrumRimLight: DirectionalLight;
+  private accentRimLight: DirectionalLight;
 
   private bodyGroup: Group;
   private eyesGroup: Group;
@@ -88,13 +91,24 @@ export class RobotScene {
   private dummy: Object3D;
 
   private currentExpression: ExpressionName = 'neutral';
-  private expressionIndex = 0;
+  private pendingExpression: ExpressionName | null = null;
+  private hasInitialExpression = false;
+  private emotionMachine = new RobotEmotionStateMachine();
 
   // Smoothing & tracking state
   public currentTurn = { x: 0, y: 0 };
   public targetTurn = { x: 0, y: 0 };
   public currentLook = { x: 0, y: 0 };
   public targetLook = { x: 0, y: 0 };
+  private currentScale = 1;
+  private currentFloatSpeed = 2.0;
+  private currentFloatAmp = 0.35;
+  private floatPhase = 0;
+  private currentPitchOffset = 0;
+  private currentAngryIntensity = 0;
+  private currentBodyRoll = 0;
+  private currentBodyYaw = 0;
+  private currentBodyPitch = 0;
 
   private lastPointerPos: { x: number; y: number } | null = null;
   private lastPointerTime = performance.now();
@@ -143,6 +157,19 @@ export class RobotScene {
     this.fillLight.position.set(-12, -4, 10);
     this.scene.add(this.fillLight);
 
+    // Back/edge rim lights so dark robot silhouette pops against pure #000000 background
+    this.rimLight = new DirectionalLight(0xe8f0ff, 2.2);
+    this.rimLight.position.set(-12, 16, -16);
+    this.scene.add(this.rimLight);
+
+    this.spectrumRimLight = new DirectionalLight(0x8a3dff, 1.8);
+    this.spectrumRimLight.position.set(-16, -6, -12);
+    this.scene.add(this.spectrumRimLight);
+
+    this.accentRimLight = new DirectionalLight(0xffb8ee, 1.2);
+    this.accentRimLight.position.set(16, -10, -14);
+    this.scene.add(this.accentRimLight);
+
     // Dummy for instancing
     this.dummy = new Object3D();
 
@@ -175,8 +202,12 @@ export class RobotScene {
         getTargetTurn: () => ({ ...this.targetTurn }),
         getLook: () => ({ ...this.currentLook }),
         getTargetLook: () => ({ ...this.targetLook }),
+        getScale: () => this.currentScale,
         getExpression: () => this.currentExpression,
+        getEmotionState: () => this.emotionMachine.getSnapshot(),
         nextExpression: () => this.nextExpression(),
+        poke: () => this.poke(),
+        notifyXylophoneStrike: () => this.notifyXylophoneStrike(),
       };
     }
 
@@ -271,8 +302,20 @@ export class RobotScene {
   }
 
   public setExpression(name: ExpressionName) {
+    if (!this.hasInitialExpression || this.prefersReducedMotion) {
+      this.hasInitialExpression = true;
+      this.currentExpression = name;
+      this.pendingExpression = null;
+      this.applyExpressionPixels(name);
+      return;
+    }
+
+    if (name === this.currentExpression && !this.pendingExpression) return;
+    this.pendingExpression = name;
     this.currentExpression = name;
-    this.expressionIndex = EXPRESSION_NAMES.indexOf(name);
+  }
+
+  private applyExpressionPixels(name: ExpressionName) {
     const [left, right] = eyeGrids(name);
 
     let count = 0;
@@ -295,14 +338,25 @@ export class RobotScene {
 
     this.eyeMesh.count = count;
     this.eyeMesh.instanceMatrix.needsUpdate = true;
-
-    // Squint animation on expression change
-    this.eyesGroup.scale.y = 0.05;
   }
 
   public nextExpression() {
-    const nextIdx = (this.expressionIndex + 1) % EXPRESSION_NAMES.length;
-    this.setExpression(EXPRESSION_NAMES[nextIdx]);
+    const next = this.emotionMachine.nextExpression(performance.now());
+    this.setExpression(next);
+  }
+
+  public poke() {
+    const next = this.emotionMachine.onPoke(performance.now());
+    if (next !== this.currentExpression) {
+      this.setExpression(next);
+    }
+  }
+
+  public notifyXylophoneStrike() {
+    const next = this.emotionMachine.onXylophoneStrike(performance.now());
+    if (next !== this.currentExpression) {
+      this.setExpression(next);
+    }
   }
 
   public getExpression(): ExpressionName {
@@ -327,13 +381,16 @@ export class RobotScene {
   /**
    * Convert client coordinates to normalized coordinates relative to
    * the robot canvas on-screen center, working on full window and while scrolled.
+   * Returns normalized proximity (0 = center, 1 = robot edge, >1 = outside).
    */
-  private updatePointerTarget(clientX: number, clientY: number) {
-    if (this.prefersReducedMotion) return;
-
+  private updateLookTarget(clientX: number, clientY: number): number {
     const rect = this.canvas.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
+    const radius = Math.max(rect.width, rect.height) / 2 || 150;
+    const proximityNorm = Math.hypot(clientX - centerX, clientY - centerY) / radius;
+
+    if (this.prefersReducedMotion) return proximityNorm;
 
     const spanX = Math.max(centerX, window.innerWidth - centerX) || (window.innerWidth / 2);
     const spanY = Math.max(centerY, window.innerHeight - centerY) || (window.innerHeight / 2);
@@ -349,21 +406,51 @@ export class RobotScene {
     this.targetLook.x = normX * LOOK_X;
     this.targetLook.y = normY * LOOK_Y;
 
+    return proximityNorm;
+  }
+
+  private handlePointerActivity(clientX: number, clientY: number) {
+    const now = performance.now();
+    const proximityNorm = this.updateLookTarget(clientX, clientY);
+
     this.lastPointerPos = { x: clientX, y: clientY };
-    this.lastPointerTime = performance.now();
+    this.lastPointerTime = now;
+
+    const next = this.emotionMachine.onPointerMove({
+      x: clientX,
+      y: clientY,
+      proximityNorm,
+      now,
+    });
+    if (next !== this.currentExpression) {
+      this.setExpression(next);
+    }
   }
 
   private onWindowPointerMove = (e: MouseEvent | PointerEvent) => {
-    this.updatePointerTarget(e.clientX, e.clientY);
+    this.handlePointerActivity(e.clientX, e.clientY);
   };
 
   private onWindowPointerDown = (e: MouseEvent | PointerEvent) => {
-    this.updatePointerTarget(e.clientX, e.clientY);
+    this.handlePointerActivity(e.clientX, e.clientY);
+  };
+
+  private onDocumentMouseLeave = () => {
+    this.targetTurn.x = 0;
+    this.targetTurn.y = 0;
+    this.targetLook.x = 0;
+    this.targetLook.y = 0;
+    const now = performance.now();
+    this.lastPointerTime = now - 3001;
+    const next = this.emotionMachine.onPointerLeave(now);
+    if (next !== this.currentExpression) {
+      this.setExpression(next);
+    }
   };
 
   private onScroll = () => {
     if (this.lastPointerPos) {
-      this.updatePointerTarget(this.lastPointerPos.x, this.lastPointerPos.y);
+      this.updateLookTarget(this.lastPointerPos.x, this.lastPointerPos.y);
     }
   };
 
@@ -380,7 +467,7 @@ export class RobotScene {
   };
 
   private onClick = () => {
-    this.nextExpression();
+    this.poke();
   };
 
   private onResize = () => {
@@ -398,7 +485,7 @@ export class RobotScene {
     this.updateCameraFit(width, height);
 
     if (this.lastPointerPos) {
-      this.updatePointerTarget(this.lastPointerPos.x, this.lastPointerPos.y);
+      this.updateLookTarget(this.lastPointerPos.x, this.lastPointerPos.y);
     }
   };
 
@@ -408,6 +495,7 @@ export class RobotScene {
     window.addEventListener('mousemove', this.onWindowPointerMove, { capture: true, passive: true });
     document.addEventListener('pointermove', this.onWindowPointerMove, { capture: true, passive: true });
     document.addEventListener('mousemove', this.onWindowPointerMove, { capture: true, passive: true });
+    document.addEventListener('mouseleave', this.onDocumentMouseLeave, { passive: true });
     window.addEventListener('scroll', this.onScroll, { passive: true });
     document.addEventListener('visibilitychange', this.onVisibilityChange);
     window.addEventListener('resize', this.onResize, { passive: true });
@@ -427,6 +515,7 @@ export class RobotScene {
     window.removeEventListener('mousemove', this.onWindowPointerMove, { capture: true });
     document.removeEventListener('pointermove', this.onWindowPointerMove, { capture: true });
     document.removeEventListener('mousemove', this.onWindowPointerMove, { capture: true });
+    document.removeEventListener('mouseleave', this.onDocumentMouseLeave);
     window.removeEventListener('scroll', this.onScroll);
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
     window.removeEventListener('resize', this.onResize);
@@ -438,7 +527,8 @@ export class RobotScene {
     }
   }
 
-  private updateLeds(leds: Leds, t: number) {
+  private updateLeds(leds: Leds, t: number, delta: number) {
+    const colorAlpha = 1 - Math.exp(-10 * delta);
     this.ledMaterials.forEach((material, i) => {
       let level = 1;
       if (leds.mode === 'breathe') {
@@ -455,8 +545,8 @@ export class RobotScene {
         this.scratchColor.set(leds.colors[i]);
       }
 
-      material.emissive.copy(this.scratchColor);
-      material.emissiveIntensity = LED_GLOW * level;
+      material.emissive.lerp(this.scratchColor, colorAlpha);
+      material.emissiveIntensity = MathUtils.damp(material.emissiveIntensity, LED_GLOW * level, 12, delta);
     });
   }
 
@@ -468,18 +558,38 @@ export class RobotScene {
     this.lastTime = now;
     const t = now / 1000;
 
+    // Update emotion state machine (handles expiry & idle -> sleepy)
+    const nextExpr = this.emotionMachine.update(now);
+    if (nextExpr !== this.currentExpression) {
+      this.setExpression(nextExpr);
+    }
+
     // After ~3s without pointer activity, gently return to neutral
-    if (now - this.lastPointerTime > 3000) {
+    const isIdle = now - this.lastPointerTime > 3000;
+    if (isIdle) {
       this.targetTurn.x = 0;
       this.targetTurn.y = 0;
       this.targetLook.x = 0;
       this.targetLook.y = 0;
     }
 
-    // Blinking animation
+    // Smooth blink-swap expression transition & periodic natural blink
     const blinking = t % 4 > 3.85;
-    const targetOpenness = blinking ? 0.08 : 1.0;
-    this.eyesGroup.scale.y = MathUtils.damp(this.eyesGroup.scale.y, targetOpenness, 18, delta);
+    const baseOpenness = this.currentExpression === 'sleepy' ? 0.65 : 1.0;
+    if (this.pendingExpression) {
+      this.eyesGroup.scale.y = MathUtils.damp(this.eyesGroup.scale.y, 0.04, 26, delta);
+      if (this.eyesGroup.scale.y <= 0.12) {
+        this.applyExpressionPixels(this.pendingExpression);
+        this.pendingExpression = null;
+      }
+    } else {
+      const targetOpenness = blinking ? 0.08 : baseOpenness;
+      this.eyesGroup.scale.y = MathUtils.damp(this.eyesGroup.scale.y, targetOpenness, 18, delta);
+    }
+
+    const isAngry = this.currentExpression === 'angry';
+    const targetScale = isAngry ? 1.12 : 1.0;
+    this.currentScale = MathUtils.damp(this.currentScale, targetScale, 8, delta);
 
     // Frame-rate independent exponential damping
     if (this.prefersReducedMotion) {
@@ -487,23 +597,46 @@ export class RobotScene {
       this.eyesGroup.position.y = EYES_Y;
       this.bodyGroup.position.y = 0;
       this.bodyGroup.rotation.set(0, 0, 0);
+      this.bodyGroup.scale.setScalar(this.currentScale);
     } else {
-      // Damped pointer follow
-      this.currentTurn.x = MathUtils.damp(this.currentTurn.x, this.targetTurn.x, 6, delta);
-      this.currentTurn.y = MathUtils.damp(this.currentTurn.y, this.targetTurn.y, 6, delta);
-      this.currentLook.x = MathUtils.damp(this.currentLook.x, this.targetLook.x, 10, delta);
-      this.currentLook.y = MathUtils.damp(this.currentLook.y, this.targetLook.y, 10, delta);
+      // Damped pointer follow (gentler return when settling back to center)
+      const turnLambda = isIdle ? 4.5 : 7.0;
+      const lookLambda = isIdle ? 6.5 : 10.0;
+      this.currentTurn.x = MathUtils.damp(this.currentTurn.x, this.targetTurn.x, turnLambda, delta);
+      this.currentTurn.y = MathUtils.damp(this.currentTurn.y, this.targetTurn.y, turnLambda, delta);
+      this.currentLook.x = MathUtils.damp(this.currentLook.x, this.targetLook.x, lookLambda, delta);
+      this.currentLook.y = MathUtils.damp(this.currentLook.y, this.targetLook.y, lookLambda, delta);
 
-      // Additive idle float & wobble
-      const floatY = Math.sin(t * 2) * 0.35;
-      const floatRotZ = Math.sin(t * 1.5) * 0.025;
-      const idlePitch = Math.sin(t * 1.2) * 0.015;
+      // Smoothly interpolate float speed/amp & expressive offsets so state changes never jump
+      const isLively = this.currentExpression === 'happy' || this.currentExpression === 'excited';
+      const isSleepy = this.currentExpression === 'sleepy';
 
-      this.bodyGroup.position.y = floatY;
+      const targetFloatSpeed = isLively ? 3.2 : isSleepy ? 1.0 : 2.0;
+      const targetFloatAmp = isLively ? 0.45 : isSleepy ? 0.18 : 0.35;
+      this.currentFloatSpeed = MathUtils.damp(this.currentFloatSpeed, targetFloatSpeed, 5, delta);
+      this.currentFloatAmp = MathUtils.damp(this.currentFloatAmp, targetFloatAmp, 5, delta);
+      this.floatPhase += delta * this.currentFloatSpeed;
+
+      this.currentPitchOffset = MathUtils.damp(this.currentPitchOffset, isSleepy ? 0.1 : 0, 5, delta);
+      this.currentAngryIntensity = MathUtils.damp(this.currentAngryIntensity, isAngry ? 1 : 0, 10, delta);
+
+      const floatY = Math.sin(this.floatPhase) * this.currentFloatAmp;
+      const angryHeadShakeYaw = Math.sin(t * 24) * 0.14 * this.currentAngryIntensity;
+      const angryRoll = Math.sin(t * 24 + 0.5) * 0.045 * this.currentAngryIntensity;
+      const targetRoll = Math.sin(t * 1.5) * 0.025 + angryRoll;
+      const targetPitch = this.currentTurn.x + Math.sin(t * 1.2) * 0.015 + this.currentPitchOffset;
+      const targetYaw = this.currentTurn.y + angryHeadShakeYaw;
+
+      this.currentBodyPitch = MathUtils.damp(this.currentBodyPitch, targetPitch, 14, delta);
+      this.currentBodyYaw = MathUtils.damp(this.currentBodyYaw, targetYaw, 14, delta);
+      this.currentBodyRoll = MathUtils.damp(this.currentBodyRoll, targetRoll, 14, delta);
+
+      this.bodyGroup.position.y = MathUtils.damp(this.bodyGroup.position.y, floatY, 12, delta);
+      this.bodyGroup.scale.setScalar(this.currentScale);
       this.bodyGroup.rotation.set(
-        this.currentTurn.x + idlePitch,
-        this.currentTurn.y,
-        floatRotZ
+        this.currentBodyPitch,
+        this.currentBodyYaw,
+        this.currentBodyRoll
       );
 
       this.eyesGroup.position.x = this.currentLook.x;
@@ -511,7 +644,7 @@ export class RobotScene {
     }
 
     // LEDs
-    this.updateLeds(ledsFor(this.currentExpression), t);
+    this.updateLeds(ledsFor(this.currentExpression), t, delta);
 
     // Render
     this.renderer.render(this.scene, this.camera);

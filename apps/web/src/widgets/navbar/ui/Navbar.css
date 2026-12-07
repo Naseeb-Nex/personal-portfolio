@@ -1,3 +1,15 @@
+@property --nav-border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes nav-border-spin {
+  to {
+    --nav-border-angle: 360deg;
+  }
+}
+
 .navbar {
   position: fixed;
   top: max(16px, env(safe-area-inset-top));
@@ -32,11 +44,41 @@
   z-index: 0;
   top: 6px;
   bottom: 6px;
-  left: var(--active-x);
+  left: 0;
   width: var(--active-width);
+  transform: translate3d(var(--active-x), 0, 0);
+  will-change: transform, width;
   border-radius: 99px;
-  background: var(--spectrum-coral);
-  transition: left 0.28s ease, width 0.28s ease;
+  background: var(--text-main);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.nav-active-indicator::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  padding: 2px;
+  border-radius: 99px;
+  background: conic-gradient(
+    from var(--nav-border-angle, 0deg),
+    #FFB8EE 0%,
+    #F042FF 33%,
+    #8A3DFF 66%,
+    #FFB8EE 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
+
+.nav-links-container.is-hovering .nav-active-indicator::before {
+  opacity: 1;
+  animation: nav-border-spin 2.2s linear infinite;
 }
 
 .nav-link,
@@ -53,7 +95,7 @@
   text-decoration: none;
   font: 500 13px/1 var(--font-body);
   white-space: nowrap;
-  transition: color 0.2s ease;
+  transition: color 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-link svg {
@@ -62,15 +104,19 @@
   flex-shrink: 0;
 }
 
-.nav-link:hover,
 .nav-link:focus-visible,
 .nav-link.is-active {
   color: var(--text-main);
 }
 
+.nav-link.is-pill-target,
+.nav-button.is-pill-target {
+  color: var(--bg-dark);
+}
+
 .nav-link:focus-visible,
 .nav-button:focus-visible {
-  outline: 2px solid var(--spectrum-coral);
+  outline: 2px solid var(--spectrum-stop-2);
   outline-offset: 2px;
 }
 
@@ -78,20 +124,17 @@
   margin-left: 4px;
   padding: 0 18px;
   border: 0;
-  background: var(--text-main);
-  color: var(--bg-dark);
+  background: transparent;
+  color: var(--text-muted);
   cursor: pointer;
   font-weight: 600;
 }
 
-.nav-button:hover {
-  background: var(--spectrum-coral);
-  color: var(--text-main);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .nav-active-indicator {
+  .nav-active-indicator,
+  .nav-active-indicator::before {
     transition: none;
+    animation: none;
   }
 }
 

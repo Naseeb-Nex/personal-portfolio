@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import './Navbar.css';
 
 type NavItem = { label: string; target: string; icon: ReactNode };
@@ -10,12 +10,17 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Career', target: '.career-section', icon: <CareerIcon /> },
 ];
 
+const CONTACT_INDEX = NAV_ITEMS.length;
+
 const scrollToTarget = (target: string) =>
   document.querySelector(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 export const Navbar = () => {
   const [active, setActive] = useState(0);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const linksRef = useRef<HTMLDivElement>(null);
+  const indicatorIndex = hoveredIndex ?? CONTACT_INDEX;
+  const isHovering = hoveredIndex !== null;
 
   useEffect(() => {
     const sections = NAV_ITEMS.map(({ target }) => document.querySelector(target)).filter(
@@ -31,13 +36,13 @@ export const Navbar = () => {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const links = linksRef.current;
     if (!links) return;
     const measure = () => {
-      const activeLink = links.querySelector<HTMLElement>(`[data-nav-index="${active}"]`);
-      if (!activeLink) return;
-      const linkRect = activeLink.getBoundingClientRect();
+      const targetEl = links.querySelector<HTMLElement>(`[data-nav-index="${indicatorIndex}"]`);
+      if (!targetEl) return;
+      const linkRect = targetEl.getBoundingClientRect();
       const linksRect = links.getBoundingClientRect();
       links.style.setProperty('--active-x', `${linkRect.left - linksRect.left}px`);
       links.style.setProperty('--active-width', `${linkRect.width}px`);
@@ -46,26 +51,39 @@ export const Navbar = () => {
     window.addEventListener('resize', measure);
     document.fonts?.ready.then(measure);
     return () => window.removeEventListener('resize', measure);
-  }, [active]);
+  }, [indicatorIndex]);
 
   return (
     <nav className="navbar" aria-label="Main Navigation">
-      <div className="nav-links-container" ref={linksRef}>
+      <div
+        className={`nav-links-container${isHovering ? ' is-hovering' : ''}`}
+        ref={linksRef}
+        onMouseLeave={() => setHoveredIndex(null)}
+      >
         <span className="nav-active-indicator" aria-hidden="true" />
         {NAV_ITEMS.map((item, index) => (
           <a
-            className={`nav-link${index === active ? ' is-active' : ''}`}
+            className={`nav-link${index === active ? ' is-active' : ''}${indicatorIndex === index ? ' is-pill-target' : ''}`}
             data-nav-index={index}
             href={item.target}
             key={item.label}
             aria-label={item.label}
             aria-current={index === active ? 'page' : undefined}
+            onMouseEnter={() => setHoveredIndex(index)}
             onClick={(event) => { event.preventDefault(); setActive(index); scrollToTarget(item.target); }}
           >
             {item.icon}<span>{item.label}</span>
           </a>
         ))}
-        <button className="nav-button" type="button" onClick={() => scrollToTarget('.contact-section')}>Contact</button>
+        <button
+          className={`nav-button${indicatorIndex === CONTACT_INDEX ? ' is-pill-target' : ''}`}
+          data-nav-index={CONTACT_INDEX}
+          type="button"
+          onMouseEnter={() => setHoveredIndex(CONTACT_INDEX)}
+          onClick={() => scrollToTarget('.contact-section')}
+        >
+          Contact
+        </button>
       </div>
     </nav>
   );
