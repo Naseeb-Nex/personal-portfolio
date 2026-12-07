@@ -250,7 +250,7 @@ export const Manifesto = () => {
         ref={svgRef}
         className="mf-svg"
         viewBox="0 0 1440 900"
-        preserveAspectRatio="xMidYMid slice"
+        preserveAspectRatio="none"
         aria-hidden="true"
       >
         <defs>
@@ -262,34 +262,39 @@ export const Manifesto = () => {
           </linearGradient>
         </defs>
 
-        {/* Curl enters left edge mid-height, weaves below the text block,
-            loops up to the robot's left side, then straightens into a
-            vertical exit at bottom-center. All y >= 380 (viewBox 900 tall)
-            so nothing collides with the navbar zone at the top. */}
+        {/* Curl enters left edge at 62% height, weaves in the clear band
+            BELOW the text block, loops to the robot's lower-left, then
+            straightens into a vertical exit at 68% width to the bottom. */}
         <path
           ref={basePathRef}
           className="mf-path-base"
-          d="M 0 430 C 160 380, 280 500, 460 450 C 600 410, 680 380, 820 420 C 920 448, 980 470, 1060 440 L 1040 560 L 1020 720 L 1020 900"
+          d="M 0 560 C 180 510, 320 620, 520 575 C 700 535, 790 505, 930 540 C 1010 560, 1050 560, 1080 520 L 1040 650 L 980 780 L 980 900"
           fill="none"
         />
         <path
           ref={activePathRef}
           className="mf-path-active"
-          d="M 0 430 C 160 380, 280 500, 460 450 C 600 410, 680 380, 820 420 C 920 448, 980 470, 1060 440 L 1040 560 L 1020 720 L 1020 900"
+          d="M 0 560 C 180 510, 320 620, 520 575 C 700 535, 790 505, 930 540 C 1010 560, 1050 560, 1080 520 L 1040 650 L 980 780 L 980 900"
           fill="none"
           stroke="url(#mf-cable-gradient)"
         />
-
-        {/* Nodes sit ON the path with labels offset into free space */}
-        <circle className="mf-node mf-node--hands" cx="460" cy="450" r="7" />
-        <text className="mf-node-label mf-node-label--hands" x="476" y="446">APIs / Tools</text>
-
-        <circle className="mf-node mf-node--memory" cx="768" cy="404" r="7" />
-        <text className="mf-node-label mf-node-label--memory" x="784" y="400">Context / DB</text>
-
-        <circle className="mf-node mf-node--guardrails" cx="1020" cy="760" r="7" />
-        <text className="mf-node-label mf-node-label--guardrails" x="1004" y="756" textAnchor="end">RBAC / Evals</text>
       </svg>
+
+      {/* HTML nodes + micro-labels: constant screen px at any viewport.
+          Positions (% of stage) sit on the cable, labels in the clear
+          band below the text, clamped inside the viewport. */}
+      <div className="mf-node-wrap mf-node-wrap--hands">
+        <span className="mf-node mf-node--hands" />
+        <span className="mf-node-label mf-node-label--hands">APIs / Tools</span>
+      </div>
+      <div className="mf-node-wrap mf-node-wrap--memory">
+        <span className="mf-node mf-node--memory" />
+        <span className="mf-node-label mf-node-label--memory">Context / DB</span>
+      </div>
+      <div className="mf-node-wrap mf-node-wrap--guardrails">
+        <span className="mf-node mf-node--guardrails" />
+        <span className="mf-node-label mf-node-label--guardrails">RBAC / Evals</span>
+      </div>
 
       <div className="mf-inner">
         <div className="mf-copy">
