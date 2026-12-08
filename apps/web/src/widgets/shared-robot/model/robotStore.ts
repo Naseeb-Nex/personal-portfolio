@@ -6,10 +6,19 @@
  */
 import type { RobotScene } from '../../hero/lib/robot';
 
+export interface RobotFocus {
+  yaw: number;
+  pitch: number;
+  lookX: number;
+  lookY: number;
+}
+
 export const sharedRobotStore: {
   scene: RobotScene | null;
   progress: number;
+  focus: RobotFocus | null;
 } = {
   scene: null,
   progress: 0,
+  focus: null,
 };

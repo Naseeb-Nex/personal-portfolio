@@ -24,5 +24,5 @@ export interface RobotAnchorDef {
  * the active segment generically — no code change needed here beyond data.
  */
 export const ROBOT_ANCHORS: RobotAnchorDef[] = [
-  { id: 'manifesto', from: 0, to: 0.3 },
+  { id: 'manifesto', from: 0, to: 0.22 },
 ];

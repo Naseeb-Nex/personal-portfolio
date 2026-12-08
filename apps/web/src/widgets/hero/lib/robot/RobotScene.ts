@@ -405,16 +405,22 @@ export class RobotScene {
     return this.manualMode;
   }
 
-  public setScrollDrive(progress: number) {
+  public setScrollDrive(
+    progress: number,
+    focus?: { yaw: number; pitch: number; lookX: number; lookY: number } | null,
+  ) {
     if (!this.manualMode) return;
     const p = MathUtils.clamp(progress, 0, 1);
-    const yawCurve = Math.sin(p * Math.PI) * 0.35; // peak mid-scroll
-    // subtle pointer look-at on top (30% gain); offsets decay via damp in animate
-    const g = 0.3;
-    this.targetTurn.y = yawCurve + this.pointerTurnOffset.y * g;
-    this.targetTurn.x = Math.sin(p * Math.PI * 2) * 0.08 + this.pointerTurnOffset.x * g;
-    this.targetLook.y = Math.sin(p * Math.PI) * 0.3 + this.pointerLookOffset.y * g;
-    this.targetLook.x = this.pointerLookOffset.x * g;
+    const baseYaw = focus ? focus.yaw : Math.sin(p * Math.PI) * 0.35;
+    const basePitch = focus ? focus.pitch : Math.sin(p * Math.PI * 2) * 0.08;
+    const baseLookX = focus ? focus.lookX : 0;
+    const baseLookY = focus ? focus.lookY : Math.sin(p * Math.PI) * 0.3;
+    // subtle pointer look-at on top (25% gain); offsets decay via damp in animate
+    const g = 0.25;
+    this.targetTurn.y = MathUtils.clamp(baseYaw + this.pointerTurnOffset.y * g, -MAX_YAW, MAX_YAW);
+    this.targetTurn.x = MathUtils.clamp(basePitch + this.pointerTurnOffset.x * g, -MAX_PITCH, MAX_PITCH);
+    this.targetLook.x = MathUtils.clamp(baseLookX + this.pointerLookOffset.x * g, -LOOK_X, LOOK_X);
+    this.targetLook.y = MathUtils.clamp(baseLookY + this.pointerLookOffset.y * g, -LOOK_Y, LOOK_Y);
   }
 
   private updateCameraFit(forcedWidth?: number, forcedHeight?: number) {
@@ -655,7 +661,7 @@ export class RobotScene {
       this.pointerLookOffset.x = MathUtils.damp(this.pointerLookOffset.x, 0, 3, delta);
       this.pointerLookOffset.y = MathUtils.damp(this.pointerLookOffset.y, 0, 3, delta);
     }
-    if (isIdle) {
+    if (!this.manualMode && isIdle) {
       this.targetTurn.x = 0;
       this.targetTurn.y = 0;
       this.targetLook.x = 0;

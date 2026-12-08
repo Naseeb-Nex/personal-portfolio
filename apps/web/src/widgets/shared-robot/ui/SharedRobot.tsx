@@ -132,8 +132,12 @@ export const SharedRobot: React.FC = () => {
       if (activeManual !== manual) {
         manual = activeManual;
         scene.setManualMode(manual);
+        if (!manual) {
+          scene.setLedOverride(null);
+          scene.setExpression('neutral');
+        }
       }
-      if (manual) scene.setScrollDrive(p);
+      if (manual) scene.setScrollDrive(p, sharedRobotStore.focus);
     };
     gsap.ticker.add(frame);
     frame();
