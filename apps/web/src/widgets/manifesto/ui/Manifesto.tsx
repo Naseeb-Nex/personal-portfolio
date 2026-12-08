@@ -4,6 +4,9 @@ import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { sharedRobotStore, type RobotFocus } from '../../shared-robot/model/robotStore';
 import type { ExpressionName, Leds } from '../../hero/lib/robot/expressions';
+import brainJarAvif from '../assets/brain-jar.avif';
+import brainJarWebp from '../assets/brain-jar.webp';
+import brainJarPng from '../assets/brain-jar.png';
 import './Manifesto.css';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -38,20 +41,25 @@ const STAGE_MAP: Record<Stage, { expression: ExpressionName; leds: Leds }> = {
 };
 
 function stageForProgress(p: number): Stage {
-  if (p >= 0.78) return 'depend';
-  if (p >= 0.62) return 'guardrails';
-  if (p >= 0.46) return 'memory';
+  if (p >= 0.76) return 'depend';
+  if (p >= 0.58) return 'guardrails';
+  if (p >= 0.40) return 'memory';
   if (p >= 0.28) return 'hands';
-  if (p >= 0.12) return 'brain';
+  if (p >= 0.11) return 'brain';
   return 'intro';
 }
 
 const BEAT_CENTERS = [0.06, 0.20, 0.37, 0.56, 0.72, 0.87];
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+const smoothstep = (t: number) => {
+  const x = clamp(t, 0, 1);
+  return x * x * (3 - 2 * x);
+};
+const smoothWindow = (p: number, a: number, b: number, c: number, d: number) =>
+  p < b ? smoothstep((p - a) / (b - a)) : p > c ? 1 - smoothstep((p - c) / (d - c)) : 1;
 
 function computeRobotFocus(p: number): RobotFocus {
-  // Find nearest upcoming/passing beat so the robot tracks incoming chips from the right,
-  // centers as they pass overhead, and follows them left before snapping to the next beat.
+  // Track incoming chips across the ribbon, then turn toward the revealed artwork
   let nearest = BEAT_CENTERS[0];
   let bestDist = Infinity;
   for (const b of BEAT_CENTERS) {
@@ -62,14 +70,23 @@ function computeRobotFocus(p: number): RobotFocus {
     }
   }
   const delta = nearest - p;
-  // Blend down smoothly during final handoff (0.93 -> 1.0)
   const handoff = p > 0.93 ? clamp(1 - (p - 0.93) / 0.07, 0, 1) : 1;
 
+  const chipYaw = clamp(delta * 4.0, -0.46, 0.46);
+  const chipPitch = -0.24 + Math.min(0.14, Math.abs(delta) * 1.1);
+  const chipLookX = clamp(delta * 5.8, -0.82, 0.82);
+  const chipLookY = 0.44;
+
+  // Look right toward Brain-in-a-Jar (p = 0.08..0.30) and left toward Memory sticker (p = 0.32..0.56)
+  const wJar = smoothWindow(p, 0.08, 0.13, 0.24, 0.30);
+  const wMem = smoothWindow(p, 0.32, 0.37, 0.49, 0.56);
+  const wChip = clamp(1 - Math.max(wJar, wMem), 0, 1);
+
   return {
-    yaw: clamp(delta * 4.0, -0.46, 0.46) * handoff,
-    pitch: (-0.24 + Math.min(0.14, Math.abs(delta) * 1.1)) * handoff,
-    lookX: clamp(delta * 5.8, -0.82, 0.82) * handoff,
-    lookY: 0.44 * handoff,
+    yaw: (chipYaw * wChip + 0.44 * wJar - 0.44 * wMem) * handoff,
+    pitch: (chipPitch * wChip + -0.04 * (wJar + wMem)) * handoff,
+    lookX: (chipLookX * wChip + 0.74 * wJar - 0.74 * wMem) * handoff,
+    lookY: (chipLookY * wChip + 0.14 * (wJar + wMem)) * handoff,
   };
 }
 
@@ -103,10 +120,13 @@ export const Manifesto = () => {
       const dimWords = track.querySelectorAll<HTMLElement>('.mf-word--dim');
       const brainChars = track.querySelectorAll<HTMLElement>('.mf-char--brain');
       const intelChars = track.querySelectorAll<HTMLElement>('.mf-char--intel');
+      const jarArt = section.querySelector<HTMLElement>('.mf-art--jar');
+      const memoryArt = section.querySelector<HTMLElement>('.mf-art--memory');
 
       if (prefersReduced) {
-        gsap.set([dimWords, brainChars, intelChars], {
+        gsap.set([dimWords, brainChars, intelChars, jarArt, memoryArt], {
           opacity: 1,
+          x: 0,
           y: 0,
           rotate: 0,
           scale: 1,
@@ -390,16 +410,97 @@ export const Manifesto = () => {
         0.83,
       );
 
-      // 7. Robot physical stage choreography (anchor glides subtly beneath the ribbon and settles at end)
+      // 7. Scrubbed Artwork Reveals: Brain-in-a-Jar (0.09..0.30) & Memory Card Sticker (0.33..0.56)
+      gsap.set('.mf-art--jar', { opacity: 0, scale: 0.35, rotate: -16, y: 48, x: 24 });
+      gsap.set('.mf-art-spark--jar', { scale: 0, opacity: 0, rotate: -35 });
+      gsap.set('.mf-art-chip--jar', { scale: 0.65, opacity: 0, rotate: -12 });
+
+      tl.to(
+        '.mf-art--jar',
+        { opacity: 1, scale: 1.06, rotate: 5, y: -6, x: 0, duration: 0.055, ease: 'back.out(2.1)' },
+        0.09,
+      )
+        .to(
+          '.mf-art--jar',
+          { scale: 1, rotate: 2.5, y: 0, duration: 0.035, ease: 'power2.out' },
+          0.145,
+        )
+        .to(
+          '.mf-art-chip--jar',
+          { scale: 1, opacity: 1, rotate: -4, duration: 0.05, ease: 'back.out(1.9)' },
+          0.115,
+        )
+        .to(
+          '.mf-art-spark--jar',
+          { scale: 1, opacity: 1, rotate: 0, stagger: 0.012, duration: 0.05, ease: 'back.out(2.2)' },
+          0.11,
+        )
+        .to(
+          '.mf-art--jar',
+          { opacity: 0, scale: 0.68, rotate: -12, x: -90, y: -28, duration: 0.07, ease: 'power2.in' },
+          0.25,
+        );
+
+      gsap.set('.mf-art--memory', { opacity: 0, scale: 0.35, rotate: 14, y: 44, x: -24 });
+      gsap.set('.mf-art-spark--mem', { scale: 0, opacity: 0, rotate: 35 });
+      gsap.set('.mf-art-chip--mem', { scale: 0.65, opacity: 0, rotate: 12 });
+
+      tl.to(
+        '.mf-art--memory',
+        { opacity: 1, scale: 1.06, rotate: -5, y: -6, x: 0, duration: 0.055, ease: 'back.out(2.1)' },
+        0.33,
+      )
+        .to(
+          '.mf-art--memory',
+          { scale: 1, rotate: -2.5, y: 0, duration: 0.035, ease: 'power2.out' },
+          0.385,
+        )
+        .to(
+          '.mf-art-chip--mem',
+          { scale: 1, opacity: 1, rotate: 5, duration: 0.05, ease: 'back.out(1.9)' },
+          0.355,
+        )
+        .to(
+          '.mf-art-spark--mem',
+          { scale: 1, opacity: 1, rotate: 0, stagger: 0.012, duration: 0.05, ease: 'back.out(2.2)' },
+          0.35,
+        )
+        .to(
+          '.mf-art--memory',
+          { opacity: 0, scale: 0.68, rotate: 10, x: -80, y: -24, duration: 0.07, ease: 'power2.in' },
+          0.51,
+        );
+
+      // Gentle idle floating bob on inner wrappers (independent of scrubbed outer transform)
+      gsap.to('.mf-art-float--jar', {
+        y: -9,
+        rotation: -1.8,
+        duration: 2.2,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+      gsap.to('.mf-art-float--memory', {
+        y: -8,
+        rotation: 1.6,
+        duration: 2.4,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+
+      // 8. Robot physical stage choreography (leans/frames revealed art, settles cleanly at end)
       tl.to(
         robotAnchor,
         {
           keyframes: [
-            { x: -36, y: -12, duration: 0.25, ease: 'sine.inOut' },
-            { x: 42, y: -16, duration: 0.25, ease: 'sine.inOut' },
-            { x: -28, y: -10, duration: 0.22, ease: 'sine.inOut' },
-            { x: 24, y: -14, duration: 0.18, ease: 'sine.inOut' },
-            { x: 0, y: 0, duration: 0.1, ease: 'power2.out' },
+            { x: -54, y: -8, duration: 0.14, ease: 'sine.inOut' },
+            { x: -46, y: -10, duration: 0.11, ease: 'sine.inOut' },
+            { x: 54, y: -12, duration: 0.15, ease: 'sine.inOut' },
+            { x: 44, y: -10, duration: 0.12, ease: 'sine.inOut' },
+            { x: -24, y: -12, duration: 0.18, ease: 'sine.inOut' },
+            { x: 20, y: -14, duration: 0.18, ease: 'sine.inOut' },
+            { x: 0, y: 0, duration: 0.12, ease: 'power2.out' },
           ],
         },
         0,
@@ -712,6 +813,114 @@ export const Manifesto = () => {
             <span className="mf-chip mf-chip--spectrum mf-chip--depend">
               depend on.
             </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Artwork reveals directly on black canvas (zero frame/background) */}
+      <div className="mf-art-layer" aria-hidden="true">
+        {/* 1. Brain-in-a-Jar sticker illustration */}
+        <div className="mf-art mf-art--jar">
+          <div className="mf-art-float mf-art-float--jar">
+            <picture className="mf-jar-picture">
+              <source srcSet={brainJarAvif} type="image/avif" />
+              <source srcSet={brainJarWebp} type="image/webp" />
+              <img
+                src={brainJarPng}
+                alt=""
+                width={657}
+                height={948}
+                className="mf-jar-img"
+                decoding="async"
+              />
+            </picture>
+            <span className="mf-art-chip mf-art-chip--jar">brain in a jar</span>
+            <svg className="mf-art-spark mf-art-spark--jar mf-art-spark--jar-1" viewBox="0 0 32 32" fill="none">
+              <path d="M16 2 L19 13 L30 16 L19 19 L16 30 L13 19 L2 16 L13 13 Z" fill="#c2ef4e" />
+            </svg>
+            <svg className="mf-art-spark mf-art-spark--jar mf-art-spark--jar-2" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="7.5" fill="#1ee0c8" />
+            </svg>
+            <svg className="mf-art-spark mf-art-spark--jar mf-art-spark--jar-3" viewBox="0 0 28 28" fill="none">
+              <path d="M14 2 L16.5 11.5 L26 14 L16.5 16.5 L14 26 L11.5 16.5 L2 14 L11.5 11.5 Z" fill="#F042FF" />
+            </svg>
+            <svg className="mf-art-spark mf-art-spark--jar mf-art-spark--jar-4" viewBox="0 0 22 22" fill="none">
+              <circle cx="11" cy="11" r="6.5" stroke="#FFE5F1" strokeWidth="3" />
+            </svg>
+          </div>
+        </div>
+
+        {/* 2. Original thick-outline sticker SVG: Memory / RAM Card */}
+        <div className="mf-art mf-art--memory">
+          <div className="mf-art-float mf-art-float--memory">
+            <svg className="mf-mem-svg" viewBox="0 0 260 210" fill="none">
+              <defs>
+                <linearGradient id="mf-mem-spectrum" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#FFE5F1" />
+                  <stop offset="48%" stopColor="#F042FF" />
+                  <stop offset="100%" stopColor="#7226FF" />
+                </linearGradient>
+                <linearGradient id="mf-mem-pins" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#c2ef4e" />
+                  <stop offset="100%" stopColor="#1ee0c8" />
+                </linearGradient>
+              </defs>
+              {/* Die-cut white sticker border silhouette */}
+              <path
+                d="M28 42 C28 31 37 22 48 22 H212 C223 22 232 31 232 42 V146 C232 157 223 166 212 166 H198 V180 H136 V166 H122 V180 H56 V166 H48 C37 166 28 157 28 146 Z"
+                fill="#ffffff"
+                stroke="#ffffff"
+                strokeWidth="20"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              {/* Bottom gold/lime connector edge + pins */}
+              <rect x="56" y="156" width="66" height="24" rx="4" fill="url(#mf-mem-pins)" stroke="#000000" strokeWidth="5" strokeLinejoin="round" />
+              <rect x="136" y="156" width="62" height="24" rx="4" fill="url(#mf-mem-pins)" stroke="#000000" strokeWidth="5" strokeLinejoin="round" />
+              <line x1="70" y1="162" x2="70" y2="178" stroke="#000000" strokeWidth="3.5" />
+              <line x1="83" y1="162" x2="83" y2="178" stroke="#000000" strokeWidth="3.5" />
+              <line x1="96" y1="162" x2="96" y2="178" stroke="#000000" strokeWidth="3.5" />
+              <line x1="109" y1="162" x2="109" y2="178" stroke="#000000" strokeWidth="3.5" />
+              <line x1="150" y1="162" x2="150" y2="178" stroke="#000000" strokeWidth="3.5" />
+              <line x1="163" y1="162" x2="163" y2="178" stroke="#000000" strokeWidth="3.5" />
+              <line x1="176" y1="162" x2="176" y2="178" stroke="#000000" strokeWidth="3.5" />
+              <line x1="189" y1="162" x2="189" y2="178" stroke="#000000" strokeWidth="3.5" />
+              {/* Main PCB / Memory card body */}
+              <rect x="28" y="22" width="204" height="144" rx="18" fill="#1c1c1c" stroke="#000000" strokeWidth="6" />
+              {/* Top spectrum heatspreader accent bar */}
+              <path
+                d="M32 40 C32 31 39 25 48 25 H212 C221 25 228 31 228 40 V58 H32 Z"
+                fill="url(#mf-mem-spectrum)"
+                stroke="#000000"
+                strokeWidth="4.5"
+              />
+              {/* Specular highlight line across top */}
+              <line x1="46" y1="36" x2="148" y2="36" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" opacity="0.72" />
+              {/* Corner mounting rivets */}
+              <circle cx="44" cy="148" r="5" fill="#1ee0c8" stroke="#000000" strokeWidth="3" />
+              <circle cx="216" cy="148" r="5" fill="#c2ef4e" stroke="#000000" strokeWidth="3" />
+              {/* 3 Memory IC Chips */}
+              {[50, 108, 166].map((x) => (
+                <g key={x}>
+                  <line x1={x + 11} y1="68" x2={x + 11} y2="136" stroke="#c2ef4e" strokeWidth="3.5" strokeLinecap="round" />
+                  <line x1={x + 22} y1="68" x2={x + 22} y2="136" stroke="#1ee0c8" strokeWidth="3.5" strokeLinecap="round" />
+                  <line x1={x + 33} y1="68" x2={x + 33} y2="136" stroke="#fa7faa" strokeWidth="3.5" strokeLinecap="round" />
+                  <rect x={x} y="76" width="44" height="52" rx="6" fill="#422082" stroke="#000000" strokeWidth="4.5" />
+                  <rect x={x + 9} y="85" width="26" height="10" rx="3" fill="#ffffff" opacity="0.22" />
+                  <circle cx={x + 34} cy="118" r="3.2" fill="#FFE5F1" />
+                </g>
+              ))}
+            </svg>
+            <span className="mf-art-chip mf-art-chip--mem">context</span>
+            <svg className="mf-art-spark mf-art-spark--mem mf-art-spark--mem-1" viewBox="0 0 32 32" fill="none">
+              <path d="M16 2 L19 13 L30 16 L19 19 L16 30 L13 19 L2 16 L13 13 Z" fill="#1ee0c8" />
+            </svg>
+            <svg className="mf-art-spark mf-art-spark--mem mf-art-spark--mem-2" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="7.5" fill="#c2ef4e" />
+            </svg>
+            <svg className="mf-art-spark mf-art-spark--mem mf-art-spark--mem-3" viewBox="0 0 22 22" fill="none">
+              <circle cx="11" cy="11" r="6" stroke="#fa7faa" strokeWidth="3" />
+            </svg>
           </div>
         </div>
       </div>

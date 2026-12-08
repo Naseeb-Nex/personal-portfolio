@@ -322,6 +322,125 @@
   margin: 0 0.04em;
 }
 
+/* Artwork layer: Brain-in-a-Jar + Memory Card sticker directly on #000000 canvas */
+.mf-art-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.mf-art {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.mf-art-float {
+  position: relative;
+  width: 100%;
+  will-change: transform;
+}
+
+.mf-art--jar {
+  right: clamp(48px, 11vw, 170px);
+  bottom: clamp(84px, 11svh, 132px);
+  width: clamp(156px, 14.5vw, 212px);
+}
+
+.mf-jar-picture,
+.mf-jar-img,
+.mf-mem-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: transparent;
+}
+
+.mf-art--memory {
+  left: clamp(56px, 11vw, 175px);
+  bottom: clamp(104px, 14svh, 160px);
+  width: clamp(168px, 15.5vw, 228px);
+}
+
+.mf-art-chip {
+  position: absolute;
+  padding: 0.28em 0.72em 0.34em;
+  border-radius: clamp(7px, 0.7vw, 11px);
+  font-family: var(--font-display);
+  font-size: clamp(13px, 1.25vw, 18px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  will-change: transform, opacity;
+}
+
+.mf-art-chip--jar {
+  top: 10%;
+  left: -18%;
+  background: linear-gradient(135deg, #FFE5F1 0%, #F042FF 55%, #7226FF 100%);
+  color: #ffffff;
+}
+
+.mf-art-chip--mem {
+  top: -10%;
+  right: -12%;
+  background: linear-gradient(135deg, #c2ef4e 0%, #1ee0c8 100%);
+  color: #000000;
+}
+
+.mf-art-spark {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.mf-art-spark--jar-1 {
+  top: -8%;
+  right: -8%;
+  width: 24px;
+}
+
+.mf-art-spark--jar-2 {
+  bottom: 18%;
+  left: -14%;
+  width: 16px;
+}
+
+.mf-art-spark--jar-3 {
+  bottom: 34%;
+  right: -14%;
+  width: 22px;
+}
+
+.mf-art-spark--jar-4 {
+  top: 30%;
+  left: -12%;
+  width: 15px;
+}
+
+.mf-art-spark--mem-1 {
+  top: -12%;
+  left: -10%;
+  width: 24px;
+}
+
+.mf-art-spark--mem-2 {
+  bottom: 8%;
+  right: -12%;
+  width: 16px;
+}
+
+.mf-art-spark--mem-3 {
+  bottom: -10%;
+  left: 14%;
+  width: 16px;
+}
+
 /* Persistent shared-robot stage perch (lower center below ribbon) */
 .mf-robot-stage {
   position: absolute;
@@ -367,7 +486,35 @@
   }
 
   .mf-track-band {
-    top: 36%;
+    top: 31%;
+  }
+
+  .mf-art--jar {
+    right: 22px;
+    top: 41%;
+    bottom: auto;
+    width: 128px;
+  }
+
+  .mf-art--memory {
+    left: 20px;
+    top: 44%;
+    bottom: auto;
+    width: 152px;
+  }
+
+  .mf-art-chip {
+    font-size: 12px;
+  }
+
+  .mf-art-chip--jar {
+    top: 6%;
+    left: -14%;
+  }
+
+  .mf-art-chip--mem {
+    top: -12%;
+    right: -8%;
   }
 
   .mf-track {
@@ -476,6 +623,28 @@
   .mf-deco--keyhole,
   .mf-deco--diamond {
     display: none;
+  }
+
+  .mf-art-layer {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .mf-art {
+    position: static;
+  }
+
+  .mf-art--jar {
+    width: 136px;
+  }
+
+  .mf-art--memory {
+    width: 168px;
   }
 
   .mf-robot-stage {
