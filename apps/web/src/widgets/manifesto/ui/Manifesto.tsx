@@ -171,6 +171,26 @@ export const Manifesto = () => {
       });
       syncTubeAndOrb(0);
 
+      // Text reveal: exact origin/dev ScrollTrigger behavior (start 'top 60%', 508px scroll distance,
+      // scrub: 1, opacity 0.1 -> 1, stagger: 0.05, duration: 0.5, power1.out, no pin).
+      // Runs as the section enters the viewport so copy is readable as it locks in.
+      gsap.fromTo(
+        words,
+        { opacity: 0.1 },
+        {
+          opacity: 1,
+          duration: 0.5,
+          stagger: 0.05,
+          ease: 'power1.out',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 60%',
+            end: '+=508',
+            scrub: 1,
+          },
+        },
+      );
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
@@ -197,25 +217,7 @@ export const Manifesto = () => {
         defaults: { ease: 'none' },
       });
 
-      // Smooth overlapping word reveal matching origin/dev Manifesto tuning
-      // (dim 0.1, 10:1 tween-duration-to-stagger ratio, power1.out ease)
-      tl.fromTo(
-        words,
-        { opacity: 0.1 },
-        {
-          opacity: 1,
-          duration: 0.28,
-          stagger: 0.025,
-          ease: 'power1.out',
-        },
-        0,
-      );
-
-      // Robot stage thresholds driven by ScrollTrigger progress must align
-      // with the timeline's *visual* progress. ScrollTrigger start 'top bottom'
-      // -> 'bottom bottom' maps 0..1 across the tall section; we scroll-drive
-      // stage from the same progress but offset so 35/55/75% land on node arrivals.
-      // (stageForProgress uses raw progress; timeline positions below match it.)
+      // Highlight words shift to stage colors at 35 / 55 / 75% thresholds
       highlightWords.forEach((el) => {
         const kind = el.dataset.highlight as 'hands' | 'memory' | 'guardrails';
         const startAt = kind === 'hands' ? 0.35 : kind === 'memory' ? 0.55 : 0.75;
