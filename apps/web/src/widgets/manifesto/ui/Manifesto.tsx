@@ -80,13 +80,17 @@ function stageForProgress(p: number): Stage {
   return 'idle';
 }
 
+const TUBE_PATH_D =
+  'M 0 650 C 180 580, 320 710, 520 650 C 700 595, 840 580, 980 620 C 1100 655, 1140 560, 1060 530 C 980 500, 930 610, 860 695 C 790 780, 720 820, 720 900';
+
 export const Manifesto = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const textRef = useRef<HTMLParagraphElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const basePathRef = useRef<SVGPathElement>(null);
   const activePathRef = useRef<SVGPathElement>(null);
+  const orbRef = useRef<HTMLDivElement>(null);
   const lastStageRef = useRef<Stage>('idle');
+  const lastDrawnProgressRef = useRef<number>(-1);
   const prefersReducedRef = useRef(false);
   const driveRobotRef = useRef(() => {
     const scene = sharedRobotStore.scene;
@@ -112,13 +116,49 @@ export const Manifesto = () => {
 
     const words = textEl.querySelectorAll<HTMLElement>('.mf-word');
     const highlightWords = textEl.querySelectorAll<HTMLElement>('.mf-word--hands, .mf-word--memory, .mf-word--guardrails');
+    const drawPaths = section.querySelectorAll<SVGPathElement>('.mf-tube-draw');
+    const orb = orbRef.current;
+    const nodeWraps = section.querySelectorAll<HTMLElement>('.mf-node-wrap');
     const nodes = section.querySelectorAll<HTMLElement>('.mf-node');
     const labels = section.querySelectorAll<HTMLElement>('.mf-node-label');
+
+    const totalLen = activePath.getTotalLength();
+    const nodeTimes = [0.35, 0.55, 0.75];
+
+    // Pin each stage node directly onto the tube at its exact threshold
+    nodeWraps.forEach((wrap, i) => {
+      const pt = activePath.getPointAtLength(totalLen * nodeTimes[i]);
+      wrap.style.left = `${(pt.x / 1440) * 100}%`;
+      wrap.style.top = `${(pt.y / 900) * 100}%`;
+    });
+
+    const syncTubeAndOrb = (p: number) => {
+      const clamped = Math.max(0, Math.min(1, p));
+      if (clamped === lastDrawnProgressRef.current) return;
+      lastDrawnProgressRef.current = clamped;
+      const offset = totalLen * (1 - clamped);
+      drawPaths.forEach((path) => {
+        path.style.strokeDashoffset = `${offset}`;
+      });
+      if (orb) {
+        const pt = activePath.getPointAtLength(totalLen * clamped);
+        orb.style.left = `${(pt.x / 1440) * 100}%`;
+        orb.style.top = `${(pt.y / 900) * 100}%`;
+      }
+    };
 
     if (prefersReducedRef.current) {
       // Static fully-lit fallback: no scrub, everything visible.
       gsap.set(words, { opacity: 1 });
-      gsap.set(activePath, { strokeDashoffset: 0 });
+      drawPaths.forEach((path) => {
+        path.style.strokeDasharray = `${totalLen}`;
+        path.style.strokeDashoffset = '0';
+      });
+      if (orb) {
+        const endPt = activePath.getPointAtLength(totalLen);
+        orb.style.left = `${(endPt.x / 1440) * 100}%`;
+        orb.style.top = `${(endPt.y / 900) * 100}%`;
+      }
       gsap.set(nodes, { opacity: 1, scale: 1 });
       gsap.set(labels, { opacity: 1 });
       sharedRobotStore.progress = 1;
@@ -127,11 +167,11 @@ export const Manifesto = () => {
     }
 
     const ctx = gsap.context(() => {
-      const totalLen = activePath.getTotalLength();
-      gsap.set(activePath, {
-        strokeDasharray: totalLen,
-        strokeDashoffset: totalLen,
+      drawPaths.forEach((path) => {
+        path.style.strokeDasharray = `${totalLen}`;
+        path.style.strokeDashoffset = `${totalLen}`;
       });
+      syncTubeAndOrb(0);
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -159,15 +199,19 @@ export const Manifesto = () => {
         defaults: { ease: 'none' },
       });
 
-      // Active cable draws across whole scroll
-      tl.to(activePath, { strokeDashoffset: 0, duration: 1, ease: 'none' }, 0);
-
-      // Words reveal one-by-one across full timeline (non-overlapping tweens)
-      const wordCount = words.length;
-      words.forEach((el, i) => {
-        const start = (i / wordCount) * 0.92;
-        tl.fromTo(el, { opacity: 0.2 }, { opacity: 1, duration: 0.03, ease: 'none' }, start);
-      });
+      // Smooth overlapping word reveal matching origin/dev Manifesto tuning
+      // (dim 0.1, 10:1 tween-duration-to-stagger ratio, power1.out ease)
+      tl.fromTo(
+        words,
+        { opacity: 0.1 },
+        {
+          opacity: 1,
+          duration: 0.28,
+          stagger: 0.025,
+          ease: 'power1.out',
+        },
+        0,
+      );
 
       // Robot stage thresholds driven by ScrollTrigger progress must align
       // with the timeline's *visual* progress. ScrollTrigger start 'top bottom'
@@ -204,13 +248,18 @@ export const Manifesto = () => {
         );
       });
 
-      // Continuous robot drive via gsap ticker reading progressRef (no setState); removed in cleanup below.
-      gsap.ticker.add(driveRobotRef.current);
+      // Continuous robot, tube, and orb drive via single gsap ticker reading sharedRobotStore.progress
+      const onTick = () => {
+        driveRobotRef.current();
+        syncTubeAndOrb(sharedRobotStore.progress);
+      };
+      gsap.ticker.add(onTick);
+      return () => {
+        gsap.ticker.remove(onTick);
+      };
     }, section);
 
     return () => {
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- ref callback is stable for component lifetime
-      gsap.ticker.remove(driveRobotRef.current);
       ctx.revert();
     };
   }, [applyStage]);
@@ -235,7 +284,7 @@ export const Manifesto = () => {
       ref={sectionRef}
       data-testid="manifesto-section"
     >
-      {/* Double-layered curly SVG cable */}
+      {/* GSAP-style thick glossy 3D spectrum tube */}
       <svg
         ref={svgRef}
         className="mf-svg"
@@ -244,31 +293,35 @@ export const Manifesto = () => {
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="mf-cable-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#22d3ee" />
-            <stop offset="45%" stopColor="#a78bfa" />
-            <stop offset="75%" stopColor="#34d399" />
-            <stop offset="100%" stopColor="#ffffff" />
+          <linearGradient id="mf-tube-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#FFE5F1" />
+            <stop offset="30%" stopColor="#F042FF" />
+            <stop offset="55%" stopColor="#7226FF" />
+            <stop offset="72%" stopColor="#22d3ee" />
+            <stop offset="86%" stopColor="#34d399" />
+            <stop offset="100%" stopColor="#7226FF" />
+          </linearGradient>
+          <linearGradient id="mf-tube-rim-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#FFE5F1" />
+            <stop offset="45%" stopColor="#FFB8EE" />
+            <stop offset="80%" stopColor="#F042FF" />
+            <stop offset="100%" stopColor="#FFE5F1" />
           </linearGradient>
         </defs>
 
-        {/* Curl enters left edge at 62% height, weaves in the clear band
-            BELOW the text block, loops to the robot's lower-left, then
-            straightens into a vertical exit at 68% width to the bottom. */}
-        <path
-          ref={basePathRef}
-          className="mf-path-base"
-          d="M 0 640 C 180 590, 320 695, 520 650 C 700 610, 790 580, 930 615 C 1010 635, 1050 635, 1080 595 L 1040 710 L 980 810 L 980 900"
-          fill="none"
-        />
-        <path
-          ref={activePathRef}
-          className="mf-path-active"
-          d="M 0 640 C 180 590, 320 695, 520 650 C 700 610, 790 580, 930 615 C 1010 635, 1050 635, 1080 595 L 1040 710 L 980 810 L 980 900"
-          fill="none"
-          stroke="url(#mf-cable-gradient)"
-        />
+        {/* Faint base track */}
+        <path className="mf-tube-track" d={TUBE_PATH_D} fill="none" />
+
+        {/* Layered 3D glossy tube (all drawn together via strokeDashoffset) */}
+        <path className="mf-tube-draw mf-tube-glow" d={TUBE_PATH_D} fill="none" stroke="url(#mf-tube-gradient)" />
+        <path className="mf-tube-draw mf-tube-shadow" d={TUBE_PATH_D} fill="none" />
+        <path ref={activePathRef} className="mf-tube-draw mf-tube-body" d={TUBE_PATH_D} fill="none" stroke="url(#mf-tube-gradient)" />
+        <path className="mf-tube-draw mf-tube-rim" d={TUBE_PATH_D} fill="none" stroke="url(#mf-tube-rim-gradient)" />
+        <path className="mf-tube-draw mf-tube-gloss" d={TUBE_PATH_D} fill="none" transform="translate(0, -14)" />
       </svg>
+
+      {/* Glossy glowing orb riding the leading tip of the tube */}
+      <div ref={orbRef} className="mf-orb" aria-hidden="true" />
 
       {/* HTML nodes + micro-labels: constant screen px at any viewport.
           Positions (% of stage) sit on the cable, labels in the clear
@@ -288,6 +341,10 @@ export const Manifesto = () => {
 
       <div className="mf-inner">
         <div className="mf-copy">
+          <div className="mf-tag">
+            <span className="mf-tag-dot" aria-hidden="true" />
+            MANIFESTO
+          </div>
           <p className="mf-text" ref={textRef}>
             {renderWords(SENTENCE_1)}{' '}
             {renderWords(SENTENCE_2)}
