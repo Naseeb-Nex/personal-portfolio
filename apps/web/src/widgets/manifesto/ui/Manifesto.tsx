@@ -81,7 +81,7 @@ function stageForProgress(p: number): Stage {
 }
 
 const TUBE_PATH_D =
-  'M 0 650 C 180 580, 320 710, 520 650 C 700 595, 840 580, 980 620 C 1100 655, 1140 560, 1060 530 C 980 500, 930 610, 860 695 C 790 780, 720 820, 720 900';
+  'M 0 740 C 160 700, 310 785, 480 745 C 640 708, 760 715, 880 755 C 970 785, 1020 735, 960 695 C 900 655, 810 725, 750 800 C 725 832, 720 865, 720 960';
 
 export const Manifesto = () => {
   const sectionRef = useRef<HTMLElement>(null);

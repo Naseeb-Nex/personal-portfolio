@@ -91,16 +91,16 @@
 /* HTML nodes: constant screen size at any viewport (no viewBox scaling) */
 .mf-node-wrap {
   position: absolute;
-  z-index: 4;
+  z-index: 5;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
-.mf-node-wrap--hands { left: 34%; top: 74%; }
-.mf-node-wrap--memory { left: 52%; top: 70%; }
-.mf-node-wrap--guardrails { left: 68%; top: 87%; flex-direction: row-reverse; }
+.mf-node-wrap--hands { left: 34%; top: 82%; }
+.mf-node-wrap--memory { left: 53%; top: 81%; }
+.mf-node-wrap--guardrails { left: 66%; top: 77%; }
 
 .mf-node {
   flex: none;
@@ -112,11 +112,15 @@
   opacity: 0.25;
   box-sizing: border-box;
 }
-.mf-node--hands { border-color: #22d3ee; box-shadow: 0 0 8px rgba(34,211,238,0.8); }
-.mf-node--memory { border-color: #a78bfa; box-shadow: 0 0 8px rgba(167,139,250,0.8); }
-.mf-node--guardrails { border-color: #34d399; box-shadow: 0 0 8px rgba(52,211,153,0.8); }
+.mf-node--hands { border-color: #22d3ee; box-shadow: 0 0 8px rgba(34,211,238,0.85); }
+.mf-node--memory { border-color: #a78bfa; box-shadow: 0 0 8px rgba(167,139,250,0.85); }
+.mf-node--guardrails { border-color: #34d399; box-shadow: 0 0 8px rgba(52,211,153,0.85); }
 
 .mf-node-label {
+  position: absolute;
+  bottom: calc(100% + 42px);
+  left: 50%;
+  transform: translateX(-50%);
   font-family: ui-monospace, monospace;
   font-size: 11px;
   line-height: 1;
@@ -124,11 +128,14 @@
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  text-shadow: 0 1px 4px #000, 0 0 8px #000;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
-.mf-node-label--hands { color: #22d3ee; }
-.mf-node-label--memory { color: #a78bfa; }
-.mf-node-label--guardrails { color: #34d399; }
+.mf-node-label--hands { color: #67e8f9; }
+.mf-node-label--memory { color: #c4b5fd; }
+.mf-node-label--guardrails { color: #6ee7b7; }
 
 .mf-inner {
   position: absolute;
@@ -137,8 +144,8 @@
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
-  /* Clear the navbar zone; vertically centered via align-items on full-height grid */
-  padding: 96px clamp(20px, 5vw, 96px) 48px;
+  /* Clear navbar on top & leave bottom band free for the glossy tube + labels */
+  padding: 56px clamp(20px, 5vw, 96px) 210px;
   display: grid;
   grid-template-columns: 58% 42%;
   align-items: center;
@@ -218,10 +225,10 @@
   .mf-inner {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
-    align-content: center;
+    align-content: start;
     justify-items: center;
-    padding: 88px 20px 40px;
-    gap: 20px;
+    padding: 68px 20px 140px;
+    gap: 12px;
   }
   .mf-copy {
     justify-self: stretch;
@@ -251,6 +258,11 @@
   .mf-orb {
     width: 28px;
     height: 28px;
+  }
+  .mf-node-label {
+    bottom: auto;
+    top: calc(100% + 20px);
+    font-size: 11px;
   }
   .mf-text { text-shadow: 0 2px 14px rgba(0,0,0,0.95), 0 0 3px rgba(0,0,0,0.9); }
 }
