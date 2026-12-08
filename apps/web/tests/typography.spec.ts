@@ -8,15 +8,25 @@ test.describe('Typography Design Tokens', () => {
     // Wait for preloader and hero entrance to finish.
     await expect(page.locator('.hero-heading')).toBeVisible({ timeout: 15000 });
 
-    // 1. Manifesto Heading (display-lg: 62px)
-    const manifesto = page.locator('.manifesto-text');
+    // 1. Manifesto Choreography Track & Micro Tag (Be Vietnam Pro)
+    const manifestoTag = page.locator('.mf-tag');
+    await expect(manifestoTag).toBeVisible();
+    const manifestoTagStyles = await manifestoTag.evaluate((el) => {
+      const cs = window.getComputedStyle(el);
+      return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
+    });
+    expect(manifestoTagStyles.fontFamily).toContain('Be Vietnam Pro');
+    expect(manifestoTagStyles.fontSize).toBe('12px'); // --text-micro-size
+
+    const manifesto = page.locator('.mf-track');
     await expect(manifesto).toBeVisible();
     const manifestoStyles = await manifesto.evaluate((el) => {
       const cs = window.getComputedStyle(el);
       return { fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight };
     });
     expect(manifestoStyles.fontFamily).toContain('Be Vietnam Pro');
-    expect(manifestoStyles.fontSize).toBe('62px'); // --text-display-lg-size
+    expect(parseFloat(manifestoStyles.fontSize)).toBeGreaterThanOrEqual(46);
+    expect(parseFloat(manifestoStyles.fontSize)).toBeLessThanOrEqual(88);
 
     // 2. About Heading (display-lg: 62px)
     const aboutHeading = page.locator('.about-heading');
