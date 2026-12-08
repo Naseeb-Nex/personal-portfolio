@@ -81,7 +81,7 @@ function stageForProgress(p: number): Stage {
 }
 
 const TUBE_PATH_D =
-  'M 0 740 C 160 700, 310 785, 480 745 C 640 708, 760 715, 880 755 C 970 785, 1020 735, 960 695 C 900 655, 810 725, 750 800 C 725 832, 720 865, 720 960';
+  'M 0 740 C 160 700, 310 785, 480 745 C 650 705, 810 740, 930 680 C 1030 630, 1150 560, 1135 505 C 1120 455, 995 595, 900 710 C 815 812, 720 845, 720 960';
 
 export const Manifesto = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -120,7 +120,6 @@ export const Manifesto = () => {
     const orb = orbRef.current;
     const nodeWraps = section.querySelectorAll<HTMLElement>('.mf-node-wrap');
     const nodes = section.querySelectorAll<HTMLElement>('.mf-node');
-    const labels = section.querySelectorAll<HTMLElement>('.mf-node-label');
 
     const totalLen = activePath.getTotalLength();
     const nodeTimes = [0.35, 0.55, 0.75];
@@ -160,7 +159,6 @@ export const Manifesto = () => {
         orb.style.top = `${(endPt.y / 900) * 100}%`;
       }
       gsap.set(nodes, { opacity: 1, scale: 1 });
-      gsap.set(labels, { opacity: 1 });
       sharedRobotStore.progress = 1;
       applyStage('guardrails');
       return;
@@ -229,8 +227,7 @@ export const Manifesto = () => {
         );
       });
 
-      // Nodes + labels fade in as line reaches them (synced to same thresholds)
-      const nodeTimes = [0.35, 0.55, 0.75];
+      // Nodes fade in as orb passes them (synced to same thresholds)
       nodes.forEach((node, i) => {
         tl.fromTo(
           node,
@@ -239,14 +236,9 @@ export const Manifesto = () => {
           nodeTimes[i],
         );
       });
-      labels.forEach((label, i) => {
-        tl.fromTo(
-          label,
-          { opacity: 0 },
-          { opacity: 1, duration: 0.05, ease: 'none' },
-          nodeTimes[i] + 0.02,
-        );
-      });
+
+      // Refresh downstream ScrollTriggers (e.g. PixelTransition) after pin-spacer is inserted
+      ScrollTrigger.refresh();
 
       // Continuous robot, tube, and orb drive via single gsap ticker reading sharedRobotStore.progress
       const onTick = () => {
@@ -323,20 +315,15 @@ export const Manifesto = () => {
       {/* Glossy glowing orb riding the leading tip of the tube */}
       <div ref={orbRef} className="mf-orb" aria-hidden="true" />
 
-      {/* HTML nodes + micro-labels: constant screen px at any viewport.
-          Positions (% of stage) sit on the cable, labels in the clear
-          band below the text, clamped inside the viewport. */}
+      {/* HTML stage nodes pinned to the tube at 35/55/75% */}
       <div className="mf-node-wrap mf-node-wrap--hands">
         <span className="mf-node mf-node--hands" />
-        <span className="mf-node-label mf-node-label--hands">APIs / Tools</span>
       </div>
       <div className="mf-node-wrap mf-node-wrap--memory">
         <span className="mf-node mf-node--memory" />
-        <span className="mf-node-label mf-node-label--memory">Context / DB</span>
       </div>
       <div className="mf-node-wrap mf-node-wrap--guardrails">
         <span className="mf-node mf-node--guardrails" />
-        <span className="mf-node-label mf-node-label--guardrails">RBAC / Evals</span>
       </div>
 
       <div className="mf-inner">

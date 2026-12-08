@@ -116,27 +116,6 @@
 .mf-node--memory { border-color: #a78bfa; box-shadow: 0 0 8px rgba(167,139,250,0.85); }
 .mf-node--guardrails { border-color: #34d399; box-shadow: 0 0 8px rgba(52,211,153,0.85); }
 
-.mf-node-label {
-  position: absolute;
-  bottom: calc(100% + 42px);
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: ui-monospace, monospace;
-  font-size: 11px;
-  line-height: 1;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-.mf-node-label--hands { color: #67e8f9; }
-.mf-node-label--memory { color: #c4b5fd; }
-.mf-node-label--guardrails { color: #6ee7b7; }
-
 .mf-inner {
   position: absolute;
   inset: 0;
@@ -258,11 +237,6 @@
   .mf-orb {
     width: 28px;
     height: 28px;
-  }
-  .mf-node-label {
-    bottom: auto;
-    top: calc(100% + 20px);
-    font-size: 11px;
   }
   .mf-text { text-shadow: 0 2px 14px rgba(0,0,0,0.95), 0 0 3px rgba(0,0,0,0.9); }
 }
