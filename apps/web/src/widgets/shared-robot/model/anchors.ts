@@ -25,4 +25,5 @@ export interface RobotAnchorDef {
  */
 export const ROBOT_ANCHORS: RobotAnchorDef[] = [
   { id: 'manifesto', from: 0, to: 0.22 },
+  { id: 'about', from: 1, to: 1 },
 ];

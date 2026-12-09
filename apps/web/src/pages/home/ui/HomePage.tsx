@@ -1,8 +1,6 @@
 import { Hero } from '../../../widgets/hero';
 import { Manifesto } from '../../../widgets/manifesto';
-import { SelectedWork } from '../../../widgets/selected-work';
-import { PixelTransition } from '../../../shared/ui/PixelTransition';
-import { AboutMe } from '../../../widgets/about';
+import { About } from '../../../widgets/about';
 import { Career } from '../../../widgets/career';
 import { Contact } from '../../../widgets/contact';
 import { Navbar } from '../../../widgets/navbar';
@@ -26,12 +24,10 @@ export const HomePage = () => {
       </main>
 
       <Manifesto />
-      <SelectedWork />
-      <PixelTransition />
-      <AboutMe />
+      <About />
       <Career />
       <Contact />
-      {/* ONE persistent lilpix robot: Hero -> Manifesto -> scrolls away */}
+      {/* ONE persistent lilpix robot: Hero -> Manifesto -> About */}
       <SharedRobot />
     </div>
   );

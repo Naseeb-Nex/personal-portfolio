@@ -2,7 +2,7 @@ import { useCallback, useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { sharedRobotStore, type RobotFocus, type RobotScreenRect } from '../../shared-robot/model/robotStore';
+import { aimAtElement, sharedRobotStore, type RobotFocus, type RobotScreenRect } from '../../shared-robot';
 import type { ExpressionName, Leds } from '../../hero/lib/robot/expressions';
 import brainJarAvif from '../assets/brain-jar.avif';
 import brainJarWebp from '../assets/brain-jar.webp';
@@ -63,33 +63,6 @@ const smoothstep = (t: number) => {
 };
 const smoothWindow = (p: number, a: number, b: number, c: number, d: number) =>
   p < b ? smoothstep((p - a) / (b - a)) : p > c ? 1 - smoothstep((p - c) / (d - c)) : 1;
-
-function aimAtElement(el: HTMLElement | null, robotRect: RobotScreenRect): RobotFocus | null {
-  if (!el) return null;
-  const tr = el.getBoundingClientRect();
-  if (tr.width <= 0 || tr.height <= 0) return null;
-
-  const rcx = robotRect.x + robotRect.w / 2;
-  const rcy = robotRect.y + robotRect.h / 2;
-  const tcx = tr.left + tr.width / 2;
-  const tcy = tr.top + tr.height / 2;
-
-  const dx = tcx - rcx;
-  const dy = tcy - rcy;
-
-  const vw = window.innerWidth || 1440;
-  const vh = window.innerHeight || 900;
-  const nx = clamp(dx / Math.max(110, vw * 0.28), -1, 1);
-  const ny = clamp(-dy / Math.max(160, vh * 0.28), -1, 1);
-
-  // Compensate for RobotScene camera offset VIEW = (16, 9, 44) (~+20deg yaw, +11deg pitch)
-  const yaw = clamp(nx >= 0 ? 0.22 + nx * 0.51 : 0.22 + nx * 0.74, -0.58, 0.73);
-  const pitch = clamp(-0.14 - ny * 0.30, -0.44, 0.35);
-  const lookX = clamp(nx * 1.28, -1.35, 1.35);
-  const lookY = clamp(ny * 0.90, -0.95, 0.95);
-
-  return { yaw, pitch, lookX, lookY };
-}
 
 function blendFocus(base: RobotFocus, target: RobotFocus | null, weight: number): RobotFocus {
   if (!target || weight <= 0) return base;
@@ -225,6 +198,17 @@ export const Manifesto = () => {
             sharedRobotStore.progress = 0;
             sharedRobotStore.focus = null;
             lastStageRef.current = null;
+          },
+          onEnter: () => {
+            sharedRobotStore.computeFocus = computeManifestoFocus;
+          },
+          onEnterBack: () => {
+            sharedRobotStore.computeFocus = computeManifestoFocus;
+          },
+          onLeave: () => {
+            if (sharedRobotStore.computeFocus === computeManifestoFocus) {
+              sharedRobotStore.computeFocus = null;
+            }
           },
         },
         defaults: { ease: 'none' },
@@ -528,7 +512,7 @@ export const Manifesto = () => {
       });
 
       // Live screen-space look-at: SharedRobot invokes this every ticker frame
-      sharedRobotStore.computeFocus = (p, robotRect) => {
+      const computeManifestoFocus = (p: number, robotRect: RobotScreenRect) => {
         const tp = tl.progress() || p;
         const base = computeChipFocus(tp);
         const handoff = tp > 0.93 ? clamp(1 - (tp - 0.93) / 0.07, 0, 1) : 1;
@@ -555,6 +539,7 @@ export const Manifesto = () => {
           lookY: focused.lookY * handoff,
         };
       };
+      sharedRobotStore.computeFocus = computeManifestoFocus;
 
       // 8. Robot physical stage choreography (leans/frames revealed art, settles cleanly at end)
       const swayScale = window.innerWidth < 860 ? 0.2 : 1;

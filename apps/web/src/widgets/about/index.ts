@@ -1,1 +1,1 @@
-export * from './ui/AboutMe';
+export { About } from './ui/About';
