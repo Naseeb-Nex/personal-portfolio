@@ -5,7 +5,7 @@ type NavItem = { label: string; target: string; icon: ReactNode };
 
 const NAV_ITEMS: NavItem[] = [
   { label: 'Home', target: '.app-container', icon: <HomeIcon /> },
-  { label: 'Work', target: '.manifesto-section', icon: <WorkIcon /> },
+  { label: 'Work', target: '.selected-work-section', icon: <WorkIcon /> },
   { label: 'About', target: '.about-me-section', icon: <AboutIcon /> },
   { label: 'Career', target: '.career-section', icon: <CareerIcon /> },
 ];

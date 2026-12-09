@@ -1,5 +1,6 @@
 import { Hero } from '../../../widgets/hero';
 import { Manifesto } from '../../../widgets/manifesto';
+import { SelectedWork } from '../../../widgets/selected-work';
 import { PixelTransition } from '../../../shared/ui/PixelTransition';
 import { AboutMe } from '../../../widgets/about';
 import { Career } from '../../../widgets/career';
@@ -25,6 +26,7 @@ export const HomePage = () => {
       </main>
 
       <Manifesto />
+      <SelectedWork />
       <PixelTransition />
       <AboutMe />
       <Career />
