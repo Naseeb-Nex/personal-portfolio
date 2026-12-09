@@ -35,13 +35,7 @@
   width: 6px;
   height: 6px;
   border-radius: 9999px;
-  background: linear-gradient(
-    115deg,
-    var(--spectrum-teal, #1ee0c8) 0%,
-    var(--spectrum-blue, #0099ff) 35%,
-    var(--spectrum-violet, #6a4cf5) 70%,
-    var(--spectrum-magenta, #d44df0) 100%
-  );
+  background: var(--gradient-spectrum, linear-gradient(90deg, #FFE5F1 0%, #F042FF 50%, #7226FF 100%));
 }
 
 .sw-heading {
@@ -54,13 +48,7 @@
 }
 
 .sw-heading-spectrum {
-  background: linear-gradient(
-    95deg,
-    var(--spectrum-coral, #ff5577) 0%,
-    var(--spectrum-magenta, #d44df0) 45%,
-    var(--spectrum-violet, #6a4cf5) 75%,
-    var(--spectrum-blue, #0099ff) 100%
-  );
+  background: var(--gradient-spectrum-text, linear-gradient(90deg, #FFB8EE 0%, #F042FF 45%, #8A3DFF 100%));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

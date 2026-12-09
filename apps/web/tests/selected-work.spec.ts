@@ -5,7 +5,7 @@ test.describe('Selected Work Section', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
-    const manifesto = page.locator('.manifesto-section');
+    const manifesto = page.locator('.mf-section');
     const selectedWork = page.locator('.selected-work-section');
     await expect(manifesto).toBeVisible();
     await expect(selectedWork).toBeVisible();
