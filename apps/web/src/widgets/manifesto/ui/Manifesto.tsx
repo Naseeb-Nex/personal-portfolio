@@ -448,7 +448,6 @@ export const Manifesto = () => {
       // 7. Scrubbed Artwork Reveals: Brain-in-a-Jar (0.12..0.33) & Floppy Memory Sticker (0.33..0.58)
       gsap.set('.mf-art--jar', { opacity: 0, scale: 0.35, rotate: -16, y: 48, x: 24 });
       gsap.set('.mf-art-spark--jar', { scale: 0, opacity: 0, rotate: -35 });
-      gsap.set('.mf-art-chip--jar', { scale: 0.65, opacity: 0, rotate: -12 });
 
       tl.to(
         '.mf-art--jar',
@@ -459,11 +458,6 @@ export const Manifesto = () => {
           '.mf-art--jar',
           { scale: 1, rotate: 2.5, y: 0, duration: 0.035, ease: 'power2.out' },
           0.175,
-        )
-        .to(
-          '.mf-art-chip--jar',
-          { scale: 1, opacity: 1, rotate: -4, duration: 0.05, ease: 'back.out(1.9)' },
-          0.145,
         )
         .to(
           '.mf-art-spark--jar',
@@ -905,7 +899,6 @@ export const Manifesto = () => {
                 decoding="async"
               />
             </picture>
-            <span className="mf-art-chip mf-art-chip--jar">brain in a jar</span>
             <svg className="mf-art-spark mf-art-spark--jar mf-art-spark--jar-1" viewBox="0 0 32 32" fill="none">
               <path d="M16 2 L19 13 L30 16 L19 19 L16 30 L13 19 L2 16 L13 13 Z" fill="#c2ef4e" />
             </svg>

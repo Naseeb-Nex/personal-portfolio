@@ -388,13 +388,6 @@
   will-change: transform, opacity;
 }
 
-.mf-art-chip--jar {
-  top: 10%;
-  left: -18%;
-  background: linear-gradient(135deg, #FFE5F1 0%, #F042FF 55%, #7226FF 100%);
-  color: #ffffff;
-}
-
 .mf-art-chip--mem {
   top: -10%;
   right: -12%;
@@ -514,11 +507,6 @@
 
   .mf-art-chip {
     font-size: 12px;
-  }
-
-  .mf-art-chip--jar {
-    top: 6%;
-    left: -14%;
   }
 
   .mf-art-chip--mem {
