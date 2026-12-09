@@ -448,7 +448,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: clamp(20px, 4.2svh, 46px);
+  bottom: clamp(14px, 2.8svh, 36px);
   z-index: 6;
   display: flex;
   justify-content: center;
@@ -456,7 +456,7 @@
 }
 
 .mf-robot-anchor {
-  width: clamp(185px, 23svh, 260px);
+  width: clamp(230px, 28.5svh, 325px);
   aspect-ratio: 1;
   max-width: 100%;
   will-change: transform;
@@ -546,11 +546,11 @@
   }
 
   .mf-robot-stage {
-    bottom: clamp(50px, 7.2svh, 74px);
+    bottom: clamp(44px, 6.4svh, 68px);
   }
 
   .mf-robot-anchor {
-    width: clamp(150px, 40vw, 198px);
+    width: clamp(186px, 49vw, 246px);
   }
 }
 

@@ -557,7 +557,7 @@ export const Manifesto = () => {
       };
 
       // 8. Robot physical stage choreography (leans/frames revealed art, settles cleanly at end)
-      const swayScale = window.innerWidth < 860 ? 0.36 : 1;
+      const swayScale = window.innerWidth < 860 ? 0.2 : 1;
       tl.to(
         robotAnchor,
         {
