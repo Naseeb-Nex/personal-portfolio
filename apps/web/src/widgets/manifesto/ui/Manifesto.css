@@ -272,9 +272,9 @@
 
 .mf-deco--hand {
   position: absolute;
-  bottom: calc(100% + 0.14em);
-  left: 18%;
-  width: clamp(54px, 5.6vw, 84px);
+  bottom: calc(100% + 0.08em);
+  left: -0.22em;
+  width: clamp(50px, 5.2vw, 78px);
 }
 
 .mf-hand-wave {
@@ -350,7 +350,7 @@
 .mf-art--jar {
   right: clamp(48px, 11vw, 170px);
   bottom: clamp(84px, 11svh, 132px);
-  width: clamp(156px, 14.5vw, 212px);
+  width: clamp(104px, 9.8vw, 142px);
 }
 
 .mf-jar-picture,
@@ -369,7 +369,7 @@
 .mf-art--memory {
   left: clamp(56px, 11vw, 175px);
   bottom: clamp(104px, 14svh, 160px);
-  width: clamp(168px, 15.5vw, 228px);
+  width: clamp(112px, 10.4vw, 152px);
 }
 
 .mf-art-chip {
@@ -502,14 +502,14 @@
     right: 22px;
     top: 41%;
     bottom: auto;
-    width: 128px;
+    width: 86px;
   }
 
   .mf-art--memory {
     left: 20px;
     top: 44%;
     bottom: auto;
-    width: 152px;
+    width: 102px;
   }
 
   .mf-art-chip {
@@ -538,7 +538,8 @@
   }
 
   .mf-deco--hand {
-    width: 48px;
+    width: 44px;
+    left: -0.15em;
   }
 
   .mf-deco--arc,
@@ -649,11 +650,11 @@
   }
 
   .mf-art--jar {
-    width: 136px;
+    width: 92px;
   }
 
   .mf-art--memory {
-    width: 168px;
+    width: 112px;
   }
 
   .mf-robot-stage {

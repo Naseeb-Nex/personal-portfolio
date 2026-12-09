@@ -322,12 +322,12 @@ export const Manifesto = () => {
         0.09,
       );
 
-      // Hand halftone sticker above "brain"
+      // Hand halftone sticker next to "hands," chip
       tl.fromTo(
         '.mf-deco--hand',
         { scale: 0.35, rotate: -22, opacity: 0, y: 18 },
         { scale: 1, rotate: 6, opacity: 1, y: 0, duration: 0.08, ease: 'back.out(1.8)' },
-        0.06,
+        0.27,
       );
 
       // Rotating C-arc below "in a jar."
@@ -539,16 +539,16 @@ export const Manifesto = () => {
         const base = computeChipFocus(tp);
         const handoff = tp > 0.93 ? clamp(1 - (tp - 0.93) / 0.07, 0, 1) : 1;
 
-        const wHand = smoothWindow(tp, 0.055, 0.085, 0.125, 0.155);
-        const wJar = smoothWindow(tp, 0.13, 0.17, 0.26, 0.31);
-        const wMem = smoothWindow(tp, 0.33, 0.375, 0.495, 0.56);
+        const wJar = smoothWindow(tp, 0.12, 0.16, 0.25, 0.29);
+        const wHand = smoothWindow(tp, 0.27, 0.295, 0.33, 0.36);
+        const wMem = smoothWindow(tp, 0.34, 0.38, 0.50, 0.56);
 
         let focused = base;
-        if (wHand > 0.001) {
-          focused = blendFocus(focused, aimAtElement(handArt, robotRect), wHand);
-        }
         if (wJar > 0.001) {
           focused = blendFocus(focused, aimAtElement(jarArt, robotRect), wJar);
+        }
+        if (wHand > 0.001) {
+          focused = blendFocus(focused, aimAtElement(handArt, robotRect), wHand);
         }
         if (wMem > 0.001) {
           focused = blendFocus(focused, aimAtElement(memoryArt, robotRect), wMem);
@@ -675,23 +675,6 @@ export const Manifesto = () => {
             <span className="mf-word mf-word--dim" data-at="0.10">a</span>
 
             <span className="mf-word-anchor">
-              {/* Halftone sticker hand graphic above "brain" */}
-              <span className="mf-deco mf-deco--hand" aria-hidden="true">
-                <span className="mf-hand-wave">
-                  <picture className="mf-hand-picture">
-                    <source srcSet={handAvif} type="image/avif" />
-                    <source srcSet={handWebp} type="image/webp" />
-                    <img
-                      src={handPng}
-                      alt=""
-                      width={383}
-                      height={428}
-                      className="mf-hand-img"
-                      decoding="async"
-                    />
-                  </picture>
-                </span>
-              </span>
               <span className="mf-word-chars" aria-label="brain">
                 {BRAIN_CHARS.map((ch, idx) => (
                   <span key={idx} className="mf-char mf-char--brain" aria-hidden="true">
@@ -779,6 +762,23 @@ export const Manifesto = () => {
                 <circle cx="18" cy="18" r="5.5" fill="#1ee0c8" />
                 <circle cx="122" cy="82" r="5.5" fill="#c2ef4e" />
               </svg>
+              {/* Halftone sticker hand graphic next to "hands," chip */}
+              <span className="mf-deco mf-deco--hand" aria-hidden="true">
+                <span className="mf-hand-wave">
+                  <picture className="mf-hand-picture">
+                    <source srcSet={handAvif} type="image/avif" />
+                    <source srcSet={handWebp} type="image/webp" />
+                    <img
+                      src={handPng}
+                      alt=""
+                      width={383}
+                      height={428}
+                      className="mf-hand-img"
+                      decoding="async"
+                    />
+                  </picture>
+                </span>
+              </span>
               <span className="mf-chip mf-chip--teal mf-chip--hands">hands,</span>
               <span className="mf-chip mf-chip--pink mf-chip--memory">memory,</span>
             </span>
