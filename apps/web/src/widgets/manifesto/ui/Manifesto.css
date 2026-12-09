@@ -273,9 +273,14 @@
 .mf-deco--hand {
   position: absolute;
   bottom: calc(100% + 0.14em);
-  left: 22%;
-  width: clamp(44px, 4.8vw, 72px);
-  height: auto;
+  left: 18%;
+  width: clamp(54px, 5.6vw, 84px);
+}
+
+.mf-hand-wave {
+  display: block;
+  width: 100%;
+  will-change: transform;
 }
 
 .mf-deco--arc {
@@ -350,6 +355,10 @@
 
 .mf-jar-picture,
 .mf-jar-img,
+.mf-mem-picture,
+.mf-mem-img,
+.mf-hand-picture,
+.mf-hand-img,
 .mf-mem-svg {
   display: block;
   width: 100%;
@@ -446,7 +455,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: clamp(24px, 5svh, 52px);
+  bottom: clamp(20px, 4.2svh, 46px);
   z-index: 6;
   display: flex;
   justify-content: center;
@@ -454,7 +463,7 @@
 }
 
 .mf-robot-anchor {
-  width: clamp(168px, 21svh, 236px);
+  width: clamp(185px, 23svh, 260px);
   aspect-ratio: 1;
   max-width: 100%;
   will-change: transform;
@@ -529,7 +538,7 @@
   }
 
   .mf-deco--hand {
-    width: 38px;
+    width: 48px;
   }
 
   .mf-deco--arc,
@@ -548,11 +557,11 @@
   }
 
   .mf-robot-stage {
-    bottom: clamp(36px, 6svh, 64px);
+    bottom: clamp(50px, 7.2svh, 74px);
   }
 
   .mf-robot-anchor {
-    width: clamp(136px, 36vw, 180px);
+    width: clamp(150px, 40vw, 198px);
   }
 }
 
