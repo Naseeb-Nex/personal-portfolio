@@ -1,9 +1,8 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { SpectralGradientBg } from '../lib/SpectralGradientBg';
 import { XylophoneScene } from '../lib/XylophoneScene';
 import type { RobotScene } from '../lib/robot';
 import { HeroContent } from './HeroContent';
-import { RobotFace } from './RobotFace';
 import './Hero.css';
 
 export const Hero: React.FC = () => {
@@ -14,9 +13,6 @@ export const Hero: React.FC = () => {
   const sceneRef = useRef<XylophoneScene | null>(null);
   const robotSceneRef = useRef<RobotScene | null>(null);
 
-  const handleRobotReady = useCallback((robotScene: RobotScene) => {
-    robotSceneRef.current = robotScene;
-  }, []);
 
   useEffect(() => {
     if (!spectralContainerRef.current || !spectralCanvasRef.current) return;
@@ -39,9 +35,11 @@ export const Hero: React.FC = () => {
       container: containerRef.current,
       onBarStrike: () => {
         robotSceneRef.current?.notifyXylophoneStrike();
+        (window as unknown as { __HERO_ROBOT__?: { notifyXylophoneStrike?: () => void } }).__HERO_ROBOT__?.notifyXylophoneStrike?.();
       },
     });
     sceneRef.current = scene;
+    robotSceneRef.current = (window as unknown as { __HERO_ROBOT_SCENE__?: RobotScene | null }).__HERO_ROBOT_SCENE__ ?? null;
 
     return () => {
       scene.dispose();
@@ -73,7 +71,9 @@ export const Hero: React.FC = () => {
           <HeroContent />
         </div>
         <div className="hero-right-col">
-          <RobotFace onReady={handleRobotReady} />
+          {/* Anchor placeholder: the ONE shared robot (SharedRobot overlay)
+              is positioned over this box while the hero is in view. */}
+          <div className="hero-robot-anchor" data-robot-anchor="hero" aria-hidden="true" />
         </div>
       </div>
     </section>

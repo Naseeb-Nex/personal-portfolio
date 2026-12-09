@@ -49,25 +49,29 @@ const EYES_Y = -0.95;
 const EAR_HX = 17.7 / 2;
 const VENTS = Array.from({ length: 11 }, (_, i) => (i - 5) * 0.73);
 
-// Rotation clamps: +/-35 deg yaw (~0.6109 rad), +/-25 deg pitch (~0.4363 rad)
-const MAX_YAW = (35 * Math.PI) / 180;
+// Rotation clamps: +/-42 deg yaw (~0.7330 rad), +/-25 deg pitch (~0.4363 rad)
+const MAX_YAW = (42 * Math.PI) / 180;
 const MAX_PITCH = (25 * Math.PI) / 180;
 
 // Eye travel limits inside screen boundary
-const LOOK_X = 1.0;
-const LOOK_Y = 0.65;
+const LOOK_X = 1.35;
+const LOOK_Y = 0.95;
 
 const MAX_PIXELS = 96;
 const LED_GLOW = 2.4;
 
-// Frame body at roughly two-thirds of visual wrapper; preserve breathing room for pointer rotation.
-const FIT_WIDTH = 25;
-const FIT_HEIGHT = 24;
+// Frame body cleanly with breathing room for pointer rotation (+~8% closer vs 25x24).
+const FIT_WIDTH = 23.2;
+const FIT_HEIGHT = 22.3;
 const VIEW = new Vector3(16, 9, 44).normalize();
 
 export interface RobotSceneOptions {
   canvas: HTMLCanvasElement;
   container: HTMLElement;
+  /** Disable the autonomous emotion machine + pointer tracking (manifesto scroll drive). */
+  manualMode?: boolean;
+  /** Optional LED override applied on top of the expression's LEDs. */
+  ledOverride?: Leds | null;
 }
 
 export class RobotScene {
@@ -117,6 +121,10 @@ export class RobotScene {
   private isDisposed = false;
   private isPaused = false;
   private prefersReducedMotion = false;
+  private manualMode = false;
+  private pointerTurnOffset = { x: 0, y: 0 };
+  private pointerLookOffset = { x: 0, y: 0 };
+  private ledOverride: Leds | null = null;
   private resizeObserver?: ResizeObserver;
 
   private scratchColor = new Color();
@@ -124,6 +132,8 @@ export class RobotScene {
   constructor(options: RobotSceneOptions) {
     this.canvas = options.canvas;
     this.container = options.container;
+    this.manualMode = options.manualMode ?? false;
+    this.ledOverride = options.ledOverride ?? null;
 
     this.checkReducedMotion();
 
@@ -191,6 +201,10 @@ export class RobotScene {
     // Initial expression (square eyes)
     this.setExpression('neutral');
 
+    if (this.ledOverride) {
+      this.updateLeds(this.ledOverride, performance.now() / 1000, 1 / 60);
+    }
+
     // Events & Observers
     this.bindEvents();
     this.onResize();
@@ -208,6 +222,7 @@ export class RobotScene {
         nextExpression: () => this.nextExpression(),
         poke: () => this.poke(),
         notifyXylophoneStrike: () => this.notifyXylophoneStrike(),
+        setManualMode: (on: boolean) => this.setManualMode(on),
       };
     }
 
@@ -353,6 +368,7 @@ export class RobotScene {
   }
 
   public notifyXylophoneStrike() {
+    if (this.manualMode) return;
     const next = this.emotionMachine.onXylophoneStrike(performance.now());
     if (next !== this.currentExpression) {
       this.setExpression(next);
@@ -361,6 +377,51 @@ export class RobotScene {
 
   public getExpression(): ExpressionName {
     return this.currentExpression;
+  }
+
+  /** Override LEDs without changing the face (e.g. dim/off in idle stage). */
+  public setLedOverride(leds: Leds | null) {
+    this.ledOverride = leds;
+  }
+
+  public getLedOverride(): Leds | null {
+    return this.ledOverride;
+  }
+
+  /**
+   * Drive robot yaw/pitch from a scroll progress value (0..1).
+   * Used by Manifesto via a shared mutable ref — called per frame from
+   * RobotScene.animate or externally; never triggers React state.
+   */
+  /** Toggle hero-autonomous behaviour (pointer follow + emotion machine) at runtime. */
+  public setManualMode(on: boolean) {
+    this.manualMode = on;
+    if (on) {
+      this.targetTurn.x = 0; this.targetTurn.y = 0;
+      this.targetLook.x = 0; this.targetLook.y = 0;
+    }
+  }
+
+  public isManualMode(): boolean {
+    return this.manualMode;
+  }
+
+  public setScrollDrive(
+    progress: number,
+    focus?: { yaw: number; pitch: number; lookX: number; lookY: number } | null,
+  ) {
+    if (!this.manualMode) return;
+    const p = MathUtils.clamp(progress, 0, 1);
+    const baseYaw = focus ? focus.yaw : Math.sin(p * Math.PI) * 0.35;
+    const basePitch = focus ? focus.pitch : Math.sin(p * Math.PI * 2) * 0.08;
+    const baseLookX = focus ? focus.lookX : 0;
+    const baseLookY = focus ? focus.lookY : Math.sin(p * Math.PI) * 0.3;
+    // subtle pointer look-at on top (25% gain); offsets decay via damp in animate
+    const g = 0.25;
+    this.targetTurn.y = MathUtils.clamp(baseYaw + this.pointerTurnOffset.y * g, -MAX_YAW, MAX_YAW);
+    this.targetTurn.x = MathUtils.clamp(basePitch + this.pointerTurnOffset.x * g, -MAX_PITCH, MAX_PITCH);
+    this.targetLook.x = MathUtils.clamp(baseLookX + this.pointerLookOffset.x * g, -LOOK_X, LOOK_X);
+    this.targetLook.y = MathUtils.clamp(baseLookY + this.pointerLookOffset.y * g, -LOOK_Y, LOOK_Y);
   }
 
   private updateCameraFit(forcedWidth?: number, forcedHeight?: number) {
@@ -410,6 +471,20 @@ export class RobotScene {
   }
 
   private handlePointerActivity(clientX: number, clientY: number) {
+    // Manual (manifesto) mode: subtle pointer look-at blended over the
+    // scroll drive — emotion machine stays stage-driven, but the head
+    // still follows the cursor. Autonomous mode: original behaviour.
+    if (this.manualMode) {
+      const nowM = performance.now();
+      this.lastPointerPos = { x: clientX, y: clientY };
+      this.lastPointerTime = nowM;
+      this.updateLookTarget(clientX, clientY);
+      this.pointerTurnOffset.x = this.targetTurn.x;
+      this.pointerTurnOffset.y = this.targetTurn.y;
+      this.pointerLookOffset.x = this.targetLook.x;
+      this.pointerLookOffset.y = this.targetLook.y;
+      return;
+    }
     const now = performance.now();
     const proximityNorm = this.updateLookTarget(clientX, clientY);
 
@@ -470,19 +545,31 @@ export class RobotScene {
     this.poke();
   };
 
+  private lastResizeW = 0;
+  private lastResizeH = 0;
+  private lastResizeDpr = 0;
+
   private onResize = () => {
     if (this.isDisposed) return;
-    const rect = this.container.getBoundingClientRect();
-    const width = Math.round(rect.width);
-    const height = Math.round(rect.height);
+    const width = Math.round(this.container.clientWidth);
+    const height = Math.round(this.container.clientHeight);
     if (width === 0 || height === 0) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (width === this.lastResizeW && height === this.lastResizeH && dpr === this.lastResizeDpr) {
+      return;
+    }
+    this.lastResizeW = width;
+    this.lastResizeH = height;
+    this.lastResizeDpr = dpr;
+
     this.canvas.style.width = '100%';
     this.canvas.style.height = '100%';
     this.renderer.setSize(width, height, false);
     this.renderer.setPixelRatio(dpr);
     this.updateCameraFit(width, height);
+    // Render immediately so setSize() never leaves the buffer blank before next rAF
+    this.renderer.render(this.scene, this.camera);
 
     if (this.lastPointerPos) {
       this.updateLookTarget(this.lastPointerPos.x, this.lastPointerPos.y);
@@ -559,14 +646,23 @@ export class RobotScene {
     const t = now / 1000;
 
     // Update emotion state machine (handles expiry & idle -> sleepy)
-    const nextExpr = this.emotionMachine.update(now);
-    if (nextExpr !== this.currentExpression) {
-      this.setExpression(nextExpr);
+    // Skipped in manual mode — Manifesto drives expression via setExpression on discrete stage crossings.
+    if (!this.manualMode) {
+      const nextExpr = this.emotionMachine.update(now);
+      if (nextExpr !== this.currentExpression) {
+        this.setExpression(nextExpr);
+      }
     }
 
     // After ~3s without pointer activity, gently return to neutral
     const isIdle = now - this.lastPointerTime > 3000;
-    if (isIdle) {
+    if (this.manualMode && isIdle) {
+      this.pointerTurnOffset.x = MathUtils.damp(this.pointerTurnOffset.x, 0, 3, delta);
+      this.pointerTurnOffset.y = MathUtils.damp(this.pointerTurnOffset.y, 0, 3, delta);
+      this.pointerLookOffset.x = MathUtils.damp(this.pointerLookOffset.x, 0, 3, delta);
+      this.pointerLookOffset.y = MathUtils.damp(this.pointerLookOffset.y, 0, 3, delta);
+    }
+    if (!this.manualMode && isIdle) {
       this.targetTurn.x = 0;
       this.targetTurn.y = 0;
       this.targetLook.x = 0;
@@ -644,10 +740,15 @@ export class RobotScene {
     }
 
     // LEDs
-    this.updateLeds(ledsFor(this.currentExpression), t, delta);
+    this.updateLeds(this.ledOverride ?? ledsFor(this.currentExpression), t, delta);
 
     // Render
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** Re-measure container and resize renderer (for shared fixed overlay whose box changes per frame). */
+  public syncSize() {
+    this.onResize();
   }
 
   public dispose() {

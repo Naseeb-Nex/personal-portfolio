@@ -5,6 +5,7 @@ import { AboutMe } from '../../../widgets/about';
 import { Career } from '../../../widgets/career';
 import { Contact } from '../../../widgets/contact';
 import { Navbar } from '../../../widgets/navbar';
+import { SharedRobot } from '../../../widgets/shared-robot';
 
 export const HomePage = () => {
 
@@ -28,6 +29,8 @@ export const HomePage = () => {
       <AboutMe />
       <Career />
       <Contact />
+      {/* ONE persistent lilpix robot: Hero -> Manifesto -> scrolls away */}
+      <SharedRobot />
     </div>
   );
 };
