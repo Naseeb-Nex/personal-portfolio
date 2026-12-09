@@ -28,25 +28,26 @@ test.describe('Typography Design Tokens', () => {
     expect(parseFloat(manifestoStyles.fontSize)).toBeGreaterThanOrEqual(46);
     expect(parseFloat(manifestoStyles.fontSize)).toBeLessThanOrEqual(88);
 
-    // 2. About Heading (display-lg: 62px)
-    const aboutHeading = page.locator('.about-heading');
-    await expect(aboutHeading).toBeVisible();
-    const aboutStyles = await aboutHeading.evaluate((el) => {
+    // 2. About Statement (Be Vietnam Pro, weight 300)
+    const aboutStatement = page.locator('.about-statement');
+    await expect(aboutStatement).toBeVisible();
+    const aboutStyles = await aboutStatement.evaluate((el) => {
       const cs = window.getComputedStyle(el);
       return { fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight };
     });
     expect(aboutStyles.fontFamily).toContain('Be Vietnam Pro');
-    expect(aboutStyles.fontSize).toBe('62px'); // --text-display-lg-size
+    expect(aboutStyles.fontWeight).toBe('300');
+    expect(parseFloat(aboutStyles.fontSize)).toBeGreaterThanOrEqual(42);
 
-    // 3. About Body Text (body-lg: 18px)
-    const aboutBody = page.locator('.about-right p').first();
-    await expect(aboutBody).toBeVisible();
-    const aboutBodyStyles = await aboutBody.evaluate((el) => {
+    // 3. About Column Text (Be Vietnam Pro)
+    const aboutCol = page.locator('.about-col').first();
+    await expect(aboutCol).toBeVisible();
+    const aboutColStyles = await aboutCol.evaluate((el) => {
       const cs = window.getComputedStyle(el);
       return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
     });
-    expect(aboutBodyStyles.fontFamily).toContain('Be Vietnam Pro');
-    expect(aboutBodyStyles.fontSize).toBe('18px'); // --text-body-lg-size
+    expect(aboutColStyles.fontFamily).toContain('Be Vietnam Pro');
+    expect(aboutColStyles.fontSize).toBe('13px'); // --text-caption-size
 
     // 4. Career Title (display-lg: 62px)
     const careerTitle = page.locator('.career-title');
@@ -171,13 +172,14 @@ test.describe('Typography Design Tokens', () => {
     expect(parseFloat(manifestoStyles.fontSize)).toBeGreaterThanOrEqual(26);
     expect(parseFloat(manifestoStyles.fontSize)).toBeLessThanOrEqual(40);
 
-    // About Heading steps down: 62px -> 24px (mobile display-lg)
-    const aboutHeading = page.locator('.about-heading');
-    await expect(aboutHeading).toBeVisible();
-    const aboutStyles = await aboutHeading.evaluate((el) => {
+    // About Statement scales down on mobile
+    const aboutStatement = page.locator('.about-statement');
+    await expect(aboutStatement).toBeVisible();
+    const aboutStyles = await aboutStatement.evaluate((el) => {
       const cs = window.getComputedStyle(el);
-      return { fontSize: cs.fontSize };
+      return { fontSize: cs.fontSize, fontWeight: cs.fontWeight };
     });
-    expect(aboutStyles.fontSize).toBe('24px'); // --text-display-lg-size @ <=480px
+    expect(aboutStyles.fontWeight).toBe('300');
+    expect(parseFloat(aboutStyles.fontSize)).toBeLessThanOrEqual(36);
   });
 });
