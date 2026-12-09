@@ -13,12 +13,21 @@ export interface RobotFocus {
   lookY: number;
 }
 
+export interface RobotScreenRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 export const sharedRobotStore: {
   scene: RobotScene | null;
   progress: number;
   focus: RobotFocus | null;
+  computeFocus: ((p: number, robotRect: RobotScreenRect) => RobotFocus | null) | null;
 } = {
   scene: null,
   progress: 0,
   focus: null,
+  computeFocus: null,
 };

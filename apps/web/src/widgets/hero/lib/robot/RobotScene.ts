@@ -49,20 +49,20 @@ const EYES_Y = -0.95;
 const EAR_HX = 17.7 / 2;
 const VENTS = Array.from({ length: 11 }, (_, i) => (i - 5) * 0.73);
 
-// Rotation clamps: +/-35 deg yaw (~0.6109 rad), +/-25 deg pitch (~0.4363 rad)
-const MAX_YAW = (35 * Math.PI) / 180;
+// Rotation clamps: +/-42 deg yaw (~0.7330 rad), +/-25 deg pitch (~0.4363 rad)
+const MAX_YAW = (42 * Math.PI) / 180;
 const MAX_PITCH = (25 * Math.PI) / 180;
 
 // Eye travel limits inside screen boundary
-const LOOK_X = 1.0;
-const LOOK_Y = 0.65;
+const LOOK_X = 1.35;
+const LOOK_Y = 0.95;
 
 const MAX_PIXELS = 96;
 const LED_GLOW = 2.4;
 
-// Frame body at roughly two-thirds of visual wrapper; preserve breathing room for pointer rotation.
-const FIT_WIDTH = 25;
-const FIT_HEIGHT = 24;
+// Frame body cleanly with breathing room for pointer rotation (+~8% closer vs 25x24).
+const FIT_WIDTH = 23.2;
+const FIT_HEIGHT = 22.3;
 const VIEW = new Vector3(16, 9, 44).normalize();
 
 export interface RobotSceneOptions {
@@ -368,6 +368,7 @@ export class RobotScene {
   }
 
   public notifyXylophoneStrike() {
+    if (this.manualMode) return;
     const next = this.emotionMachine.onXylophoneStrike(performance.now());
     if (next !== this.currentExpression) {
       this.setExpression(next);

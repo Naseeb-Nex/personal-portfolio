@@ -137,7 +137,12 @@ export const SharedRobot: React.FC = () => {
           scene.setExpression('neutral');
         }
       }
-      if (manual) scene.setScrollDrive(p, sharedRobotStore.focus);
+      if (manual) {
+        const focus = sharedRobotStore.computeFocus
+          ? sharedRobotStore.computeFocus(p, target)
+          : sharedRobotStore.focus;
+        scene.setScrollDrive(p, focus);
+      }
     };
     gsap.ticker.add(frame);
     frame();
