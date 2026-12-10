@@ -1,6 +1,7 @@
 import { Hero } from '../../../widgets/hero';
 import { Manifesto } from '../../../widgets/manifesto';
 import { About } from '../../../widgets/about';
+import { HowIBuild } from '../../../widgets/how-i-build';
 import { Career } from '../../../widgets/career';
 import { Contact } from '../../../widgets/contact';
 import { Navbar } from '../../../widgets/navbar';
@@ -25,6 +26,7 @@ export const HomePage = () => {
 
       <Manifesto />
       <About />
+      <HowIBuild />
       <Career />
       <Contact />
       {/* ONE persistent lilpix robot: Hero -> Manifesto -> About */}
