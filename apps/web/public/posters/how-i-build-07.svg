@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 700" width="500" height="700" fill="none">
+  <defs>
+    <linearGradient id="spec" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFE5F1"/>
+      <stop offset="50%" stop-color="#F042FF"/>
+      <stop offset="100%" stop-color="#7226FF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="34%" r="52%">
+      <stop offset="0%" stop-color="#F042FF" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#7226FF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fadeDown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#050507" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#050507" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#050507" stop-opacity="0.98"/>
+    </linearGradient>
+  </defs>
+  <rect width="500" height="700" rx="22" fill="#050507"/>
+  <rect width="500" height="700" rx="22" fill="url(#glow)"/>
+  <g opacity="0.16" stroke="#262626" stroke-width="1">
+    <line x1="0" y1="140" x2="500" y2="140"/>
+    <line x1="0" y1="350" x2="500" y2="350"/>
+    <line x1="125" y1="0" x2="125" y2="700"/>
+    <line x1="375" y1="0" x2="375" y2="700"/>
+  </g>
+  <text x="34" y="54" fill="#bdb8c0" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="16" font-weight="300" letter-spacing="2">07 / 08</text>
+  <rect x="404" y="40" width="62" height="3" rx="1.5" fill="url(#spec)"/>
+  <g transform="translate(250 225)" fill="none">
+        <rect x="-112" y="-82" width="152" height="16" rx="8" fill="#141414" stroke="#262626"/>
+        <rect x="-112" y="-82" width="110" height="16" rx="8" fill="url(#spec)" opacity="0.9"/>
+        <rect x="-64" y="-42" width="176" height="16" rx="8" fill="#141414" stroke="#262626"/>
+        <rect x="-64" y="-42" width="128" height="16" rx="8" fill="#F042FF" opacity="0.75"/>
+        <rect x="-96" y="-2" width="192" height="16" rx="8" fill="#141414" stroke="#262626"/>
+        <rect x="-96" y="-2" width="84" height="16" rx="8" fill="#7226FF" opacity="0.85"/>
+        <rect x="-32" y="38" width="144" height="16" rx="8" fill="#141414" stroke="#262626"/>
+        <rect x="-32" y="38" width="112" height="16" rx="8" fill="#FFE5F1" opacity="0.85"/>
+        <path d="M-112 92 H-40 L-22 68 L-4 106 L16 78 L34 92 H112" stroke="url(#spec)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+  <rect y="360" width="500" height="340" rx="22" fill="url(#fadeDown)"/>
+  <rect x="0.75" y="0.75" width="498.5" height="698.5" rx="21.25" stroke="#262626" stroke-width="1.5"/>
+</svg>
