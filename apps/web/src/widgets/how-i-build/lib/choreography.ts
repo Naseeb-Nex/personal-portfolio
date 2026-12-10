@@ -73,17 +73,17 @@ function scatterPose(i: number, p: number, vw: number, vh: number): CardPose {
 }
 
 function ringPose(i: number, total: number, p: number, vw: number): CardPose {
-  const radius = Math.min(360, vw * 0.26);
+  const radius = Math.min(410, vw * 0.29);
   const spin = range(p, 0.14, 0.32) * Math.PI * 0.7;
   const angle = (i / total) * Math.PI * 2 + spin;
   return {
     x: Math.sin(angle) * radius,
-    y: Math.sin(angle * 2) * 14,
-    z: Math.cos(angle) * radius - radius * 0.75,
-    rx: 0,
+    y: -Math.cos(angle) * 34,
+    z: Math.cos(angle) * radius - radius * 0.65,
+    rx: -8,
     ry: (angle * 180) / Math.PI,
     rz: 0,
-    scale: 0.88,
+    scale: 0.76,
     opacity: 1,
     blur: 0,
   };
@@ -92,18 +92,18 @@ function ringPose(i: number, total: number, p: number, vw: number): CardPose {
 function tiltedGridPose(i: number, vw: number, vh: number): CardPose {
   const col = i % 4;
   const row = Math.floor(i / 4);
-  const stepX = Math.min(185, vw * 0.125);
-  const stepY = Math.min(255, vh * 0.28);
-  const cx = -vw * 0.18 + (col - 1.5) * stepX;
+  const stepX = Math.min(196, vw * 0.136);
+  const stepY = Math.min(268, vh * 0.295);
+  const cx = -vw * 0.175 + (col - 1.5) * stepX;
   const cy = (row - 0.5) * stepY;
   return {
     x: cx,
     y: cy,
-    z: (col - 1.5) * -28 + (row - 0.5) * 18,
-    rx: 18,
-    ry: 24,
-    rz: -8,
-    scale: 0.78,
+    z: (col - 1.5) * -18 + (row - 0.5) * 14,
+    rx: 10,
+    ry: 14,
+    rz: -4,
+    scale: 0.62,
     opacity: 1,
     blur: 0,
   };
