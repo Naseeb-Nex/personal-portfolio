@@ -12,7 +12,7 @@ export const HomePage = () => {
     <div
       className="page-wrapper"
       style={{
-        backgroundColor: 'var(--bg-dark, #000000)',
+        backgroundColor: 'var(--about-bg, var(--bg-dark, #000000))',
         minHeight: '100vh',
         position: 'relative',
         overflow: 'hidden',

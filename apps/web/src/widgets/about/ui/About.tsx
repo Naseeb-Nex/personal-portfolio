@@ -8,6 +8,14 @@ import './About.css';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+const BG_START = '#000000';
+const BG_MID = '#5C4B47';
+const BG_END = '#F3ECE8';
+const TEXT_START = '#FFFFFF';
+const TEXT_END = '#0B0B0B';
+const MUTED_START = 'rgba(255, 255, 255, 0.64)';
+const MUTED_END = '#4A4441';
+
 const PREFIX_WORDS = ABOUT_COPY.introPrefix.split(' ');
 const REST_WORDS = ABOUT_COPY.statementRest.split(' ');
 
@@ -45,25 +53,49 @@ export const About = () => {
         },
       });
 
+      const root = document.documentElement;
+      const applyColors = (bg: string, text: string, muted: string) => {
+        root.style.setProperty('--about-bg', bg);
+        root.style.setProperty('--about-text', text);
+        root.style.setProperty('--about-muted', muted);
+      };
+      const clearColors = () => {
+        root.style.removeProperty('--about-bg');
+        root.style.removeProperty('--about-text');
+        root.style.removeProperty('--about-muted');
+      };
+
       if (prefersReduced) {
+        applyColors(BG_END, TEXT_END, MUTED_END);
         gsap.set(words, { opacity: 1, y: 0 });
         gsap.set(cols, { opacity: 1, y: 0 });
-        return () => focusTrigger.kill();
+        return () => {
+          focusTrigger.kill();
+          clearColors();
+        };
       }
 
+      const colorState = { bg: BG_START, text: TEXT_START, muted: MUTED_START };
+      applyColors(colorState.bg, colorState.text, colorState.muted);
       gsap.set(words, { opacity: 0.2, y: 8 });
       gsap.set(cols, { opacity: 0, y: 24 });
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top 80%',
-          end: 'bottom 88%',
+          start: 'top 95%',
+          end: 'top 10%',
           scrub: 0.85,
           invalidateOnRefresh: true,
         },
         defaults: { ease: 'none' },
+        onUpdate: () => applyColors(colorState.bg, colorState.text, colorState.muted),
       });
+
+      // Scroll-scrubbed background & text transition: #000000 -> #5C4B47 -> #F3ECE8
+      tl.to(colorState, { bg: BG_MID, duration: 0.45 }, 0)
+        .to(colorState, { bg: BG_END, duration: 0.45 }, 0.45)
+        .to(colorState, { text: TEXT_END, muted: MUTED_END, duration: 0.45 }, 0.42);
 
       const wordCount = Math.max(1, words.length);
       words.forEach((word, index) => {
@@ -93,6 +125,7 @@ export const About = () => {
       return () => {
         focusTrigger.kill();
         sharedRobotStore.computeFocus = null;
+        clearColors();
       };
     },
     { scope: sectionRef },
