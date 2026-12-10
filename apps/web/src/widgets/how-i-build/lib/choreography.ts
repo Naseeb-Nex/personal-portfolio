@@ -92,18 +92,18 @@ function ringPose(i: number, total: number, p: number, vw: number): CardPose {
 function tiltedGridPose(i: number, vw: number, vh: number): CardPose {
   const col = i % 4;
   const row = Math.floor(i / 4);
-  const stepX = Math.min(196, vw * 0.136);
-  const stepY = Math.min(268, vh * 0.295);
-  const cx = -vw * 0.175 + (col - 1.5) * stepX;
-  const cy = (row - 0.5) * stepY;
+  const stepX = Math.min(272, vw * 0.19);
+  const stepY = Math.min(380, vh * 0.425);
+  const cx = -vw * 0.25 + (col - 1.5) * stepX;
+  const cy = vh * 0.04 + (row - 0.5) * stepY;
   return {
     x: cx,
     y: cy,
-    z: (col - 1.5) * -18 + (row - 0.5) * 14,
-    rx: 10,
-    ry: 14,
-    rz: -4,
-    scale: 0.62,
+    z: (col - 1.5) * -14 + (row - 0.5) * 12,
+    rx: 12,
+    ry: 16,
+    rz: -6,
+    scale: 0.92,
     opacity: 1,
     blur: 0,
   };

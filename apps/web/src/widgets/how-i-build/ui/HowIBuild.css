@@ -216,7 +216,7 @@
 
 .hib-card-title {
   font-family: var(--font-display, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
-  font-size: clamp(14px, 1.15vw, 17px);
+  font-size: clamp(15px, 1.25vw, 18px);
   font-weight: 300;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -225,7 +225,7 @@
 }
 
 .hib-card-summary {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 300;
   line-height: 1.35;
   color: #bdb8c0;
@@ -239,6 +239,15 @@
   gap: 4px;
   margin: 2px 0 0;
   padding: 0;
+  transition: opacity 0.2s ease, max-height 0.2s ease;
+}
+
+.hib-stage.is-grid-stage .hib-card-chips {
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  margin: 0;
+  pointer-events: none;
 }
 
 .hib-card-chip {
@@ -363,9 +372,18 @@
     top: auto;
     margin: 0;
     width: 100%;
+    aspect-ratio: auto;
+    justify-content: flex-start;
     transform: none !important;
     opacity: 1 !important;
     filter: none !important;
+  }
+
+  .hib-card-poster {
+    flex: none;
+    height: 185px;
+    object-fit: cover;
+    object-position: center 18%;
   }
 }
 

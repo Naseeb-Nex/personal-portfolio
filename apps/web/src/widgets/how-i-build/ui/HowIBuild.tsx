@@ -43,6 +43,9 @@ export const HowIBuild = () => {
       card.style.zIndex = isSpotlight ? '30' : String(10 + i);
     });
 
+    if (stageRef.current) {
+      stageRef.current.classList.toggle('is-grid-stage', p >= 0.34 && p < 0.5);
+    }
     if (introRef.current) {
       introRef.current.style.opacity = state.introOpacity.toFixed(3);
       introRef.current.style.pointerEvents = state.introOpacity > 0.1 ? 'auto' : 'none';
