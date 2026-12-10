@@ -89,13 +89,36 @@ export const About = () => {
           invalidateOnRefresh: true,
         },
         defaults: { ease: 'none' },
-        onUpdate: () => applyColors(colorState.bg, colorState.text, colorState.muted),
+        onUpdate: function () {
+          applyColors(colorState.bg, colorState.text, colorState.muted);
+          if (navContainer) {
+            const hidden = this.progress() >= 0.88 && !navContainer.matches(':focus-within');
+            navContainer.classList.toggle('is-scroll-hidden', hidden);
+            if (hidden) navContainer.setAttribute('aria-hidden', 'true');
+            else navContainer.removeAttribute('aria-hidden');
+          }
+        },
       });
+
+      const navEl = document.querySelector<HTMLElement>('.navbar');
+      const navContainer = document.querySelector<HTMLElement>('.nav-links-container');
 
       // Scroll-scrubbed background & text transition: #000000 -> #5C4B47 -> #F3ECE8
       tl.to(colorState, { bg: BG_MID, duration: 0.45 }, 0)
         .to(colorState, { bg: BG_END, duration: 0.45 }, 0.45)
         .to(colorState, { text: TEXT_END, muted: MUTED_END, duration: 0.45 }, 0.42);
+
+      if (navContainer) {
+        tl.to(
+          navContainer,
+          {
+            y: () => -(navContainer.offsetHeight + (navEl?.offsetTop ?? 24) + 16),
+            opacity: 0,
+            duration: 0.9,
+          },
+          0,
+        );
+      }
 
       const wordCount = Math.max(1, words.length);
       words.forEach((word, index) => {
@@ -126,6 +149,11 @@ export const About = () => {
         focusTrigger.kill();
         sharedRobotStore.computeFocus = null;
         clearColors();
+        if (navContainer) {
+          navContainer.classList.remove('is-scroll-hidden');
+          navContainer.removeAttribute('aria-hidden');
+          gsap.set(navContainer, { clearProps: 'transform,opacity' });
+        }
       };
     },
     { scope: sectionRef },

@@ -37,6 +37,19 @@
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   pointer-events: auto;
+  will-change: transform, opacity;
+}
+
+.nav-links-container.is-scroll-hidden:not(:focus-within) {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.nav-links-container:focus-within {
+  transform: translate3d(0, 0, 0) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  visibility: visible !important;
 }
 
 .nav-active-indicator {
@@ -131,6 +144,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .nav-links-container {
+    will-change: auto;
+  }
   .nav-active-indicator,
   .nav-active-indicator::before {
     transition: none;

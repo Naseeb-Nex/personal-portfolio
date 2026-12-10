@@ -125,4 +125,35 @@ test.describe('About Section', () => {
     );
     expect(overflow).toBe(false);
   });
+
+  test('navbar pill hides off-screen at end of bg transition and restores when scrolled back to top', async ({
+    page,
+  }) => {
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(500);
+
+      const navContainer = page.locator('.nav-links-container');
+      const initialBox = await navContainer.boundingBox();
+      expect(initialBox).not.toBeNull();
+      expect(initialBox!.y).toBeGreaterThan(0);
+
+      await page.locator('.about-section').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(1100);
+
+      const hiddenBox = await navContainer.boundingBox();
+      expect(hiddenBox).not.toBeNull();
+      expect(hiddenBox!.y).toBeLessThan(0);
+      await expect(navContainer).toHaveCSS('pointer-events', 'none');
+
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(1100);
+
+      const restoredBox = await navContainer.boundingBox();
+      expect(restoredBox).not.toBeNull();
+      expect(Math.abs(restoredBox!.y - initialBox!.y)).toBeLessThanOrEqual(1);
+      await expect(navContainer).toHaveCSS('pointer-events', 'auto');
+    }
+  });
 });
