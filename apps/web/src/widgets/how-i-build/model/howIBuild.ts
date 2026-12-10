@@ -22,7 +22,7 @@ export interface HowIBuildCard {
 export const HOW_I_BUILD_COPY = {
   introLeft: 'How I build',
   introRight: 'AI systems',
-  gridHeading: 'Built for production',
+  gridHeading: 'How I build',
   gridBody:
     'Eight disciplines that turn brittle prompts into reliable software—from agent loops and retrieval to evals, observability, and shipping.',
   marquee: 'Design the loop. Ground the data. Guard the edges. Ship the system.',
