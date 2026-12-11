@@ -5,38 +5,39 @@
   color: #ffffff;
   font-family: var(--font-display, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
   font-weight: 300;
+  padding: clamp(64px, 8vh, 96px) 0 clamp(72px, 10vh, 112px);
   z-index: 6;
   overflow: hidden;
 }
 
-.hib-stage {
-  --card-w: clamp(220px, 18.5vw, 286px);
-  position: relative;
+.hib-band-wrap {
   width: 100%;
-  height: 100vh;
-  height: 100svh;
-  perspective: 1400px;
-  perspective-origin: 50% 50%;
-  overflow: hidden;
-  background-color: #000000;
 }
 
-/* Stage 1: Split intro framing */
-.hib-intro {
-  position: absolute;
-  inset: 0;
+.hib-curved-band {
+  height: clamp(440px, 60vh, 560px);
+  width: 100%;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
-  padding: 0 clamp(28px, 6vw, 96px);
-  pointer-events: none;
-  z-index: 25;
 }
 
-.hib-intro-left,
-.hib-intro-right {
+.hib-band-overlay {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  padding: 12px clamp(20px, 5vw, 64px) 8px;
+  pointer-events: none;
+}
+
+.hib-heading {
   font-family: var(--font-display, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
-  font-size: clamp(36px, 5.2vw, 76px);
+  font-size: clamp(36px, 4.8vw, 64px);
   font-weight: 300;
   line-height: 1.02;
   letter-spacing: -0.03em;
@@ -44,357 +45,104 @@
   margin: 0;
 }
 
-/* Stage 2: Right-side copy during tilted 3D grid */
-.hib-grid-copy {
-  position: absolute;
-  right: clamp(28px, 6vw, 96px);
-  top: 50%;
-  transform: translateY(-50%);
-  width: min(440px, 36vw);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 25;
-}
-
-.hib-grid-heading {
-  font-family: var(--font-display, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
-  font-size: clamp(32px, 4vw, 58px);
-  font-weight: 300;
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-  color: #ffffff;
-  margin: 0 0 18px;
-}
-
-.hib-grid-body {
+.hib-subheading {
+  max-width: 560px;
   font-size: clamp(14px, 1.15vw, 17px);
   font-weight: 300;
-  line-height: 1.5;
+  line-height: 1.45;
   color: #bdb8c0;
   margin: 0;
 }
 
-/* Stage 3: Left-side interactive list */
-.hib-list {
-  position: absolute;
-  left: clamp(28px, 5.5vw, 88px);
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  gap: clamp(4px, 0.9vh, 10px);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 35;
-  max-width: 40vw;
-}
-
-.hib-list-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  background: transparent;
-  border: none;
-  padding: 4px 8px 4px 0;
-  cursor: pointer;
-  text-align: left;
-  font-family: var(--font-display, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
-  font-size: clamp(20px, 2.4vw, 38px);
-  font-weight: 300;
-  line-height: 1.18;
-  letter-spacing: -0.025em;
-  color: #ffffff;
-  opacity: 0.34;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.hib-list-row:hover {
-  opacity: 0.78;
-}
-
-.hib-list-row.is-active {
-  opacity: 1;
-}
-
-.hib-list-row:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 4px;
-  border-radius: 6px;
-  opacity: 1;
-}
-
-.hib-list-arrow {
-  display: inline-block;
-  width: 0;
-  overflow: hidden;
-  opacity: 0;
-  transform: translateX(-8px);
-  transition: width 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
-}
-
-.hib-list-row.is-active .hib-list-arrow {
-  width: 1.15em;
-  opacity: 1;
-  transform: translateX(0);
-}
-
-/* 3D Cards Layer */
-.hib-cards-layer {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-
-.hib-card {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--card-w);
-  aspect-ratio: 1 / 1.4;
-  margin-left: calc(var(--card-w) / -2);
-  margin-top: calc(var(--card-w) * -0.7);
-  border-radius: 16px;
-  overflow: hidden;
-  background-color: #050507;
-  border: 1px solid #262626;
-  transform-style: preserve-3d;
-  will-change: transform, opacity, filter;
-  backface-visibility: visible;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  pointer-events: auto;
-}
-
-.hib-card.is-active {
-  border-color: rgba(240, 66, 255, 0.55);
-  box-shadow:
-    0 0 0 1px rgba(255, 229, 241, 0.22),
-    0 20px 60px rgba(114, 38, 255, 0.28);
-}
-
-.hib-card-poster {
-  position: relative;
-  flex: 1 1 0;
-  min-height: 96px;
+/* 8-discipline keyword directory below curved band */
+.hib-index-grid {
   width: 100%;
-  object-fit: contain;
-  object-position: center 35%;
-  display: block;
-  pointer-events: none;
+  max-width: 1320px;
+  margin: clamp(36px, 5vh, 56px) auto 0;
+  padding: 0 clamp(20px, 5vw, 64px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 
-.hib-card-content {
-  position: relative;
-  flex: 0 0 auto;
-  z-index: 2;
-  padding: 10px 14px 13px;
-  background: linear-gradient(
-    180deg,
-    rgba(5, 5, 7, 0) 0%,
-    rgba(5, 5, 7, 0.9) 18%,
-    rgba(5, 5, 7, 1) 100%
-  );
+.hib-discipline-card {
+  background-color: #141414;
+  border: 1px solid #262626;
+  border-radius: 16px;
+  padding: 18px 18px 16px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
+  transition: border-color 0.25s ease;
 }
 
-.hib-card-header {
+.hib-discipline-card:hover {
+  border-color: rgba(240, 66, 255, 0.45);
+}
+
+.hib-discipline-head {
   display: flex;
   align-items: baseline;
   gap: 8px;
 }
 
-.hib-card-index {
-  font-size: 11px;
+.hib-discipline-index {
+  font-size: 12px;
   font-weight: 300;
-  color: #bdb8c0;
   letter-spacing: 0.08em;
+  color: #bdb8c0;
 }
 
-.hib-card-title {
+.hib-discipline-title {
   font-family: var(--font-display, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
-  font-size: clamp(15px, 1.25vw, 18px);
+  font-size: 17px;
   font-weight: 300;
-  line-height: 1.15;
+  line-height: 1.2;
   letter-spacing: -0.02em;
   color: #ffffff;
   margin: 0;
 }
 
-.hib-card-summary {
-  font-size: 12.5px;
+.hib-discipline-summary {
+  font-size: 13px;
   font-weight: 300;
-  line-height: 1.35;
+  line-height: 1.4;
   color: #bdb8c0;
   margin: 0;
 }
 
-.hib-card-chips {
+.hib-discipline-chips {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin: 2px 0 0;
+  gap: 5px;
+  margin: 4px 0 0;
   padding: 0;
-  transition: opacity 0.2s ease, max-height 0.2s ease;
 }
 
-.hib-stage.is-grid-stage .hib-card-chips {
-  opacity: 0;
-  max-height: 0;
-  overflow: hidden;
-  margin: 0;
-  pointer-events: none;
-}
-
-.hib-card-chip {
-  font-size: 9.5px;
+.hib-discipline-chip {
+  font-size: 11px;
   font-weight: 300;
-  line-height: 1.15;
+  line-height: 1.2;
   color: #bdb8c0;
-  background-color: rgba(20, 20, 20, 0.9);
+  background-color: #1c1c1c;
   border: 1px solid #262626;
   border-radius: 100px;
-  padding: 2.5px 6px;
+  padding: 3px 8px;
 }
 
-/* Stage 4: Horizontal marquee over stacked cards */
-.hib-marquee {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 40;
-  will-change: transform, opacity;
-}
-
-.hib-marquee span {
-  font-family: var(--font-display, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
-  font-size: clamp(44px, 6.4vw, 92px);
-  font-weight: 300;
-  letter-spacing: -0.035em;
-  line-height: 1;
-  color: #ffffff;
-  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.85);
-}
-
-/* Phone (<768px): no pin, vertical stack */
-@media (max-width: 767px) {
-  .hib-stage {
-    height: auto;
-    min-height: 0;
-    padding: 72px 20px 80px;
-    perspective: none;
-  }
-
-  .hib-intro {
-    position: relative;
-    inset: auto;
-    padding: 0 0 28px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    opacity: 1 !important;
-  }
-
-  .hib-intro-left,
-  .hib-intro-right {
-    font-size: 36px;
-  }
-
-  .hib-grid-copy,
-  .hib-list,
-  .hib-marquee {
-    display: none;
-  }
-
-  .hib-cards-layer {
-    position: relative;
-    inset: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    transform-style: flat;
-  }
-
-  .hib-card {
-    position: relative;
-    left: auto;
-    top: auto;
-    margin: 0;
-    width: 100%;
-    max-width: 360px;
-    transform: none !important;
-    filter: none !important;
-  }
-}
-
-/* Reduced motion: static 4x2 grid, no scrub */
-@media (prefers-reduced-motion: reduce) {
-  .hib-stage {
-    height: auto;
-    min-height: 0;
-    padding: 88px clamp(24px, 5vw, 72px);
-    perspective: none;
-  }
-
-  .hib-intro {
-    position: relative;
-    inset: auto;
-    padding: 0 0 36px;
-    opacity: 1 !important;
-  }
-
-  .hib-grid-copy,
-  .hib-list,
-  .hib-marquee {
-    display: none;
-  }
-
-  .hib-cards-layer {
-    position: relative;
-    inset: auto;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
-    transform-style: flat;
-  }
-
-  .hib-card {
-    position: relative;
-    left: auto;
-    top: auto;
-    margin: 0;
-    width: 100%;
-    aspect-ratio: auto;
-    justify-content: flex-start;
-    transform: none !important;
-    opacity: 1 !important;
-    filter: none !important;
-  }
-
-  .hib-card-poster {
-    flex: none;
-    height: 185px;
-    object-fit: cover;
-    object-position: center 18%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) and (max-width: 1024px) {
-  .hib-cards-layer {
+@media (max-width: 1100px) {
+  .hib-index-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (prefers-reduced-motion: reduce) and (max-width: 640px) {
-  .hib-cards-layer {
+@media (max-width: 640px) {
+  .hib-curved-band {
+    height: 440px;
+  }
+
+  .hib-index-grid {
     grid-template-columns: 1fr;
   }
 }

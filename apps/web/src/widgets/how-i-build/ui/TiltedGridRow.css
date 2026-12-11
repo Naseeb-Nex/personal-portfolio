@@ -1,0 +1,43 @@
+.tgr-root {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+
+.tgr-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+
+.tgr-tile {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.tgr-slice {
+  position: absolute;
+  top: 0;
+  overflow: hidden;
+  background-color: #141414;
+}
+
+.tgr-slice-first {
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+}
+
+.tgr-slice-last {
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.tgr-slice-img {
+  position: absolute;
+  top: 0;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}

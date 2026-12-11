@@ -1,31 +1,17 @@
-export type HowIBuildLayout =
-  | 'carousel'
-  | 'ring'
-  | 'grid'
-  | 'spotlight'
-  | 'helix'
-  | 'trail'
-  | 'orbit'
-  | 'deck';
-
 export interface HowIBuildCard {
   id: string;
   indexLabel: string;
   title: string;
   summary: string;
   chips: readonly string[];
-  layout: HowIBuildLayout;
   posterSrc: string;
   posterAlt: string;
 }
 
 export const HOW_I_BUILD_COPY = {
-  introLeft: 'How I build',
-  introRight: 'AI systems',
-  gridHeading: 'How I build',
-  gridBody:
+  heading: 'How I build',
+  subheading:
     'Eight disciplines that turn brittle prompts into reliable software—from agent loops and retrieval to evals, observability, and shipping.',
-  marquee: 'Design the loop. Ground the data. Guard the edges. Ship the system.',
 } as const;
 
 export const HOW_I_BUILD_CARDS: readonly HowIBuildCard[] = [
@@ -45,7 +31,6 @@ export const HOW_I_BUILD_CARDS: readonly HowIBuildCard[] = [
       'MCP (Model Context Protocol)',
       'planning and reflection',
     ],
-    layout: 'carousel',
     posterSrc: '/posters/how-i-build-01.svg',
     posterAlt: 'Abstract orbital loop diagram representing agent harness orchestration',
   },
@@ -66,7 +51,6 @@ export const HOW_I_BUILD_CARDS: readonly HowIBuildCard[] = [
       'rate and cost limits',
       'fallbacks',
     ],
-    layout: 'ring',
     posterSrc: '/posters/how-i-build-02.svg',
     posterAlt: 'Abstract layered shield and validation gate representing guardrails and safety',
   },
@@ -85,7 +69,6 @@ export const HOW_I_BUILD_CARDS: readonly HowIBuildCard[] = [
       'knowledge graphs',
       'retrieval evaluation',
     ],
-    layout: 'grid',
     posterSrc: '/posters/how-i-build-03.svg',
     posterAlt: 'Connected knowledge graph nodes representing RAG and retrieval systems',
   },
@@ -102,7 +85,6 @@ export const HOW_I_BUILD_CARDS: readonly HowIBuildCard[] = [
       'prompt caching',
       'token budgeting',
     ],
-    layout: 'spotlight',
     posterSrc: '/posters/how-i-build-04.svg',
     posterAlt: 'Structured memory grid representing context engineering and state',
   },
@@ -122,7 +104,6 @@ export const HOW_I_BUILD_CARDS: readonly HowIBuildCard[] = [
       'Gemini',
       'Llama',
     ],
-    layout: 'helix',
     posterSrc: '/posters/how-i-build-05.svg',
     posterAlt: 'Refracting prism and routing paths representing LLMs and prompting',
   },
@@ -140,7 +121,6 @@ export const HOW_I_BUILD_CARDS: readonly HowIBuildCard[] = [
       'A/B testing',
       'benchmarking',
     ],
-    layout: 'trail',
     posterSrc: '/posters/how-i-build-06.svg',
     posterAlt: 'Calibrated target rings and score curve representing evals and reliability',
   },
@@ -159,7 +139,6 @@ export const HOW_I_BUILD_CARDS: readonly HowIBuildCard[] = [
       'cloud deployment',
       'scalability',
     ],
-    layout: 'orbit',
     posterSrc: '/posters/how-i-build-07.svg',
     posterAlt: 'Distributed trace spans and telemetry pulse representing observability and ops',
   },
@@ -179,7 +158,6 @@ export const HOW_I_BUILD_CARDS: readonly HowIBuildCard[] = [
       'SQL/Postgres',
       'end-to-end ownership',
     ],
-    layout: 'deck',
     posterSrc: '/posters/how-i-build-08.svg',
     posterAlt: 'Modular application frame and streaming wave representing product delivery',
   },
