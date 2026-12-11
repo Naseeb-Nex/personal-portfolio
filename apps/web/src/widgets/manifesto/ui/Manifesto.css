@@ -127,7 +127,7 @@
   will-change: transform, opacity;
 }
 
-/* Highlight chips - strictly Black Spectrum palette (no orange) */
+/* Highlight chips - strictly Black Spectrum palette (Spectrum only) */
 .mf-chip-wrap {
   position: relative;
   display: inline-flex;
