@@ -1,148 +1,467 @@
-.how-i-build-section {
+/* CardDeal section & pinned viewport */
+.card-deal-section {
   position: relative;
-  width: 100%;
-  background-color: #000000;
+  height: calc(4 * 100svh);
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  background: #030306;
   color: #ffffff;
-  font-family: var(--font-display, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
-  font-weight: 300;
-  padding: clamp(64px, 8vh, 96px) 0 clamp(72px, 10vh, 112px);
-  z-index: 6;
+}
+
+.card-deal-panel {
+  position: sticky;
+  top: 0;
+  height: 100svh;
   overflow: hidden;
+  background: #030306;
+  --tint: #4c33e6;
+  --tint-ink: #ffffff;
+  --shade: #030306;
+  --radius: 24px;
+  --p: 0;
+  --form: 0;
+  --pan: 0;
 }
 
-.hib-band-wrap {
+/* WebGL Dynamic Fluid Shader Canvas */
+.card-deal-section .fluid-bg-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   width: 100%;
-}
-
-.hib-curved-band {
-  height: clamp(440px, 60vh, 560px);
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.hib-band-overlay {
-  position: relative;
-  z-index: 10;
   height: 100%;
+  display: block;
+  pointer-events: none;
+  background: radial-gradient(
+    60% 60% at 50% 50%,
+    rgba(38, 64, 217, 0.28) 0%,
+    rgba(102, 51, 230, 0.16) 45%,
+    #030306 100%
+  );
+}
+
+.card-deal-section .night-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18svh;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(3, 3, 6, 0) 0%, #030306 100%);
+  opacity: clamp(0, (var(--form) - 0.65) * 2.8, 1);
+}
+
+/* Hero inverted black-text layer clipped to the white cursor dot */
+.card-deal-section .hero-wrap {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
   align-items: center;
+  justify-content: center;
+  padding: 0 32px 6svh;
   text-align: center;
-  padding: 12px clamp(20px, 5vw, 64px) 8px;
+}
+
+.card-deal-section .hero-wrap--invert {
+  z-index: 3;
+  opacity: 0;
+  clip-path: circle(16px at var(--sx, -100px) var(--sy, -100px));
+  transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-deal-panel.has-pointer:not(.over-card) .hero-wrap--invert {
+  opacity: 1;
+}
+
+.card-deal-section .hero-wrap--invert .hero-title,
+.card-deal-section .hero-wrap--invert .hero-line--muted {
+  color: #000000;
+}
+
+/* Section-wide 16px-radius white cursor dot (hides on leave or when inside a card) */
+.card-deal-section .section-cursor-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border-radius: 999px;
+  background: #ffffff;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(var(--sx, -100px), var(--sy, -100px), 0);
+  transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.card-deal-panel.has-pointer:not(.over-card) .section-cursor-dot {
+  opacity: 1;
+}
+
+@keyframes rh-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes rh-rise {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+.card-deal-section .hero-rise {
+  animation: rh-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+  max-width: 980px;
+}
+
+.card-deal-section .hero-title {
+  margin: 0;
+  font-size: clamp(42px, 4.3vw, 62px);
+  line-height: 1.06;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  opacity: clamp(0, 1 - (var(--p) - 0.01) * 11, 1);
+  translate: 0 calc(clamp(0, var(--p) - 0.01, 0.1) * -60svh);
+  filter: blur(calc(clamp(0, var(--p) - 0.01, 0.1) * 60px));
+}
+
+/* DESIGN.md / typography.css breakpoints: tablet (<=1199px, <=810px), mobile (<=480px) */
+@media (max-width: 1199px) {
+  .card-deal-section .hero-rise {
+    max-width: 740px;
+  }
+  .card-deal-section .hero-title {
+    font-size: clamp(32px, 4.6vw, 42px);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+}
+
+@media (max-width: 810px) {
+  .card-deal-section .hero-wrap {
+    padding: 0 24px 6svh;
+  }
+  .card-deal-section .hero-title {
+    font-size: clamp(28px, 4.8vw, 36px);
+  }
+}
+
+@media (max-width: 480px) {
+  .card-deal-section .hero-wrap {
+    padding: 0 20px 6svh;
+  }
+  .card-deal-section .hero-title {
+    font-size: clamp(24px, 6.8vw, 30px);
+    line-height: 1.14;
+    letter-spacing: -0.03em;
+  }
+}
+
+.card-deal-section .hero-line {
+  display: block;
+}
+
+.card-deal-section .hero-line--muted {
+  margin-top: 0.22em;
+  color: #bdb8c0;
+}
+
+/* 3D stage (flattens preserve-3d on landed cards so backdrop-filter refracts page backdrop) */
+.card-deal-section .deal-stage {
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.card-deal-section .deal-stage.is-all-flat {
+  transform-style: flat;
+}
+
+.card-deal-section .deal-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  transform-style: preserve-3d;
+  visibility: hidden;
+  pointer-events: none;
+  --r: 0;
+  --l: 0;
+  --sh: 0;
+  --edge-r: 0;
+  --edge-l: 0;
+  --fill: 0;
+}
+
+.card-deal-section .deal-card.is-landed {
+  pointer-events: auto;
+  cursor: pointer;
+  transform-style: flat;
+}
+
+.card-deal-section .deal-strips,
+.card-deal-section .deal-strip-next {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.card-deal-section .deal-strip {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.card-deal-section .deal-strip-slice {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+/* Liquid Glass landed card container (calm edge + 3D TiltCard + white cursor dot inversion) */
+.card-deal-section .deal-flat {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  will-change: transform;
+  --gx: 50%;
+  --gy: 50%;
+  --cx: -100px;
+  --cy: -100px;
+  box-shadow:
+    0 20px 46px -18px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+  transition: box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-deal-section .deal-card.is-landed.is-hovered .deal-flat {
+  box-shadow:
+    0 28px 60px -16px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.card-deal-section .lg-overlay-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: rgba(8, 10, 22, 0.32);
   pointer-events: none;
 }
 
-.hib-heading {
-  font-family: var(--font-display, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
-  font-size: clamp(36px, 4.8vw, 64px);
-  font-weight: 300;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  color: #ffffff;
-  margin: 0;
+.card-deal-section .lg-filter-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
 }
 
-.hib-subheading {
-  max-width: 560px;
-  font-size: clamp(14px, 1.15vw, 17px);
-  font-weight: 300;
-  line-height: 1.45;
-  color: #bdb8c0;
-  margin: 0;
-}
-
-/* 8-discipline keyword directory below curved band */
-.hib-index-grid {
+.card-deal-section .glass-box {
   width: 100%;
-  max-width: 1320px;
-  margin: clamp(36px, 5vh, 56px) auto 0;
-  padding: 0 clamp(20px, 5vw, 64px);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  height: 100%;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow:
+    inset 0 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
 }
 
-.hib-discipline-card {
-  background-color: #141414;
-  border: 1px solid #262626;
-  border-radius: 16px;
-  padding: 18px 18px 16px;
+.card-deal-section .lg-content {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+}
+
+/* Subtle neutral glare for 3D depth without weird color shifts */
+.card-deal-section .tilt-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.14),
+    transparent 52%
+  );
+}
+
+.card-deal-section .deal-card.is-landed.is-hovered .tilt-glare {
+  opacity: 1;
+}
+
+/* 16px-radius white dot inside each card + black text inversion where the dot overlaps text */
+.card-deal-section .card-cursor-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border-radius: 999px;
+  background: #ffffff;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(var(--cx, -100px), var(--cy, -100px), 0);
+  transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.card-deal-section .deal-card.is-landed.is-hovered .card-cursor-dot {
+  opacity: 1;
+}
+
+.card-deal-section .lg-content--invert {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: circle(16px at var(--cx, -100px) var(--cy, -100px));
+  transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-deal-section .deal-card.is-landed.is-hovered .lg-content--invert {
+  opacity: 1;
+}
+
+.card-deal-section .lg-content--invert .deal-card-face {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.card-deal-section .lg-content--invert .deal-card-title,
+.card-deal-section .lg-content--invert .deal-card-line {
+  color: #000000;
+  text-shadow: none;
+}
+
+/* Face layers + tint mask + fold shading */
+.card-deal-section .face-layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* During curled strip flight, keep opaque dark glass fill + no internal border lines so strip overlaps never show lines */
+.card-deal-section .deal-strips .face-layer:first-child {
+  --deal-bg: #110d1b;
+  --deal-border: transparent;
+  --deal-highlight: transparent;
+}
+
+/* Once flat inside .lg-content, face-layer stays transparent so LiquidGlass refraction shines through */
+.card-deal-section .deal-flat .face-layer:first-child {
+  --deal-bg: transparent;
+  --deal-border: transparent;
+  --deal-highlight: transparent;
+}
+
+.card-deal-section .face-tinted {
+  --deal-bg: var(--tint);
+  --deal-ink: var(--tint-ink);
+  --deal-mute: rgba(255, 255, 255, 0.86);
+  --deal-border: transparent;
+  --deal-highlight: transparent;
+  mask-image: radial-gradient(
+    circle at 100% 0%,
+    #000 calc(var(--fill) * 150% - 40%),
+    transparent calc(var(--fill) * 150%)
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at 100% 0%,
+    #000 calc(var(--fill) * 150% - 40%),
+    transparent calc(var(--fill) * 150%)
+  );
+}
+
+.card-deal-section .face-shade {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+.card-deal-section .face-shade--flat {
+  background: var(--shade);
+  opacity: var(--sh);
+}
+
+.card-deal-section .face-shade--right {
+  background: linear-gradient(270deg, var(--shade), transparent 45%);
+  opacity: var(--edge-r);
+}
+
+.card-deal-section .face-shade--left {
+  background: linear-gradient(90deg, var(--shade), transparent 45%);
+  opacity: var(--edge-l);
+}
+
+/* Card typography (container query width) */
+.card-deal-section .deal-card-face {
+  width: 100%;
+  height: 100%;
+  background: var(--deal-bg, transparent);
+  color: var(--deal-ink, #ffffff);
+  border: 1px solid var(--deal-border, transparent);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 var(--deal-highlight, transparent);
+  container-type: size;
+}
+
+.card-deal-section .deal-card-inner {
   display: flex;
+  height: 100%;
   flex-direction: column;
-  gap: 8px;
-  transition: border-color 0.25s ease;
+  justify-content: space-between;
+  padding: clamp(18px, 6cqw, 30px);
 }
 
-.hib-discipline-card:hover {
-  border-color: rgba(240, 66, 255, 0.45);
+.card-deal-section .deal-card-title {
+  font-size: clamp(20px, 7cqw, 32px);
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
 }
 
-.hib-discipline-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
+.card-deal-section .deal-card-line {
+  max-width: 92%;
+  font-size: clamp(13px, 3.6cqw, 16px);
+  line-height: 1.38;
+  color: var(--deal-mute, rgba(255, 255, 255, 0.78));
 }
 
-.hib-discipline-index {
-  font-size: 12px;
-  font-weight: 300;
-  letter-spacing: 0.08em;
-  color: #bdb8c0;
-}
-
-.hib-discipline-title {
-  font-family: var(--font-display, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
-  font-size: 17px;
-  font-weight: 300;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: #ffffff;
-  margin: 0;
-}
-
-.hib-discipline-summary {
-  font-size: 13px;
-  font-weight: 300;
-  line-height: 1.4;
-  color: #bdb8c0;
-  margin: 0;
-}
-
-.hib-discipline-chips {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 4px 0 0;
+/* Screen-reader list */
+.card-deal-section .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   padding: 0;
-}
-
-.hib-discipline-chip {
-  font-size: 11px;
-  font-weight: 300;
-  line-height: 1.2;
-  color: #bdb8c0;
-  background-color: #1c1c1c;
-  border: 1px solid #262626;
-  border-radius: 100px;
-  padding: 3px 8px;
-}
-
-@media (max-width: 1100px) {
-  .hib-index-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .hib-curved-band {
-    height: 440px;
-  }
-
-  .hib-index-grid {
-    grid-template-columns: 1fr;
-  }
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }

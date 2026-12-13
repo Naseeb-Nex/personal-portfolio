@@ -1,33 +1,16 @@
 import { test, expect } from '@playwright/test';
 
-const REQUIRED_KEYWORDS = [
+const REQUIRED_ITEMS = [
   'Agent harness',
-  'agentic workflows',
-  'MCP (Model Context Protocol)',
-  'Guardrails and safety',
-  'prompt-injection defense',
-  'PII redaction',
-  'RAG and knowledge',
-  'hybrid search',
-  'knowledge graphs',
-  'Memory and context',
-  'context engineering',
-  'prompt caching',
-  'LLMs and prompting',
-  'fine-tuning (LoRA)',
-  'Anthropic Claude',
-  'Evals and reliability',
-  'LLM-as-judge',
-  'golden datasets',
-  'Observability and ops',
-  'LLM observability (LangSmith / Langfuse)',
-  'Product and delivery',
-  'end-to-end ownership',
-  'SQL/Postgres',
+  'Guardrails & safety',
+  'RAG & knowledge',
+  'Memory & context',
+  'LLMs & prompting',
+  'Evals & reliability',
 ];
 
 test.describe('How I build Section', () => {
-  test('renders right after About with curved cylinder row and all 8 discipline keywords', async ({
+  test('renders right after About with sticky panel, WebGL canvas, hero lines, and 6 liquid-glass cards', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -42,52 +25,65 @@ test.describe('How I build Section', () => {
     });
     expect(isAfterAbout).toBe(true);
 
-    await expect(section.locator('.hib-heading')).toHaveText('How I build');
-    await expect(section.locator('.hib-discipline-card')).toHaveCount(8);
+    const panel = section.locator('.card-deal-panel');
+    await expect(panel).toBeVisible();
+    await expect(panel.locator('.fluid-bg-canvas')).toBeVisible();
 
-    const tileCount = await section.locator('.tgr-tile').count();
-    expect(tileCount).toBeGreaterThanOrEqual(2);
-    const firstTileSlices = await section.locator('.tgr-tile').first().locator('.tgr-slice').count();
-    expect(firstTileSlices).toBe(16);
+    await expect(panel.locator('.hero-wrap:not(.hero-wrap--invert) .hero-line').first()).toHaveText(
+      'Reliable agents come from architecture, not prompt luck.',
+    );
+    await expect(panel.locator('.hero-wrap:not(.hero-wrap--invert) .hero-line--muted')).toHaveText(
+      'Every step is bounded, grounded, and evaluated.',
+    );
 
-    const bodyText = await page.evaluate(() => document.body.innerText);
-    for (const kw of REQUIRED_KEYWORDS) {
-      expect(bodyText).toContain(kw);
+    const cards = panel.locator('.deal-card');
+    await expect(cards).toHaveCount(6);
+
+    const srText = await panel.locator('.sr-only').innerText();
+    for (const title of REQUIRED_ITEMS) {
+      expect(srText).toContain(title);
     }
+
+    // Scroll deep into section so all 6 cards land and flatten
+    const box = await section.boundingBox();
+    expect(box).not.toBeNull();
+    await page.evaluate((y) => window.scrollTo(0, y), box!.y + box!.height * 0.72);
+    await page.waitForTimeout(700);
+
+    const landedCount = await panel.locator('.deal-card.is-landed').count();
+    expect(landedCount).toBe(6);
+
+    const panelPos = await panel.evaluate((el) => window.getComputedStyle(el).position);
+    expect(panelPos).toBe('sticky');
   });
 
-  test('freezes curved row under prefers-reduced-motion', async ({ page }) => {
+  test('lands all cards immediately under prefers-reduced-motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
     const section = page.locator('#how-i-build');
     await section.scrollIntoViewIfNeeded();
-    await expect(section.locator('.hib-heading')).toBeVisible();
+    await page.waitForTimeout(300);
 
-    const playState = await section
-      .locator('.tgr-tile')
-      .first()
-      .evaluate((el) => window.getComputedStyle(el).animationPlayState);
-    expect(playState).toBe('paused');
+    await expect(section.locator('.deal-card.is-landed')).toHaveCount(6);
   });
 
-  test('caps tile width on 390px mobile viewport', async ({ page }) => {
+  test('stacks single-column cards on 390px mobile viewport', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
     const section = page.locator('#how-i-build');
-    await section.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(400);
+    const box = await section.boundingBox();
+    expect(box).not.toBeNull();
+    await page.evaluate((y) => window.scrollTo(0, y), box!.y + box!.height * 0.72);
+    await page.waitForTimeout(700);
 
-    const tileWidths = await section.locator('.tgr-tile').evaluateAll((els) =>
-      els
-        .filter((el) => window.getComputedStyle(el).visibility === 'visible')
-        .map((el) => parseFloat(window.getComputedStyle(el).width)),
-    );
-    expect(tileWidths.length).toBeGreaterThan(0);
-    for (const w of tileWidths) {
-      expect(w).toBeLessThanOrEqual(390 * 0.55);
-    }
+    const cardWidth = await section
+      .locator('.deal-card')
+      .first()
+      .evaluate((el) => parseFloat(window.getComputedStyle(el).width));
+    expect(cardWidth).toBeLessThanOrEqual(390 - 32);
+    expect(cardWidth).toBeGreaterThan(280);
   });
 });
