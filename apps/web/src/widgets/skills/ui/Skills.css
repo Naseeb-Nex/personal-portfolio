@@ -61,32 +61,22 @@
 }
 
 .skills-screen .skills-title-accent {
-  background: var(
-    --gradient-spectrum-text,
-    linear-gradient(
-      90deg,
-      #ffb8ee 0%,
-      #ffb8ee 10%,
-      #f042ff 33%,
-      #f042ff 43%,
-      #8a3dff 66%,
-      #8a3dff 76%,
-      #ffb8ee 100%
-    )
-  );
-  background-size: 200% auto;
+  text-shadow: none;
+  background: var(--gradient-spectrum-text);
+  background-size: 300% 100%;
+  background-repeat: repeat-x;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: skills-spectrum-flow 8s linear infinite;
+  animation: spectrum-flow 8s linear infinite;
 }
 
-@keyframes skills-spectrum-flow {
-  0% {
-    background-position: 0% center;
+@keyframes spectrum-flow {
+  from {
+    background-position: 0% 0%;
   }
-  100% {
-    background-position: 200% center;
+  to {
+    background-position: -300% 0%;
   }
 }
 
