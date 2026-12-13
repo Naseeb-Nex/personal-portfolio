@@ -2,6 +2,7 @@ import { Hero } from '../../../widgets/hero';
 import { Manifesto } from '../../../widgets/manifesto';
 import { About } from '../../../widgets/about';
 import { HowIBuild } from '../../../widgets/how-i-build';
+import { Skills } from '../../../widgets/skills';
 import { Career } from '../../../widgets/career';
 import { Contact } from '../../../widgets/contact';
 import { Navbar } from '../../../widgets/navbar';
@@ -29,6 +30,7 @@ export const HomePage = () => {
       <About />
       <PixelTransition color="#f2ebe5" backgroundColor="transparent" overlapNext />
       <HowIBuild />
+      <Skills />
       <Career />
       <Contact />
       {/* ONE persistent lilpix robot: Hero -> Manifesto -> About */}
