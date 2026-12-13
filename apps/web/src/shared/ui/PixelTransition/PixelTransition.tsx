@@ -7,132 +7,164 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface PixelTransitionProps {
   children?: React.ReactNode;
+  /** Fill color for the dissolving blocks (supports CSS color or var(--token)). */
+  color?: string;
+  /** Background color behind the canvas (e.g. 'transparent' when overlapping). */
+  backgroundColor?: string;
+  /** Overlap the following section by pulling it up under the 300px canvas. */
+  overlapNext?: boolean;
+  /** ScrollTrigger end position (default 'bottom 35%' so it finishes before sticky pin). */
+  scrollEnd?: string;
 }
 
-export const PixelTransition: React.FC<PixelTransitionProps> = ({ children }) => {
+export const PixelTransition: React.FC<PixelTransitionProps> = ({
+  children,
+  color = 'var(--about-bg, #f2ebe5)',
+  backgroundColor = 'transparent',
+  overlapNext = true,
+  scrollEnd = 'bottom 35%',
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useGSAP(() => {
     if (!canvasRef.current || !containerRef.current) return;
     const canvas = canvasRef.current;
+    const container = containerRef.current;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+
     let blocks: { x: number; y: number; w: number; h: number; sortKey: number }[] = [];
+    const progressObj = { value: 0 };
+
+    const resolveColor = (): string => {
+      const probe = document.createElement('span');
+      probe.style.color = color;
+      probe.style.display = 'none';
+      container.appendChild(probe);
+      const resolved = getComputedStyle(probe).color || '#f2ebe5';
+      container.removeChild(probe);
+      return resolved;
+    };
+
+    let fillColor = resolveColor();
+
+    const render = (progress: number) => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const logicalW = canvas.width / dpr;
+      const logicalH = canvas.height / dpr;
+      ctx.clearRect(0, 0, logicalW, logicalH);
+
+      const blocksToRemove = Math.floor(progress * blocks.length);
+      if (blocksToRemove >= blocks.length) return;
+
+      ctx.fillStyle = fillColor;
+      for (let i = blocksToRemove; i < blocks.length; i++) {
+        const b = blocks[i];
+        ctx.fillRect(b.x, b.y, b.w + 1, b.h + 1);
+      }
+    };
 
     const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = 300; // 300px gives enough room for vertical growth
-      
-      // Fix block size to exactly 80x40 on all screens
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = container.clientWidth || window.innerWidth;
+      const height = 300;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      fillColor = resolveColor();
+
       const blockWidth = 80;
       const blockHeight = 40;
-      
-      const cols = Math.ceil(canvas.width / blockWidth);
-      const rows = Math.ceil(canvas.height / blockHeight);
-      
+      const cols = Math.ceil(width / blockWidth);
+      const rows = Math.ceil(height / blockHeight);
+
       blocks = [];
-      
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
-          
           const bottomY = (y + 1) * blockHeight;
-          
-          // "Advance pixels": some blocks get a lower sortKey so they turn white early
           let key = -bottomY;
-          
-          // Randomly push some blocks to appear "levels ahead" (disconnected islands)
-          const advance = Math.random() > 0.6 
-            ? (Math.random() * blockHeight * 4) 
-            : (Math.random() * blockHeight);
-          
+          const advance = Math.random() > 0.6
+            ? Math.random() * blockHeight * 4
+            : Math.random() * blockHeight;
           key -= advance;
-          
+
           blocks.push({
             x: x * blockWidth,
             y: y * blockHeight,
             w: blockWidth,
             h: blockHeight,
-            sortKey: key
+            sortKey: key,
           });
         }
       }
 
-      // Sort so blocks at the bottom of the canvas are at the start of the array
       blocks.sort((a, b) => a.sortKey - b.sortKey);
-        
       render(progressObj.value);
     };
 
-    const progressObj = { value: 0 };
-
-    const render = (progress: number) => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      // We start fully black (progress 0)
-      // As progress -> 1, blocksToRemove increases, erasing black blocks starting from the bottom array index
-      const blocksToRemove = Math.floor(progress * blocks.length);
-      
-      ctx.fillStyle = '#040100'; // Match Manifesto
-      
-      // Draw the remaining black blocks
-      for (let i = blocksToRemove; i < blocks.length; i++) {
-        const b = blocks[i];
-        ctx.fillRect(b.x, b.y, b.w + 1, b.h + 1); // +1 to prevent gaps
-      }
-    };
-
-    window.addEventListener('resize', resize);
-    resize(); // Initial setup
+    const ro = new ResizeObserver(resize);
+    ro.observe(container);
+    resize();
 
     gsap.to(progressObj, {
       value: 1,
       ease: 'none',
       scrollTrigger: {
-        trigger: containerRef.current,
-        start: 'top bottom', // Start animating when the transition enters the bottom of viewport
-        end: 'bottom top', // Finish animating when transition reaches top of viewport
+        trigger: container,
+        start: 'top bottom',
+        end: scrollEnd,
         scrub: true,
         onUpdate: () => {
           render(progressObj.value);
-        }
-      }
+        },
+      },
     });
 
     return () => {
-      window.removeEventListener('resize', resize);
+      ro.disconnect();
     };
-  }, { scope: containerRef });
+  }, { scope: containerRef, dependencies: [color, scrollEnd] });
 
   return (
     <>
-      <div 
-        ref={containerRef} 
-        style={{ 
-          width: '100%', 
-          height: '300px', 
-          position: 'relative', 
-          backgroundColor: '#F4F4F5', // Off-white to match AboutMe
-          zIndex: 5,
-          marginTop: '-1px' // connect cleanly to Manifesto
+      <div
+        ref={containerRef}
+        aria-hidden="true"
+        style={{
+          width: '100%',
+          height: '300px',
+          position: 'relative',
+          backgroundColor,
+          zIndex: 6,
+          marginTop: '-1px',
+          marginBottom: overlapNext ? '-300px' : undefined,
+          pointerEvents: 'none',
         }}
       >
-        <canvas 
-          ref={canvasRef} 
-          style={{ 
-            position: 'absolute', 
-            top: 0, 
-            left: 0, 
-            width: '100%', 
-            height: '100%', 
-            pointerEvents: 'none'
-          }} 
+        <canvas
+          ref={canvasRef}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            pointerEvents: 'none',
+          }}
         />
       </div>
-      <div style={{ position: 'relative', zIndex: 6, backgroundColor: '#F4F4F5' }}>
-        {children}
-      </div>
+      {children ? (
+        <div style={{ position: 'relative', zIndex: 6, backgroundColor }}>
+          {children}
+        </div>
+      ) : null}
     </>
   );
 };
