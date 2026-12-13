@@ -18,7 +18,6 @@
   --shade: #030306;
   --radius: 24px;
   --p: 0;
-  --reveal: 0;
   --form: 0;
   --pan: 0;
 }
@@ -119,26 +118,19 @@
   filter: blur(calc(clamp(0, var(--p) - 0.01, 0.1) * 60px));
 }
 
-/* Scroll-bound staggered line reveal (shared identically by .hero-wrap & .hero-wrap--invert) */
+/* Word-split reveal (shared identically by .hero-wrap & .hero-wrap--invert) */
 .card-deal-section .hero-line {
-  --line-reveal: clamp(0, var(--reveal, 0) / 0.75, 1);
   display: block;
-  opacity: var(--line-reveal);
-  transform: translate3d(0, calc((1 - var(--line-reveal)) * 28px), 0);
-  filter: blur(calc((1 - var(--line-reveal)) * 8px));
-  will-change: transform, opacity, filter;
 }
 
-.card-deal-section .hero-line--muted {
-  --line-reveal: clamp(0, (var(--reveal, 0) - 0.2) / 0.8, 1);
+.card-deal-section .word {
+  display: inline-block;
+  will-change: opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-deal-section .hero-line,
-  .card-deal-section .hero-line--muted {
-    opacity: 1;
-    transform: none;
-    filter: none;
+  .card-deal-section .word {
+    opacity: 1 !important;
   }
 }
 

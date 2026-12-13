@@ -98,8 +98,11 @@ test.describe('How I build Section', () => {
 
     const section = page.locator('#how-i-build');
     const panel = section.locator('.card-deal-panel');
-    const primaryLine = panel.locator('.hero-wrap:not(.hero-wrap--invert) .hero-line').first();
-    const invertLine = panel.locator('.hero-wrap--invert .hero-line').first();
+    const baseWords = panel.locator('.hero-wrap:not(.hero-wrap--invert) .word');
+    const invertWords = panel.locator('.hero-wrap--invert .word');
+
+    await expect(baseWords).toHaveCount(15);
+    await expect(invertWords).toHaveCount(15);
 
     // Verify DESIGN.md font family
     const fontFamily = await panel
@@ -107,36 +110,42 @@ test.describe('How I build Section', () => {
       .evaluate((el) => window.getComputedStyle(el).fontFamily);
     expect(fontFamily).toContain('Be Vietnam Pro');
 
-    // Before entering section: hidden
+    // Before entering section: words start at opacity 0.1 with no blur
     const box = await section.boundingBox();
     expect(box).not.toBeNull();
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(200);
-    const initialOpacity = await primaryLine.evaluate((el) =>
-      parseFloat(window.getComputedStyle(el).opacity),
-    );
-    expect(initialOpacity).toBe(0);
+    const initialOpacity = await baseWords
+      .first()
+      .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
+    expect(initialOpacity).toBeCloseTo(0.1, 2);
 
-    // Mid-reveal: scrub as section enters viewport
-    await page.evaluate((y) => window.scrollTo(0, y), box!.y - 450);
-    await page.waitForTimeout(250);
-    const midOpacity = await primaryLine.evaluate((el) =>
-      parseFloat(window.getComputedStyle(el).opacity),
-    );
-    const midInvertOpacity = await invertLine.evaluate((el) =>
-      parseFloat(window.getComputedStyle(el).opacity),
-    );
-    expect(midOpacity).toBeGreaterThan(0.1);
-    expect(midOpacity).toBeLessThan(1);
-    expect(midInvertOpacity).toBeCloseTo(midOpacity, 2);
+    // Mid-reveal: scrub as section enters viewport (leading words > trailing words, no blur)
+    await page.evaluate((y) => window.scrollTo(0, y), box!.y - 300);
+    await page.waitForTimeout(1200);
+    const firstMidOpacity = await baseWords
+      .first()
+      .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
+    const lastMidOpacity = await baseWords
+      .last()
+      .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
+    const firstInvertOpacity = await invertWords
+      .first()
+      .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
+    const wordFilter = await baseWords
+      .first()
+      .evaluate((el) => window.getComputedStyle(el).filter);
+    expect(firstMidOpacity).toBeGreaterThan(lastMidOpacity);
+    expect(firstInvertOpacity).toBeCloseTo(firstMidOpacity, 2);
+    expect(wordFilter).toBe('none');
 
     // Full reveal: right as section pins
     await page.evaluate((y) => window.scrollTo(0, y), box!.y);
-    await page.waitForTimeout(250);
-    const fullOpacity = await primaryLine.evaluate((el) =>
-      parseFloat(window.getComputedStyle(el).opacity),
-    );
-    expect(fullOpacity).toBe(1);
+    await page.waitForTimeout(1200);
+    const fullLastOpacity = await baseWords
+      .last()
+      .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
+    expect(fullLastOpacity).toBe(1);
     expect(errors).toEqual([]);
   });
 });

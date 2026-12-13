@@ -1,4 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import {
   CARD_DEAL_SETTINGS,
   HOW_I_BUILD_HERO,
@@ -8,6 +11,18 @@ import {
 import { applyLiquidGlass } from '../lib/liquidGlass';
 import { createFluidShader } from '../lib/fluidShader';
 import './HowIBuild.css';
+
+gsap.registerPlugin(ScrollTrigger);
+
+function renderWords(text: string) {
+  const words = text.split(' ');
+  return words.map((word, idx) => (
+    <Fragment key={idx}>
+      <span className="word">{word}</span>
+      {idx < words.length - 1 ? ' ' : null}
+    </Fragment>
+  ));
+}
 
 const TILT_MAX = 12;
 const SPRING_MOUSE = { stiffness: 200, damping: 15, mass: 0.3 };
@@ -395,10 +410,6 @@ export const HowIBuild = () => {
       const { curl } = CARD_DEAL_SETTINGS;
 
       const rect = sec!.getBoundingClientRect();
-      const approachT = reduced
-        ? 1
-        : clamp((H * 0.85 - rect.top) / Math.max(1, H * 0.7));
-      pane!.style.setProperty('--reveal', approachT.toFixed(4));
 
       const target = reduced
         ? 1
@@ -559,6 +570,44 @@ export const HowIBuild = () => {
     };
   }, []);
 
+  useGSAP(
+    () => {
+      const sec = secRef.current;
+      if (!sec) return;
+      const baseWords = sec.querySelectorAll<HTMLElement>(
+        '.hero-wrap:not(.hero-wrap--invert) .word',
+      );
+      const invertWords = sec.querySelectorAll<HTMLElement>(
+        '.hero-wrap--invert .word',
+      );
+      if (!baseWords.length) return;
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.set([baseWords, invertWords], { opacity: 1 });
+        return;
+      }
+
+      const scrollTrigger = {
+        trigger: sec,
+        start: 'top 60%',
+        end: 'top 5%',
+        scrub: 1,
+      };
+
+      gsap.fromTo(
+        baseWords,
+        { opacity: 0.1 },
+        { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger },
+      );
+      gsap.fromTo(
+        invertWords,
+        { opacity: 0.1 },
+        { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger },
+      );
+    },
+    { scope: secRef },
+  );
+
   return (
     <section
       ref={secRef}
@@ -574,9 +623,9 @@ export const HowIBuild = () => {
         <div className="hero-wrap">
           <div className="hero-rise">
             <h2 className="hero-title">
-              <span className="hero-line">{HOW_I_BUILD_HERO.primary}</span>
+              <span className="hero-line">{renderWords(HOW_I_BUILD_HERO.primary)}</span>
               <span className="hero-line hero-line--muted">
-                {HOW_I_BUILD_HERO.muted}
+                {renderWords(HOW_I_BUILD_HERO.muted)}
               </span>
             </h2>
           </div>
@@ -585,9 +634,9 @@ export const HowIBuild = () => {
         <div className="hero-wrap hero-wrap--invert" aria-hidden="true">
           <div className="hero-rise">
             <h2 className="hero-title">
-              <span className="hero-line">{HOW_I_BUILD_HERO.primary}</span>
+              <span className="hero-line">{renderWords(HOW_I_BUILD_HERO.primary)}</span>
               <span className="hero-line hero-line--muted">
-                {HOW_I_BUILD_HERO.muted}
+                {renderWords(HOW_I_BUILD_HERO.muted)}
               </span>
             </h2>
           </div>
