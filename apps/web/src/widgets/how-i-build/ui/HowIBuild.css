@@ -59,7 +59,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 32px 6svh;
+  padding: 4svh 32px 0;
   text-align: center;
 }
 
@@ -113,9 +113,9 @@
   font-weight: var(--text-display-lg-weight);
   letter-spacing: clamp(-3.1px, -0.05em, -2.1px);
   text-wrap: balance;
-  opacity: clamp(0, 1 - (var(--p) - 0.01) * 11, 1);
-  translate: 0 calc(clamp(0, var(--p) - 0.01, 0.1) * -60svh);
-  filter: blur(calc(clamp(0, var(--p) - 0.01, 0.1) * 60px));
+  opacity: clamp(0, 1 - (var(--p) - 0.14) * 12.5, 1);
+  translate: 0 calc(clamp(0, var(--p) - 0.14, 0.08) * -60svh);
+  filter: blur(calc(clamp(0, var(--p) - 0.14, 0.08) * 60px));
 }
 
 /* Word-split reveal (shared identically by .hero-wrap & .hero-wrap--invert) */
@@ -125,6 +125,7 @@
 
 .card-deal-section .word {
   display: inline-block;
+  opacity: 0;
   will-change: opacity;
 }
 
@@ -148,7 +149,7 @@
 
 @media (max-width: 810px) {
   .card-deal-section .hero-wrap {
-    padding: 0 24px 6svh;
+    padding: 4svh 24px 0;
   }
   .card-deal-section .hero-title {
     font-size: clamp(28px, 4.8vw, 36px);
@@ -157,7 +158,7 @@
 
 @media (max-width: 480px) {
   .card-deal-section .hero-wrap {
-    padding: 0 20px 6svh;
+    padding: 4svh 20px 0;
   }
   .card-deal-section .hero-title {
     font-size: clamp(24px, 6.8vw, 30px);

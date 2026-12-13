@@ -110,7 +110,7 @@ test.describe('How I build Section', () => {
       .evaluate((el) => window.getComputedStyle(el).fontFamily);
     expect(fontFamily).toContain('Be Vietnam Pro');
 
-    // Before entering section: words start at opacity 0.1 with no blur
+    // Before entering section: words start at opacity 0 with no blur
     const box = await section.boundingBox();
     expect(box).not.toBeNull();
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -118,11 +118,11 @@ test.describe('How I build Section', () => {
     const initialOpacity = await baseWords
       .first()
       .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
-    expect(initialOpacity).toBeCloseTo(0.1, 2);
+    expect(initialOpacity).toBe(0);
 
-    // Mid-reveal: scrub as section enters viewport (leading words > trailing words, no blur)
-    await page.evaluate((y) => window.scrollTo(0, y), box!.y - 300);
-    await page.waitForTimeout(1200);
+    // Mid-reveal: scrub as section pins/centers (leading words > trailing words, no blur)
+    await page.evaluate((y) => window.scrollTo(0, y), box!.y + 90);
+    await page.waitForTimeout(500);
     const firstMidOpacity = await baseWords
       .first()
       .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
@@ -139,13 +139,23 @@ test.describe('How I build Section', () => {
     expect(firstInvertOpacity).toBeCloseTo(firstMidOpacity, 2);
     expect(wordFilter).toBe('none');
 
-    // Full reveal: right as section pins
-    await page.evaluate((y) => window.scrollTo(0, y), box!.y);
-    await page.waitForTimeout(1200);
+    // Full reveal: while sticky panel is centered in view
+    await page.evaluate((y) => window.scrollTo(0, y), box!.y + 350);
+    await page.waitForTimeout(500);
     const fullLastOpacity = await baseWords
       .last()
       .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
     expect(fullLastOpacity).toBe(1);
+
+    // Reverse scroll: scroll deep into cards, then back up to headline reveal
+    await page.evaluate((y) => window.scrollTo(0, y), box!.y + box!.height * 0.72);
+    await page.waitForTimeout(700);
+    await page.evaluate((y) => window.scrollTo(0, y), box!.y + 350);
+    await page.waitForTimeout(700);
+    const revTitleOpacity = await panel
+      .locator('.hero-wrap:not(.hero-wrap--invert) .hero-title')
+      .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
+    expect(revTitleOpacity).toBeGreaterThan(0.9);
     expect(errors).toEqual([]);
   });
 });

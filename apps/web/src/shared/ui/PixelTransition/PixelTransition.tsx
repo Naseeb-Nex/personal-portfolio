@@ -121,8 +121,15 @@ export const PixelTransition: React.FC<PixelTransitionProps> = ({
         start: 'top bottom',
         end: scrollEnd,
         scrub: true,
+        invalidateOnRefresh: true,
         onUpdate: () => {
           render(progressObj.value);
+        },
+        onLeave: () => {
+          render(1);
+        },
+        onLeaveBack: () => {
+          render(0);
         },
       },
     });

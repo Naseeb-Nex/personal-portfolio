@@ -414,10 +414,11 @@ export const HowIBuild = () => {
       const target = reduced
         ? 1
         : clamp(-rect.top / Math.max(1, rect.height - H));
-      P = P < 0 ? target : P + (target - P) * (1 - Math.exp(-dt * 7));
+      P = P < 0 ? target : P + (target - P) * (1 - Math.exp(-dt * 10));
+      if (Math.abs(target - P) < 0.0005) P = target;
       pane!.style.setProperty('--p', P.toFixed(4));
 
-      const START = 0.04;
+      const START = 0.2;
       const FLIGHT = n > 1 ? (0.8 - START) / (1 + (n - 1) * 0.32) : 0.76;
       const STEP = FLIGHT * 0.32;
       const pt = clamp(
@@ -589,19 +590,20 @@ export const HowIBuild = () => {
 
       const scrollTrigger = {
         trigger: sec,
-        start: 'top 60%',
-        end: 'top 5%',
-        scrub: 1,
+        start: 'top 20%',
+        end: 'top -35%',
+        scrub: 0.25,
+        invalidateOnRefresh: true,
       };
 
       gsap.fromTo(
         baseWords,
-        { opacity: 0.1 },
+        { opacity: 0 },
         { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger },
       );
       gsap.fromTo(
         invertWords,
-        { opacity: 0.1 },
+        { opacity: 0 },
         { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger },
       );
     },
