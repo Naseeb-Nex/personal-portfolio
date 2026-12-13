@@ -395,6 +395,11 @@ export const HowIBuild = () => {
       const { curl } = CARD_DEAL_SETTINGS;
 
       const rect = sec!.getBoundingClientRect();
+      const approachT = reduced
+        ? 1
+        : clamp((H * 0.85 - rect.top) / Math.max(1, H * 0.7));
+      pane!.style.setProperty('--reveal', approachT.toFixed(4));
+
       const target = reduced
         ? 1
         : clamp(-rect.top / Math.max(1, rect.height - H));

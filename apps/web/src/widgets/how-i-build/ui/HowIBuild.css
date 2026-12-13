@@ -2,7 +2,7 @@
 .card-deal-section {
   position: relative;
   height: calc(4 * 100svh);
-  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
   background: #030306;
   color: #ffffff;
 }
@@ -18,6 +18,7 @@
   --shade: #030306;
   --radius: 24px;
   --p: 0;
+  --reveal: 0;
   --form: 0;
   --pan: 0;
 }
@@ -101,36 +102,44 @@
   opacity: 1;
 }
 
-@keyframes rh-rise {
-  from {
-    opacity: 0;
-    transform: translateY(28px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @keyframes rh-rise {
-    from {
-      opacity: 0;
-    }
-  }
-}
-
 .card-deal-section .hero-rise {
-  animation: rh-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
   max-width: 980px;
 }
 
 .card-deal-section .hero-title {
   margin: 0;
-  font-size: clamp(42px, 4.3vw, 62px);
-  line-height: 1.06;
-  font-weight: 500;
-  letter-spacing: -0.04em;
+  font-family: var(--font-display);
+  font-size: clamp(42px, 4.3vw, var(--text-display-lg-size));
+  line-height: var(--text-display-lg-lh);
+  font-weight: var(--text-display-lg-weight);
+  letter-spacing: clamp(-3.1px, -0.05em, -2.1px);
   text-wrap: balance;
   opacity: clamp(0, 1 - (var(--p) - 0.01) * 11, 1);
   translate: 0 calc(clamp(0, var(--p) - 0.01, 0.1) * -60svh);
   filter: blur(calc(clamp(0, var(--p) - 0.01, 0.1) * 60px));
+}
+
+/* Scroll-bound staggered line reveal (shared identically by .hero-wrap & .hero-wrap--invert) */
+.card-deal-section .hero-line {
+  --line-reveal: clamp(0, var(--reveal, 0) / 0.75, 1);
+  display: block;
+  opacity: var(--line-reveal);
+  transform: translate3d(0, calc((1 - var(--line-reveal)) * 28px), 0);
+  filter: blur(calc((1 - var(--line-reveal)) * 8px));
+  will-change: transform, opacity, filter;
+}
+
+.card-deal-section .hero-line--muted {
+  --line-reveal: clamp(0, (var(--reveal, 0) - 0.2) / 0.8, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-deal-section .hero-line,
+  .card-deal-section .hero-line--muted {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
 }
 
 /* DESIGN.md / typography.css breakpoints: tablet (<=1199px, <=810px), mobile (<=480px) */

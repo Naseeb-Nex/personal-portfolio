@@ -86,4 +86,57 @@ test.describe('How I build Section', () => {
     expect(cardWidth).toBeLessThanOrEqual(390 - 32);
     expect(cardWidth).toBeGreaterThan(280);
   });
+
+  test('scrubs hero text reveal with scroll using DESIGN.md font and keeps invert layer synced', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+
+    const section = page.locator('#how-i-build');
+    const panel = section.locator('.card-deal-panel');
+    const primaryLine = panel.locator('.hero-wrap:not(.hero-wrap--invert) .hero-line').first();
+    const invertLine = panel.locator('.hero-wrap--invert .hero-line').first();
+
+    // Verify DESIGN.md font family
+    const fontFamily = await panel
+      .locator('.hero-wrap:not(.hero-wrap--invert) .hero-title')
+      .evaluate((el) => window.getComputedStyle(el).fontFamily);
+    expect(fontFamily).toContain('Be Vietnam Pro');
+
+    // Before entering section: hidden
+    const box = await section.boundingBox();
+    expect(box).not.toBeNull();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(200);
+    const initialOpacity = await primaryLine.evaluate((el) =>
+      parseFloat(window.getComputedStyle(el).opacity),
+    );
+    expect(initialOpacity).toBe(0);
+
+    // Mid-reveal: scrub as section enters viewport
+    await page.evaluate((y) => window.scrollTo(0, y), box!.y - 450);
+    await page.waitForTimeout(250);
+    const midOpacity = await primaryLine.evaluate((el) =>
+      parseFloat(window.getComputedStyle(el).opacity),
+    );
+    const midInvertOpacity = await invertLine.evaluate((el) =>
+      parseFloat(window.getComputedStyle(el).opacity),
+    );
+    expect(midOpacity).toBeGreaterThan(0.1);
+    expect(midOpacity).toBeLessThan(1);
+    expect(midInvertOpacity).toBeCloseTo(midOpacity, 2);
+
+    // Full reveal: right as section pins
+    await page.evaluate((y) => window.scrollTo(0, y), box!.y);
+    await page.waitForTimeout(250);
+    const fullOpacity = await primaryLine.evaluate((el) =>
+      parseFloat(window.getComputedStyle(el).opacity),
+    );
+    expect(fullOpacity).toBe(1);
+    expect(errors).toEqual([]);
+  });
 });
