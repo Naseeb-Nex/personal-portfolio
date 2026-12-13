@@ -92,6 +92,7 @@ export const SharedRobot: React.FC = () => {
         const approachT = clamp01(1 - sectionTop / Math.max(1, vh));
         const pinT = clamp01((p - def.from) / Math.max(0.0001, def.to - def.from));
         const rawT = Math.max(approachT, pinT);
+        if (rawT <= 0) continue;
         const t = reduced ? rawT : smoothstep(rawT);
         if (rawT > maxT) maxT = rawT;
 
