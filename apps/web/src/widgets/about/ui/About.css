@@ -34,18 +34,16 @@
   will-change: opacity, transform;
 }
 
-/* Inline round avatar (~1em) with spectrum gradient ring */
+/* Inline round avatar (~1.2em), borderless */
 .about-avatar {
   position: relative;
   top: -0.05em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1em;
-  height: 1em;
+  width: 1.2em;
+  height: 1.2em;
   border-radius: 9999px;
-  padding: 2px;
-  background: var(--gradient-spectrum);
   vertical-align: middle;
   margin: 0 0.14em;
   flex: none;
@@ -66,6 +64,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   display: block;
 }
 
