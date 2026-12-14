@@ -14,7 +14,6 @@ export const ABOUT_COPY: AboutCopy = {
   statementRest:
     '— an AI Engineer based in Pune, deep into multi-agent systems and RAG. I build production-grade GenAI products on AWS, Azure and GCP, down to the guardrails that make them safe.',
   avatar: {
-    // TODO(owner): replace with real photo at apps/web/public/about/avatar.jpg
     src: '/about/avatar.jpg',
     alt: 'Muhammed Naseeb',
     initials: 'MN',
