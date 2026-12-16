@@ -176,6 +176,7 @@ export const About = () => {
                   src={ABOUT_COPY.avatar.src}
                   alt={ABOUT_COPY.avatar.alt}
                   className="about-avatar-img"
+                  decoding="async"
                   onError={() => setAvatarMissing(true)}
                 />
               ) : (
