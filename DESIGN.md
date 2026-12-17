@@ -170,7 +170,6 @@ components:
 
 ## Overview
 Black Spectrum is a dark-mode-first design system built on pure flat black canvas (`#000000`). Elevation and depth rely on subtle hairline borders and surface lifts (`#141414`, `#1c1c1c`) rather than drop shadows. Vibrant spectrum hues provide accent energy through hero capsules, spotlight cards, and a singular 15% opacity spectrum glow ring on hover.
-- Exception: Manifesto → About scroll transition scrubs `--about-bg` from `#000000` through `#5C4B47` to `#F3ECE8` with inverted ink (`#0B0B0B`) and muted copy (`#4A4441`).
 
 ## Colors
 

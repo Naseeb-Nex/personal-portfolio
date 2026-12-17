@@ -1,7 +1,7 @@
 /* Manifesto - Section 2 GSAP-style horizontal scroll choreography + persistent lilpix */
 .mf-section {
   position: relative;
-  background: var(--about-bg, var(--bg-dark, #000000));
+  background: var(--bg-dark, #000000);
   color: var(--text-main, #ffffff);
   overflow: hidden;
   height: 100vh;

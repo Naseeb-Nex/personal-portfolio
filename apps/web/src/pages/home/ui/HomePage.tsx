@@ -7,7 +7,6 @@ import { Career } from '../../../widgets/career';
 import { Contact } from '../../../widgets/contact';
 import { Navbar } from '../../../widgets/navbar';
 import { SharedRobot } from '../../../widgets/shared-robot';
-import { PixelTransition } from '../../../shared/ui';
 
 export const HomePage = () => {
 
@@ -15,7 +14,7 @@ export const HomePage = () => {
     <div
       className="page-wrapper"
       style={{
-        backgroundColor: 'var(--about-bg, var(--bg-dark, #000000))',
+        backgroundColor: 'var(--bg-dark, #000000)',
         minHeight: '100vh',
         position: 'relative',
         overflowX: 'clip',
@@ -28,7 +27,6 @@ export const HomePage = () => {
 
       <Manifesto />
       <About />
-      <PixelTransition color="#f2ebe5" backgroundColor="transparent" overlapNext />
       <HowIBuild />
       <Skills />
       <Career />

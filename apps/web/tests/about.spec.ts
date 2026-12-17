@@ -74,12 +74,13 @@ test.describe('About Section', () => {
 
   test('navbar About link scrolls to About section', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(300);
 
     const aboutNav = page.locator('.navbar a.nav-link', { hasText: 'About' });
     await expect(aboutNav).toHaveAttribute('href', '.about-section');
     await aboutNav.click();
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(1000);
 
     const aboutBox = await page.locator('.about-section').boundingBox();
     expect(aboutBox).not.toBeNull();
@@ -141,6 +142,15 @@ test.describe('About Section', () => {
 
       await page.locator('.about-section').scrollIntoViewIfNeeded();
       await page.waitForTimeout(1100);
+
+      await expect(page.locator('.about-section')).toHaveCSS(
+        'background-color',
+        'rgb(0, 0, 0)',
+      );
+      await expect(page.locator('.page-wrapper')).toHaveCSS(
+        'background-color',
+        'rgb(0, 0, 0)',
+      );
 
       const hiddenBox = await navContainer.boundingBox();
       expect(hiddenBox).not.toBeNull();
