@@ -1,14 +1,6 @@
 .skills-screen {
   --apple-spring: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* Responsive ring & stage scale (extra headroom at top for hover tooltips) */
-  --stage-height: 456px;
-  --globe-size: 200px;
-  --ring-1-size: 320px;
-  --ring-2-size: 490px;
-  --ring-3-size: 660px;
-  --badge-size: 40px;
-  --icon-size: 20px;
+  --stage-height: 460px;
 
   position: relative;
   min-height: 100svh;
@@ -18,25 +10,19 @@
   font-family: var(--font-body, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  padding-top: clamp(56px, 9svh, 96px);
+  gap: 24px;
+  padding: clamp(56px, 8svh, 96px) 0;
   overflow: clip;
 }
 
 @media (min-width: 768px) {
   .skills-screen {
-    --stage-height: 604px;
-    --globe-size: 290px;
-    --ring-1-size: 460px;
-    --ring-2-size: 740px;
-    --ring-3-size: 1020px;
-    --badge-size: 48px;
-    --icon-size: 24px;
+    --stage-height: 600px;
   }
 }
 
-/* Minimalist header */
 .skills-screen .skills-header {
   position: relative;
   z-index: 20;
@@ -60,6 +46,11 @@
   color: var(--ink, #ffffff);
 }
 
+.skills-screen .skills-title-word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
 .skills-screen .skills-title-accent {
   text-shadow: none;
   background: var(--gradient-spectrum-text);
@@ -68,10 +59,10 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: spectrum-flow 8s linear infinite;
+  animation: skills-spectrum-flow 8s linear infinite;
 }
 
-@keyframes spectrum-flow {
+@keyframes skills-spectrum-flow {
   from {
     background-position: 0% 0%;
   }
@@ -87,317 +78,129 @@
   font-weight: 400;
   line-height: 1.5;
   color: var(--ink-muted, #bdb8c0);
+  will-change: transform, opacity;
 }
 
-/* Orbital stage: bottom-anchored rings clipped by overflow: clip */
+/* Interactive 3D globe stage */
 .skills-screen .orbit-stage {
   position: relative;
   z-index: 10;
   width: 100%;
+  max-width: 1120px;
   height: var(--stage-height);
-  overflow: clip;
+  padding: 0 24px;
+  perspective: 1400px;
   display: flex;
-  justify-content: center;
-  margin-top: auto;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 8%,
-    black 92%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 8%,
-    black 92%,
-    transparent 100%
-  );
-}
-
-/* Subtle bottom horizon hairline */
-.skills-screen .orbit-stage::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(1080px, 94vw);
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--hairline, #262626) 20%,
-    rgba(240, 66, 255, 0.35) 50%,
-    var(--hairline, #262626) 80%,
-    transparent 100%
-  );
-  z-index: 30;
-  pointer-events: none;
-}
-
-/* Center Particle Sphere + tight static orb-only aura */
-.skills-screen .particle-globe {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translate(-50%, 50%);
-  width: var(--globe-size);
-  aspect-ratio: 1 / 1;
-  border-radius: 9999px;
-  pointer-events: none;
-  z-index: 6;
-  background: radial-gradient(
-    circle at center,
-    rgba(240, 66, 255, 0.22) 0%,
-    rgba(114, 38, 255, 0.15) 38%,
-    rgba(114, 38, 255, 0.04) 60%,
-    transparent 74%
-  );
-}
-
-.skills-screen .particle-globe canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-@keyframes skills-orbit-cw {
-  from {
-    transform: rotate(var(--start-angle, 0deg));
-  }
-  to {
-    transform: rotate(calc(var(--start-angle, 0deg) + 360deg));
-  }
-}
-
-@keyframes skills-orbit-ccw {
-  from {
-    transform: rotate(var(--start-angle, 0deg));
-  }
-  to {
-    transform: rotate(calc(var(--start-angle, 0deg) - 360deg));
-  }
-}
-
-@keyframes skills-counter-cw {
-  from {
-    transform: rotate(var(--counter-offset, 0deg));
-  }
-  to {
-    transform: rotate(calc(var(--counter-offset, 0deg) - 360deg));
-  }
-}
-
-@keyframes skills-counter-ccw {
-  from {
-    transform: rotate(var(--counter-offset, 0deg));
-  }
-  to {
-    transform: rotate(calc(var(--counter-offset, 0deg) + 360deg));
-  }
-}
-
-/* Three concentric orbital rings */
-.skills-screen .orbit-ring {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translate(-50%, 50%);
-  border-radius: 9999px;
-  pointer-events: none;
-}
-
-.skills-screen .orbit-ring--1 {
-  width: var(--ring-1-size);
-  height: var(--ring-1-size);
-  z-index: 16;
-}
-
-.skills-screen .orbit-ring--2 {
-  width: var(--ring-2-size);
-  height: var(--ring-2-size);
-  z-index: 14;
-}
-
-.skills-screen .orbit-ring--3 {
-  width: var(--ring-3-size);
-  height: var(--ring-3-size);
-  z-index: 12;
-}
-
-/* Segmented SVG ring track: connects strictly between nodes, never behind them */
-.skills-screen .orbit-track {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  animation: var(--orbit-anim) var(--orbit-duration) linear infinite;
-  will-change: transform;
-}
-
-.skills-screen .orbit-track-circle {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.13);
-  stroke-width: 1;
-  transition: stroke 0.35s ease;
-}
-
-/* Elevate and pause hovered ring cleanly */
-.skills-screen .orbit-ring:hover,
-.skills-screen .orbit-ring:focus-within {
-  z-index: 35;
-}
-
-.skills-screen .orbit-ring:hover .orbit-track-circle,
-.skills-screen .orbit-ring:focus-within .orbit-track-circle {
-  stroke: rgba(240, 66, 255, 0.34);
-}
-
-.skills-screen .orbit-ring:hover .orbit-arm,
-.skills-screen .orbit-ring:hover .orbit-node,
-.skills-screen .orbit-ring:hover .orbit-track,
-.skills-screen .orbit-ring:focus-within .orbit-arm,
-.skills-screen .orbit-ring:focus-within .orbit-node,
-.skills-screen .orbit-ring:focus-within .orbit-track,
-.skills-screen .is-paused .orbit-arm,
-.skills-screen .is-paused .orbit-node,
-.skills-screen .is-paused .orbit-track {
-  animation-play-state: paused;
-}
-
-/* Rotating radial arm */
-.skills-screen .orbit-arm {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: var(--badge-size);
-  height: 50%;
-  margin-left: calc(var(--badge-size) / -2);
-  transform-origin: bottom center;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
   align-items: center;
-  pointer-events: none;
-  animation: var(--orbit-anim) var(--orbit-duration) linear infinite;
-  will-change: transform;
-}
-
-.skills-screen .orbit-arm:has(.orbit-node:hover),
-.skills-screen .orbit-arm:has(.orbit-node:focus-within) {
-  z-index: 40;
-}
-
-/* Counter-rotating node wrapper */
-.skills-screen .orbit-node {
-  position: relative;
-  width: var(--badge-size);
-  height: var(--badge-size);
-  margin-top: calc(var(--badge-size) / -2);
-  pointer-events: auto;
-  animation: var(--counter-anim) var(--orbit-duration) linear infinite;
-  will-change: transform;
-}
-
-/* Apple Liquid Glass node */
-.skills-screen .orbit-badge {
-  appearance: none;
-  border: none;
-  padding: 0;
-  margin: 0;
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 9999px;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
   overflow: hidden;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transform-origin: center center;
-  transform: scale(1);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
-  transition:
-    transform 0.34s var(--apple-spring),
-    box-shadow 0.34s var(--apple-spring);
 }
 
-.skills-screen .orbit-node:hover .orbit-badge,
-.skills-screen .orbit-node:focus-within .orbit-badge {
-  outline: none;
-  transform: scale(1.14);
-  box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.72),
-    0 0 22px rgba(240, 66, 255, 0.25);
+.skills-screen .orbit-stage.is-dragging {
+  cursor: grabbing;
 }
 
-/* Layer 1: Liquid glass ambient overlay */
-.skills-screen .lg-overlay-bg {
+.skills-screen .orbit-stage.is-static {
+  cursor: default;
+}
+
+.skills-screen .sphere-entrance {
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.skills-screen .sphere-scale {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.skills-screen .sphere {
+  position: relative;
+  width: 1px;
+  height: 1px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Liquid-glass icon tiles */
+.skills-screen .tile {
   position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
+  width: 76px;
+  height: 76px;
+  left: -38px;
+  top: -38px;
+  padding: 15px;
+  border-radius: 16px;
   background: linear-gradient(
     145deg,
     rgba(255, 255, 255, 0.08) 0%,
     rgba(255, 255, 255, 0.02) 48%,
     rgba(114, 38, 255, 0.08) 100%
   );
-  pointer-events: none;
-}
-
-/* Layer 2: SVG feDisplacementMap + chromatic aberration backdrop filter */
-.skills-screen .lg-filter-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-.skills-screen .glass-box {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  background: rgba(18, 18, 22, 0.16);
-  transition: background-color 0.34s var(--apple-spring);
-}
-
-.skills-screen .orbit-node:hover .glass-box,
-.skills-screen .orbit-node:focus-within .glass-box {
-  background: rgba(28, 28, 34, 0.24);
-}
-
-/* Layer 3: Sharp icon content above glass refraction */
-.skills-screen .lg-content {
-  position: relative;
-  z-index: 3;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
   display: flex;
-  width: 100%;
-  height: 100%;
   align-items: center;
   justify-content: center;
+  backface-visibility: visible;
+  will-change: opacity, transform;
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+}
+
+.skills-screen .tile::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--gradient-spectrum);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 150ms var(--apple-spring);
+}
+
+.skills-screen .tile.is-highlighted {
+  opacity: 1 !important;
+  border-color: transparent;
+  box-shadow:
+    0 6px 24px rgba(0, 0, 0, 0.65),
+    0 0 22px rgba(240, 66, 255, 0.35),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
+}
+
+.skills-screen .tile.is-highlighted::before {
+  opacity: 0.9;
+}
+
+.skills-screen .tile:focus-visible {
+  border-color: rgba(240, 66, 255, 0.65);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(240, 66, 255, 0.35),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
 }
 
 .skills-screen .orbit-icon {
-  width: var(--icon-size);
-  height: var(--icon-size);
-  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  display: block;
+  pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
-  transition: transform 0.34s var(--apple-spring);
-}
-
-.skills-screen .orbit-node:hover .orbit-icon,
-.skills-screen .orbit-node:focus-within .orbit-icon {
-  transform: scale(1.06);
 }
 
 .skills-screen .orbit-icon--invert {
@@ -408,53 +211,80 @@
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.4));
 }
 
-/* Apple HIG Hover Pill Tooltip */
-.skills-screen .orbit-tooltip {
+/* Liquid-glass hover/focus/tap pill */
+.skills-screen .skill-pill {
   position: absolute;
-  bottom: calc(100% + 10px);
-  left: 50%;
+  top: 0;
+  left: 0;
   z-index: 50;
-  padding: 5px 12px;
+  padding: 6px 14px;
   border-radius: 9999px;
   white-space: nowrap;
   pointer-events: none;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--font-body, 'Be Vietnam Pro', sans-serif);
-  font-size: 12px;
+  font-family: var(--font-body, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
+  font-size: 13px;
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: -0.01em;
-  color: rgba(255, 255, 255, 0.96);
-  background: rgba(28, 28, 32, 0.72);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  color: var(--ink, #ffffff);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow:
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.28),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
-    0 10px 26px rgba(0, 0, 0, 0.6);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
+    0 10px 28px rgba(0, 0, 0, 0.6);
   opacity: 0;
-  transform: translate3d(-50%, 6px, 0) scale(0.86);
-  transform-origin: bottom center;
+  transform: scale(0.92);
+  transform-origin: center bottom;
   transition:
-    opacity 0.22s var(--apple-spring),
-    transform 0.32s var(--apple-spring);
+    opacity 150ms var(--apple-spring),
+    transform 150ms var(--apple-spring);
 }
 
-.skills-screen .orbit-node:hover .orbit-tooltip,
-.skills-screen .orbit-node:focus-within .orbit-tooltip {
+.skills-screen .skill-pill::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--gradient-spectrum);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+@supports (backdrop-filter: url(#liquid-glass-filter)) {
+  .skills-screen .skill-pill {
+    background: rgba(28, 28, 34, 0.24);
+    backdrop-filter: blur(12px) saturate(180%) url(#liquid-glass-filter);
+  }
+}
+
+.skills-screen .skill-pill.is-open {
   opacity: 1;
-  transform: translate3d(-50%, 0, 0) scale(1);
+  transform: scale(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skills-screen .orbit-arm,
-  .skills-screen .orbit-node,
-  .skills-screen .orbit-track,
-  .skills-screen .skills-title-accent {
-    animation-play-state: paused;
+  .skills-screen .skills-title-word,
+  .skills-screen .skills-subtitle,
+  .skills-screen .sphere-entrance,
+  .skills-screen .tile {
+    will-change: auto;
   }
 
-  .skills-screen .orbit-badge,
-  .skills-screen .orbit-tooltip {
-    transition-duration: 0.01ms;
+  .skills-screen .skill-pill,
+  .skills-screen .tile::before {
+    transition: none;
+  }
+
+  .skills-screen .skills-title-accent {
+    animation-play-state: paused;
   }
 }

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Skills section', () => {
-  test('renders header, 3 orbit rings, 42 loaded icons, particle sphere, and hover tooltip', async ({
+  test('renders header, 42 globe tiles with loaded icons, and hover/focus liquid-glass pill', async ({
     page,
   }) => {
     const failedIcons: string[] = [];
@@ -17,14 +17,15 @@ test.describe('Skills section', () => {
     const section = page.locator('#skills');
     await section.scrollIntoViewIfNeeded();
     await expect(section).toBeVisible();
+    await page.waitForTimeout(1000);
 
-    await expect(section.locator('#skills-title')).toContainText('Every layer from code to cognition.');
+    await expect(section.locator('#skills-title')).toContainText('Where models meet engineering.');
     await expect(section.locator('.skills-subtitle')).toContainText(
-      'Built, orchestrated, and shipped for enterprise scale.',
+      'The tools behind systems that hold up.',
     );
 
-    const rings = section.locator('.orbit-ring');
-    await expect(rings).toHaveCount(3);
+    const tiles = section.locator('.tile');
+    await expect(tiles).toHaveCount(42);
 
     const icons = section.locator('.orbit-icon');
     await expect(icons).toHaveCount(42);
@@ -38,16 +39,31 @@ test.describe('Skills section', () => {
     expect(allLoaded).toBe(true);
     expect(failedIcons).toEqual([]);
 
-    const canvas = section.locator('#particle-sphere');
-    await expect(canvas).toBeVisible();
-    const canvasBox = await canvas.boundingBox();
-    expect(canvasBox?.width ?? 0).toBeGreaterThan(100);
-    expect(canvasBox?.height ?? 0).toBeGreaterThan(100);
+    const stage = section.locator('#orbit-stage');
+    await expect(stage).toBeVisible();
+    const stageBox = await stage.boundingBox();
+    expect(stageBox?.width ?? 0).toBeGreaterThan(300);
+    expect(stageBox?.height ?? 0).toBeGreaterThan(300);
 
-    const firstBadge = section.locator('.orbit-badge').first();
-    const firstTooltip = section.locator('.orbit-tooltip').first();
-    await firstBadge.hover({ force: true });
-    await expect(firstTooltip).toHaveCSS('opacity', '1');
+    // Focus the brightest front-facing tile to trigger the liquid-glass pill
+    const frontIndex = await tiles.evaluateAll((els) => {
+      let bestIdx = 0;
+      let bestOp = -1;
+      els.forEach((el, i) => {
+        const op = parseFloat(window.getComputedStyle(el).opacity || '0');
+        if (op > bestOp) {
+          bestOp = op;
+          bestIdx = i;
+        }
+      });
+      return bestIdx;
+    });
+
+    const frontTile = tiles.nth(frontIndex);
+    await frontTile.focus();
+    const pill = section.locator('#skill-pill');
+    await expect(pill).toHaveClass(/is-open/);
+    await expect(pill).not.toBeEmpty();
   });
 
   test('renders cleanly on mobile viewport without horizontal overflow', async ({ page }) => {
