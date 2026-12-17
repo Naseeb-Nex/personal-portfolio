@@ -1,0 +1,520 @@
+import { Fragment, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+import { useGSAP } from '@gsap/react';
+import { EXPERIENCE_ENTRIES, EXPERIENCE_HEADER } from '../model/experience';
+import {
+  FAINT_GUIDE_Y,
+  TIMELINE_PATH_D,
+  TIMELINE_VIEWBOX,
+  TRAIL_DOTS,
+  syncStageHeight,
+} from '../lib/timeline';
+import './Experience.css';
+
+gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, MotionPathPlugin, useGSAP);
+
+function renderSplitHeading(text: string) {
+  const words = text.trim().split(/\s+/);
+  return words.map((word, wordIdx) => (
+    <Fragment key={wordIdx}>
+      <span className="exp-split-word" aria-hidden="true">
+        {Array.from(word).map((ch, charIdx) => (
+          <span className="exp-split-char" key={charIdx}>
+            {ch}
+          </span>
+        ))}
+      </span>
+      {wordIdx < words.length - 1 ? ' ' : null}
+    </Fragment>
+  ));
+}
+
+export const Experience = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const svgColRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      const svgCol = svgColRef.current;
+      if (!section || !svgCol) return;
+
+      const cards = Array.from(section.querySelectorAll<HTMLElement>('.exp-card'));
+      const headingChars = Array.from(
+        section.querySelectorAll<HTMLElement>('.exp-split-char'),
+      );
+      const trailDotIds = ['trail-1', 'trail-2', 'trail-3', 'trail-4', 'trail-5'];
+      const trailDots = trailDotIds
+        .map((id) => section.querySelector<SVGCircleElement>(`#${id}`))
+        .filter((el): el is SVGCircleElement => el !== null);
+
+      const handleSync = () => syncStageHeight(svgCol, cards);
+      handleSync();
+      ScrollTrigger.addEventListener('refreshInit', handleSync);
+
+      const mm = gsap.matchMedia();
+
+      mm.add(
+        {
+          isDesktop: '(min-width: 700px)',
+          isMobile: '(max-width: 699px)',
+          reduceMotion: '(prefers-reduced-motion: reduce)',
+        },
+        (context) => {
+          const { isMobile, reduceMotion } = context.conditions ?? {};
+
+          if (reduceMotion) {
+            gsap.set(headingChars, { autoAlpha: 1, y: 0, rotationX: 0 });
+            gsap.set('.exp-the-line', { drawSVG: '0% 100%' });
+            gsap.set('.exp-line01, .exp-line02, .exp-line03', {
+              autoAlpha: 1,
+              drawSVG: '0% 100%',
+            });
+            gsap.set('.exp-ball01', {
+              autoAlpha: 1,
+              motionPath: {
+                path: '.exp-the-line',
+                align: '.exp-the-line',
+                alignOrigin: [0.5, 0.5],
+                start: 1,
+                end: 1,
+              },
+            });
+            gsap.set(
+              '.exp-ball02, .exp-ball03, .exp-ball04, .exp-text01, .exp-text02, .exp-text03',
+              {
+                autoAlpha: 1,
+                scale: 2,
+                transformOrigin: 'center',
+              },
+            );
+            gsap.set('.exp-present-glow-ring', { autoAlpha: 1 });
+            gsap.set('.exp-trail-group', { autoAlpha: 0 });
+            gsap.set('.exp-card', {
+              autoAlpha: 1,
+              yPercent: isMobile ? 0 : -50,
+              x: 0,
+              scale: 1,
+              filter: 'blur(0px)',
+            });
+            gsap.set('.exp-card-anim', { autoAlpha: 1, y: 0 });
+            return () => {};
+          }
+
+          gsap.from(headingChars, {
+            y: 26,
+            autoAlpha: 0,
+            rotationX: -20,
+            stagger: 0.025,
+            duration: 0.65,
+            ease: 'power3.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: '.exp-header',
+              start: 'top 85%',
+              once: true,
+            },
+          });
+
+          gsap.to('.exp-bg-layer', {
+            yPercent: -10,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
+
+          gsap.set('.exp-card', {
+            yPercent: isMobile ? 0 : -50,
+            autoAlpha: 0,
+            x: 40,
+            scale: 0.94,
+            filter: 'blur(6px)',
+          });
+          gsap.set('.exp-card-anim', { autoAlpha: 0, y: 10 });
+          gsap.set('.exp-line01, .exp-line02, .exp-line03', {
+            autoAlpha: 1,
+            drawSVG: '0% 0%',
+          });
+
+          const trailTweens = trailDots.map((dot) =>
+            gsap.to(dot, {
+              motionPath: {
+                path: '.exp-the-line',
+                align: '.exp-the-line',
+                alignOrigin: [0.5, 0.5],
+              },
+              ease: 'none',
+              duration: 1,
+              paused: true,
+            }),
+          );
+
+          const pulses = gsap
+            .timeline({
+              defaults: {
+                duration: 0.05,
+                autoAlpha: 1,
+                scale: 2,
+                transformOrigin: 'center',
+                ease: 'elastic(2.5, 1)',
+              },
+            })
+            // Node 1 (0.20): FIA Global Technology — AI Engineer
+            .to('.exp-ball02, .exp-text01', {}, 0.2)
+            .to(
+              '.exp-line01',
+              { drawSVG: '0% 100%', duration: 0.04, scale: 1, ease: 'power2.out' },
+              0.2,
+            )
+            .to(
+              '.exp-card--1',
+              {
+                duration: 0.06,
+                autoAlpha: 1,
+                x: 0,
+                scale: 1,
+                filter: 'blur(0px)',
+                ease: 'power3.out',
+              },
+              0.2,
+            )
+            .to(
+              '.exp-card--1 .exp-card-anim',
+              {
+                duration: 0.04,
+                autoAlpha: 1,
+                y: 0,
+                scale: 1,
+                stagger: 0.01,
+                ease: 'power2.out',
+              },
+              0.215,
+            )
+            // Node 2 (0.33): Smart Analytica — AI Engineer
+            .to('.exp-ball03, .exp-text02', {}, 0.33)
+            .to(
+              '.exp-line02',
+              { drawSVG: '0% 100%', duration: 0.04, scale: 1, ease: 'power2.out' },
+              0.33,
+            )
+            .to(
+              '.exp-card--2',
+              {
+                duration: 0.06,
+                autoAlpha: 1,
+                x: 0,
+                scale: 1,
+                filter: 'blur(0px)',
+                ease: 'power3.out',
+              },
+              0.33,
+            )
+            .to(
+              '.exp-card--2 .exp-card-anim',
+              {
+                duration: 0.04,
+                autoAlpha: 1,
+                y: 0,
+                scale: 1,
+                stagger: 0.01,
+                ease: 'power2.out',
+              },
+              0.345,
+            )
+            // Node 3 (0.46): Smart Analytica — AI Engineer II (Promotion, Present)
+            .to('.exp-ball04, .exp-text03', {}, 0.46)
+            .to(
+              '.exp-line03',
+              { drawSVG: '0% 100%', duration: 0.04, scale: 1, ease: 'power2.out' },
+              0.46,
+            )
+            .fromTo(
+              '.exp-promo-pulse-ring',
+              { scale: 1, autoAlpha: 0.85 },
+              {
+                scale: 2.8,
+                autoAlpha: 0,
+                duration: 0.08,
+                ease: 'power2.out',
+                immediateRender: false,
+              },
+              0.46,
+            )
+            .to(
+              '.exp-present-glow-ring',
+              { duration: 0.06, autoAlpha: 1, scale: 1.4, ease: 'power2.out' },
+              0.46,
+            )
+            .to(
+              '.exp-card--3',
+              {
+                duration: 0.06,
+                autoAlpha: 1,
+                x: 0,
+                scale: 1,
+                filter: 'blur(0px)',
+                ease: 'back.out(1.4)',
+              },
+              0.46,
+            )
+            .to(
+              '.exp-card--3 .exp-card-anim',
+              {
+                duration: 0.04,
+                autoAlpha: 1,
+                y: 0,
+                scale: 1,
+                stagger: 0.01,
+                ease: 'power2.out',
+              },
+              0.475,
+            );
+
+          const main = gsap
+            .timeline({
+              defaults: { duration: 1, ease: 'none' },
+              scrollTrigger: {
+                trigger: '.exp-svg-stage',
+                scrub: true,
+                start: 'top center',
+                end: 'bottom center',
+                invalidateOnRefresh: true,
+              },
+              onUpdate: () => {
+                const p = main.progress();
+                gsap.set('.exp-trail-group', { autoAlpha: p > 0.008 ? 1 : 0 });
+                trailTweens.forEach((tw, i) => {
+                  tw.progress(Math.max(0, p - (i + 1) * 0.012));
+                });
+              },
+            })
+            .to('.exp-ball01', { duration: 0.01, autoAlpha: 1 })
+            .from('.exp-the-line', { drawSVG: 0 }, 0)
+            .to(
+              '.exp-ball01',
+              {
+                motionPath: {
+                  path: '.exp-the-line',
+                  align: '.exp-the-line',
+                  alignOrigin: [0.5, 0.5],
+                },
+              },
+              0,
+            )
+            .add(pulses, 0);
+
+          return () => {
+            trailTweens.forEach((tw) => tw.kill());
+          };
+        },
+      );
+
+      let disposed = false;
+      const refreshAfterFonts = () => {
+        if (disposed) return;
+        handleSync();
+        ScrollTrigger.refresh();
+      };
+
+      if (document.fonts?.ready) {
+        document.fonts.ready.then(refreshAfterFonts);
+      }
+
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+
+      return () => {
+        disposed = true;
+        ScrollTrigger.removeEventListener('refreshInit', handleSync);
+        mm.revert();
+      };
+    },
+    { scope: sectionRef },
+  );
+
+  return (
+    <section
+      id="experience"
+      className="exp-section"
+      aria-labelledby="experience-heading"
+      ref={sectionRef}
+    >
+      <div className="exp-bg-layer" aria-hidden="true">
+        <div className="exp-bg-dotgrid" />
+        <div className="exp-bg-stars" />
+      </div>
+
+      <header className="exp-header">
+        <p className="exp-eyebrow">{EXPERIENCE_HEADER.eyebrow}</p>
+        <h2
+          id="experience-heading"
+          className="exp-section-title"
+          aria-label={EXPERIENCE_HEADER.title}
+        >
+          {renderSplitHeading(EXPERIENCE_HEADER.title)}
+        </h2>
+        <p className="exp-scroll-hint">{EXPERIENCE_HEADER.scrollHint}</p>
+      </header>
+
+      <div className="exp-stage">
+        <div className="exp-svg-column" ref={svgColRef}>
+          <svg
+            id="exp-svg-stage"
+            className="exp-svg-stage"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox={TIMELINE_VIEWBOX}
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <linearGradient
+                id="exp-spectrum-gradient"
+                gradientUnits="userSpaceOnUse"
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1200"
+              >
+                <stop offset="0%" stopColor="var(--spectrum-stop-1, #FFE5F1)" />
+                <stop offset="50%" stopColor="var(--spectrum-stop-2, #F042FF)" />
+                <stop offset="100%" stopColor="var(--spectrum-stop-3, #7226FF)" />
+              </linearGradient>
+
+              <filter id="exp-glow-soft" x="-150%" y="-150%" width="400%" height="400%">
+                <feGaussianBlur stdDeviation="6" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            {EXPERIENCE_ENTRIES.map((entry) => (
+              <path
+                key={`guide-${entry.id}`}
+                className="exp-guide-track"
+                d={`M 10 ${entry.guideY} 600 ${entry.guideY}`}
+              />
+            ))}
+
+            {FAINT_GUIDE_Y.map((y, idx) => (
+              <path
+                key={`faint-${y}`}
+                className={`exp-line0${idx + 4} exp-line-faint`}
+                d={`M 10 ${y} 600 ${y}`}
+              />
+            ))}
+
+            {EXPERIENCE_ENTRIES.map((entry) => (
+              <path
+                key={`line-${entry.id}`}
+                className={`exp-line0${entry.nodeNumber} exp-line`}
+                d={`M ${entry.connectorStartX} ${entry.guideY} 600 ${entry.guideY}`}
+              />
+            ))}
+
+            {EXPERIENCE_ENTRIES.map((entry) => (
+              <text
+                key={`text-${entry.id}`}
+                className={`exp-text0${entry.nodeNumber} exp-stage-label${
+                  entry.isPromotion ? ' exp-stage-label--promo' : ''
+                }`}
+                x="30"
+                y={entry.labelY}
+              >
+                {entry.svgLabel}
+              </text>
+            ))}
+
+            <path
+              className="exp-the-line"
+              d={TIMELINE_PATH_D}
+              fill="none"
+              stroke="url(#exp-spectrum-gradient)"
+              strokeWidth="10px"
+              strokeLinecap="round"
+            />
+
+            <g className="exp-trail-group" aria-hidden="true">
+              {TRAIL_DOTS.map((dot) => (
+                <circle
+                  key={dot.id}
+                  className="exp-trail-dot"
+                  id={dot.id}
+                  r={dot.r}
+                  cx="50"
+                  cy="100"
+                />
+              ))}
+            </g>
+
+            <circle className="exp-promo-pulse-ring" cx="203" cy="601" r="20" />
+            <circle className="exp-present-glow-ring" cx="203" cy="601" r="34" />
+
+            <circle
+              className="exp-ball exp-ball01"
+              r="20"
+              cx="50"
+              cy="100"
+              filter="url(#exp-glow-soft)"
+            />
+            {EXPERIENCE_ENTRIES.map((entry) => (
+              <circle
+                key={`ball-${entry.id}`}
+                className={`exp-ball exp-ball0${entry.nodeNumber + 1}${
+                  entry.isPromotion ? ' exp-ball--promo' : ''
+                }${entry.isPresent ? ' exp-ball--present' : ''}`}
+                r="20"
+                cx={entry.ballCx}
+                cy={entry.ballCy}
+                filter="url(#exp-glow-soft)"
+              />
+            ))}
+          </svg>
+        </div>
+
+        <div className="exp-cards-column">
+          {EXPERIENCE_ENTRIES.map((entry) => (
+            <article
+              key={entry.id}
+              className={`exp-card exp-card--${entry.nodeNumber}${
+                entry.isPromotion ? ' exp-card--promo' : ''
+              }${entry.isPresent ? ' exp-card--present' : ''}`}
+              data-card={entry.nodeNumber}
+            >
+              <div className="exp-card-meta exp-card-anim">
+                <span className="exp-card-period">{entry.period}</span>
+                {entry.isPresent ? (
+                  <span className="exp-present-pill">
+                    <span className="exp-present-dot" aria-hidden="true" />
+                    <span className="exp-present-text">Present</span>
+                  </span>
+                ) : null}
+                <span className="exp-card-location">{entry.location}</span>
+              </div>
+              <h3 className="exp-card-company exp-card-anim">{entry.company}</h3>
+              <p className="exp-card-role exp-card-anim">{entry.role}</p>
+              <p className="exp-card-desc exp-card-anim">{entry.description}</p>
+              <div className="exp-card-chips exp-card-anim">
+                {entry.chips.map((chip) => (
+                  <span
+                    key={chip.label}
+                    className={`exp-stat-chip${chip.accent ? ' exp-stat-chip--accent' : ''}`}
+                  >
+                    {chip.label}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};

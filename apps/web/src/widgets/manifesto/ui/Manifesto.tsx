@@ -559,7 +559,7 @@ export const Manifesto = () => {
         0,
       );
 
-      // Sort & refresh ScrollTriggers in DOM order so PixelTransition, AboutMe, Career match pin-spacer
+      // Sort & refresh ScrollTriggers in DOM order so PixelTransition, AboutMe, Experience match pin-spacer
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
 

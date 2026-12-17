@@ -125,8 +125,8 @@ personal-portfolio/
 | `frontend/src/assets/vite.svg` | `apps/web/src/shared/assets/vite.svg` |
 | `frontend/src/features/about/infrastructure/components/AboutMe/AboutMe.css` | `apps/web/src/widgets/about/ui/AboutMe.css` |
 | `frontend/src/features/about/infrastructure/components/AboutMe/AboutMe.tsx` | `apps/web/src/widgets/about/ui/AboutMe.tsx` |
-| `frontend/src/features/career/infrastructure/components/Career.css` | `apps/web/src/widgets/career/ui/Career.css` |
-| `frontend/src/features/career/infrastructure/components/Career.tsx` | `apps/web/src/widgets/career/ui/Career.tsx` |
+| `frontend/src/features/career/infrastructure/components/Career.css` | `apps/web/src/widgets/experience/ui/Experience.css` (replaced Career) |
+| `frontend/src/features/career/infrastructure/components/Career.tsx` | `apps/web/src/widgets/experience/ui/Experience.tsx` (replaced Career) |
 | `frontend/src/features/chat/domain/chat.model.ts` | `apps/web/src/features/chat/model/chat.model.ts` |
 | `frontend/src/features/chat/domain/chat.repository.ts` | `apps/web/src/features/chat/model/chat.repository.ts` |
 | `frontend/src/features/chat/infrastructure/api/chat.api-repository.ts` | `apps/web/src/features/chat/api/chat.api-repository.ts` |

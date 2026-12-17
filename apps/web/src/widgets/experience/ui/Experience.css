@@ -1,0 +1,436 @@
+.exp-section {
+  --exp-canvas: var(--bg-dark, #000000);
+  --exp-surface-1: #141414;
+  --exp-surface-2: #1c1c1c;
+  --exp-hairline: #262626;
+  --exp-ink: var(--text-main, #ffffff);
+  --exp-ink-muted: #bdb8c0;
+  --exp-stop-1: var(--spectrum-stop-1, #FFE5F1);
+  --exp-stop-2: var(--spectrum-stop-2, #F042FF);
+  --exp-stop-3: var(--spectrum-stop-3, #7226FF);
+  --exp-success: #22c55e;
+  --exp-gradient: var(
+    --gradient-spectrum,
+    linear-gradient(90deg, #FFE5F1 0%, #F042FF 50%, #7226FF 100%)
+  );
+  --exp-font: var(--font-body, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
+  --exp-radius-xl: 20px;
+  --exp-radius-pill: 100px;
+
+  position: relative;
+  width: 100%;
+  background-color: var(--exp-canvas);
+  color: var(--exp-ink);
+  font-family: var(--exp-font);
+  padding: clamp(72px, 10vh, 112px) 0 0;
+  overflow-x: clip;
+  overflow-y: hidden;
+  z-index: 2;
+}
+
+.exp-bg-layer {
+  position: absolute;
+  inset: -12% 0 -12% 0;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+
+.exp-bg-dotgrid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 35%, transparent 100%);
+}
+
+.exp-bg-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 14% 22%, rgba(255, 229, 241, 0.35), transparent),
+    radial-gradient(1.5px 1.5px at 82% 18%, rgba(240, 66, 255, 0.28), transparent),
+    radial-gradient(1px 1px at 26% 58%, rgba(114, 38, 255, 0.35), transparent),
+    radial-gradient(1.5px 1.5px at 74% 66%, rgba(255, 229, 241, 0.25), transparent),
+    radial-gradient(1px 1px at 48% 84%, rgba(240, 66, 255, 0.3), transparent);
+}
+
+.exp-header {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.exp-eyebrow {
+  font-family: var(--exp-font);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--exp-ink-muted);
+  margin-bottom: 12px;
+}
+
+.exp-section-title {
+  font-family: var(--font-display, var(--exp-font));
+  font-size: clamp(44px, 7vw, 76px);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--exp-ink);
+  perspective: 600px;
+}
+
+.exp-scroll-hint {
+  margin-top: 14px;
+  font-family: var(--exp-font);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--exp-ink-muted);
+  opacity: 0.65;
+}
+
+.exp-split-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.exp-split-char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.exp-stage {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: clamp(40px, 8vh, 80px) auto -140px;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: minmax(0, min(560px, 46%)) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+}
+
+.exp-svg-column {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 1 / 2;
+}
+
+.exp-svg-stage {
+  width: 100%;
+  height: 100%;
+  max-width: 600px;
+  display: block;
+  overflow: visible;
+}
+
+.exp-guide-track {
+  fill: none;
+  stroke: #161616;
+  stroke-width: 1.5px;
+}
+
+.exp-line-faint {
+  fill: none;
+  stroke: #111111;
+  stroke-width: 1.5px;
+}
+
+.exp-line {
+  fill: none;
+  stroke: var(--exp-stop-2);
+  stroke-opacity: 0.65;
+  stroke-width: 2px;
+  visibility: hidden;
+}
+
+.exp-stage-label {
+  visibility: hidden;
+  fill: var(--exp-ink);
+  font-size: 15px;
+  font-weight: 500;
+  font-family: var(--exp-font);
+  letter-spacing: -0.01em;
+}
+
+.exp-stage-label--promo {
+  fill: var(--exp-stop-1);
+}
+
+.exp-ball {
+  visibility: hidden;
+  fill: var(--exp-stop-1);
+  will-change: transform, opacity;
+}
+
+.exp-ball01 {
+  fill: var(--exp-stop-1);
+}
+
+.exp-ball--promo {
+  fill: var(--exp-stop-2);
+}
+
+.exp-ball--present {
+  fill: var(--exp-stop-3);
+}
+
+.exp-trail-group {
+  visibility: hidden;
+}
+
+.exp-trail-dot {
+  will-change: transform, opacity;
+}
+
+#trail-1 { fill: var(--exp-stop-1); opacity: 0.55; }
+#trail-2 { fill: var(--exp-stop-2); opacity: 0.4; }
+#trail-3 { fill: var(--exp-stop-2); opacity: 0.28; }
+#trail-4 { fill: var(--exp-stop-3); opacity: 0.18; }
+#trail-5 { fill: var(--exp-stop-3); opacity: 0.1; }
+
+.exp-promo-pulse-ring {
+  fill: none;
+  stroke: var(--exp-stop-2);
+  stroke-width: 2px;
+  opacity: 0;
+  transform-origin: 203px 601px;
+  will-change: transform, opacity;
+}
+
+.exp-present-glow-ring {
+  fill: rgba(114, 38, 255, 0.28);
+  opacity: 0;
+  transform-origin: 203px 601px;
+}
+
+.exp-cards-column {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.exp-card {
+  position: absolute;
+  left: 12px;
+  right: 0;
+  background-color: var(--exp-surface-1);
+  border: 1px solid var(--exp-hairline);
+  border-radius: var(--exp-radius-xl);
+  padding: clamp(12px, 1.8vh, 16px) clamp(14px, 1.8vw, 20px);
+  visibility: hidden;
+  will-change: transform, opacity, filter;
+}
+
+.exp-card--1 {
+  top: calc(201 / 1200 * 100%);
+}
+
+.exp-card--2 {
+  top: calc(401 / 1200 * 100%);
+}
+
+.exp-card--3 {
+  top: calc(601 / 1200 * 100%);
+}
+
+.exp-card--promo {
+  border-color: rgba(240, 66, 255, 0.42);
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(114, 38, 255, 0.18) 0%, transparent 60%),
+    var(--exp-surface-1);
+  box-shadow: 0 0 28px rgba(240, 66, 255, 0.08);
+}
+
+.exp-card--present {
+  border-color: rgba(114, 38, 255, 0.38);
+  background:
+    radial-gradient(120% 100% at 100% 100%, rgba(114, 38, 255, 0.16) 0%, transparent 60%),
+    var(--exp-surface-1);
+}
+
+.exp-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.exp-card-period {
+  font-family: var(--exp-font);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--exp-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.exp-card-location {
+  font-family: var(--exp-font);
+  font-size: 11px;
+  color: var(--exp-ink-muted);
+  padding: 2px 9px;
+  border-radius: var(--exp-radius-pill);
+  background-color: var(--exp-surface-2);
+  border: 1px solid var(--exp-hairline);
+}
+
+.exp-present-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--exp-font);
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--exp-surface-1), var(--exp-surface-1)) padding-box,
+    var(--exp-gradient) border-box;
+  padding: 3px 10px;
+  border-radius: var(--exp-radius-pill);
+}
+
+.exp-present-text {
+  background: var(--exp-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.exp-present-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--exp-success);
+  box-shadow: 0 0 8px var(--exp-success);
+}
+
+.exp-card-company {
+  font-family: var(--exp-font);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--exp-ink);
+  margin-bottom: 2px;
+}
+
+.exp-card-role {
+  font-family: var(--exp-font);
+  font-size: 13.5px;
+  font-weight: 500;
+  background: var(--exp-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+  display: inline-block;
+}
+
+.exp-card-desc {
+  font-family: var(--exp-font);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--exp-ink-muted);
+  margin-bottom: 8px;
+}
+
+.exp-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.exp-stat-chip {
+  font-family: var(--exp-font);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--exp-ink);
+  background-color: var(--exp-surface-2);
+  border: 1px solid var(--exp-hairline);
+  padding: 3px 9px;
+  border-radius: var(--exp-radius-pill);
+}
+
+.exp-stat-chip--accent {
+  border-color: rgba(240, 66, 255, 0.35);
+  color: var(--exp-stop-1);
+}
+
+/* Responsive (< 700px): SVG on left ~38% width, compact stacked cards on right */
+@media (max-width: 699px) {
+  .exp-section {
+    padding: 64px 0 56px;
+    overflow-y: visible;
+  }
+
+  .exp-header {
+    padding: 0 16px;
+  }
+
+  .exp-stage {
+    margin: 40px auto 0;
+    padding: 0 12px;
+    grid-template-columns: 38% 1fr;
+    align-items: start;
+    gap: 10px;
+  }
+
+  .exp-svg-column {
+    position: sticky;
+    top: 20vh;
+  }
+
+  .exp-cards-column {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: auto;
+  }
+
+  .exp-card {
+    position: static;
+    padding: 12px 13px;
+    border-radius: 14px;
+  }
+
+  .exp-card-meta {
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .exp-card-period,
+  .exp-card-location,
+  .exp-present-pill {
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+
+  .exp-card-company {
+    font-size: 14px;
+  }
+
+  .exp-card-role {
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  .exp-card-desc {
+    font-size: 11px;
+    line-height: 1.38;
+    margin-bottom: 8px;
+  }
+
+  .exp-stat-chip {
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+}
