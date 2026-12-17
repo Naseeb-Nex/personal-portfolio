@@ -14,13 +14,18 @@ test.describe('How I build Section', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(400);
 
     const section = page.locator('#how-i-build');
     await expect(section).toBeVisible();
 
     const isAfterAbout = await section.evaluate((el) => {
-      const prev = el.previousElementSibling;
+      let prev = el.previousElementSibling;
+      while (prev && !prev.classList.contains('about-section') && prev.getAttribute('aria-hidden') === 'true') {
+        prev = prev.previousElementSibling;
+      }
       return Boolean(prev && prev.classList.contains('about-section'));
     });
     expect(isAfterAbout).toBe(true);
@@ -48,10 +53,7 @@ test.describe('How I build Section', () => {
     const box = await section.boundingBox();
     expect(box).not.toBeNull();
     await page.evaluate((y) => window.scrollTo(0, y), box!.y + box!.height * 0.72);
-    await page.waitForTimeout(700);
-
-    const landedCount = await panel.locator('.deal-card.is-landed').count();
-    expect(landedCount).toBe(6);
+    await expect(panel.locator('.deal-card.is-landed')).toHaveCount(6, { timeout: 5000 });
 
     const panelPos = await panel.evaluate((el) => window.getComputedStyle(el).position);
     expect(panelPos).toBe('sticky');
@@ -60,7 +62,9 @@ test.describe('How I build Section', () => {
   test('lands all cards immediately under prefers-reduced-motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(400);
 
     const section = page.locator('#how-i-build');
     await section.scrollIntoViewIfNeeded();
@@ -94,7 +98,9 @@ test.describe('How I build Section', () => {
     page.on('pageerror', (err) => errors.push(err.message));
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(400);
 
     const section = page.locator('#how-i-build');
     const panel = section.locator('.card-deal-panel');
@@ -122,19 +128,19 @@ test.describe('How I build Section', () => {
 
     // Mid-reveal: scrub as section pins/centers (leading words > trailing words, no blur)
     await page.evaluate((y) => window.scrollTo(0, y), box!.y + 90);
-    await page.waitForTimeout(500);
-    const firstMidOpacity = await baseWords
-      .first()
-      .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
-    const lastMidOpacity = await baseWords
-      .last()
-      .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
-    const firstInvertOpacity = await invertWords
-      .first()
-      .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
-    const wordFilter = await baseWords
-      .first()
-      .evaluate((el) => window.getComputedStyle(el).filter);
+    await page.waitForTimeout(700);
+    const { firstMidOpacity, lastMidOpacity, firstInvertOpacity, wordFilter } = await page.evaluate(() => {
+      const baseFirst = document.querySelector('#how-i-build .hero-wrap:not(.hero-wrap--invert) .word');
+      const baseAll = document.querySelectorAll('#how-i-build .hero-wrap:not(.hero-wrap--invert) .word');
+      const baseLast = baseAll[baseAll.length - 1];
+      const invertFirst = document.querySelector('#how-i-build .hero-wrap--invert .word');
+      return {
+        firstMidOpacity: parseFloat(window.getComputedStyle(baseFirst!).opacity),
+        lastMidOpacity: parseFloat(window.getComputedStyle(baseLast!).opacity),
+        firstInvertOpacity: parseFloat(window.getComputedStyle(invertFirst!).opacity),
+        wordFilter: window.getComputedStyle(baseFirst!).filter,
+      };
+    });
     expect(firstMidOpacity).toBeGreaterThan(lastMidOpacity);
     expect(firstInvertOpacity).toBeCloseTo(firstMidOpacity, 2);
     expect(wordFilter).toBe('none');
@@ -151,11 +157,15 @@ test.describe('How I build Section', () => {
     await page.evaluate((y) => window.scrollTo(0, y), box!.y + box!.height * 0.72);
     await page.waitForTimeout(700);
     await page.evaluate((y) => window.scrollTo(0, y), box!.y + 350);
-    await page.waitForTimeout(700);
-    const revTitleOpacity = await panel
-      .locator('.hero-wrap:not(.hero-wrap--invert) .hero-title')
-      .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
-    expect(revTitleOpacity).toBeGreaterThan(0.9);
+    await expect
+      .poll(
+        () =>
+          panel
+            .locator('.hero-wrap:not(.hero-wrap--invert) .hero-title')
+            .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity)),
+        { timeout: 3000 },
+      )
+      .toBeGreaterThan(0.9);
     expect(errors).toEqual([]);
   });
 });

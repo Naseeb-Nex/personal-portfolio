@@ -7,6 +7,7 @@ import { Career } from '../../../widgets/career';
 import { Contact } from '../../../widgets/contact';
 import { Navbar } from '../../../widgets/navbar';
 import { SharedRobot } from '../../../widgets/shared-robot';
+import { PixelTransition } from '../../../shared/ui';
 
 export const HomePage = () => {
 
@@ -27,6 +28,7 @@ export const HomePage = () => {
 
       <Manifesto />
       <About />
+      <PixelTransition color="#000000" backgroundColor="transparent" overlapNext scrollEnd="bottom top" />
       <HowIBuild />
       <Skills />
       <Career />
