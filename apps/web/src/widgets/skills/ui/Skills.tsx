@@ -21,6 +21,9 @@ import './Skills.css';
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const TITLE_WORDS = SKILLS_COPY.titlePrefix.split(' ');
+const STAGE_PERSPECTIVE = 1400;
+const HOVER_DAMPING = 6;
+const COAST_DAMPING = 2.4;
 
 export const Skills = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -46,6 +49,7 @@ export const Skills = () => {
     swing: GLOBE_TEMPO,
     isDragging: false,
     dragMoved: false,
+    isHovered: false,
     activePointerId: null as number | null,
     startX: 0,
     startY: 0,
@@ -54,7 +58,13 @@ export const Skills = () => {
     lastMoveTime: 0,
     isInView: true,
     activeIndex: null as number | null,
+    stageWidth: 760,
+    stageHeight: 600,
+    mass: 1,
+    pillWidth: 100,
+    pillHeight: 30,
     opacities: new Array<number>(SKILL_ITEMS.length).fill(1),
+    renderedOpacities: new Array<number>(SKILL_ITEMS.length).fill(-1),
   });
 
   useEffect(() => {
@@ -64,71 +74,102 @@ export const Skills = () => {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  const updatePillPosition = useCallback(() => {
-    const stage = stageRef.current;
-    const pill = pillRef.current;
-    const state = physicsRef.current;
-    if (!stage || !pill) return;
+  const updatePillPosition = useCallback(
+    (sy?: number, cy?: number, sx?: number, cx?: number) => {
+      const pill = pillRef.current;
+      const state = physicsRef.current;
+      if (!pill) return;
 
-    const idx = state.activeIndex;
-    const tileEl = idx !== null ? tileRefs.current[idx] : null;
-    if (
-      idx === null ||
-      !tileEl ||
-      state.dragMoved ||
-      state.opacities[idx] < MIN_FRONT_OPACITY
-    ) {
-      pill.classList.remove('is-open');
-      return;
-    }
+      const idx = state.activeIndex;
+      if (idx === null || state.dragMoved || state.opacities[idx] < MIN_FRONT_OPACITY) {
+        if (pill.classList.contains('is-open')) {
+          pill.classList.remove('is-open');
+        }
+        return;
+      }
 
-    const label = SKILL_ITEMS[idx].alt;
-    if (pill.textContent !== label) {
-      pill.textContent = label;
-    }
+      const sinTurn = sy ?? Math.sin(state.turn * RAD);
+      const cosTurn = cy ?? Math.cos(state.turn * RAD);
+      const sinTilt = sx ?? Math.sin(state.tilt * RAD);
+      const cosTilt = cx ?? Math.cos(state.tilt * RAD);
 
-    const stageRect = stage.getBoundingClientRect();
-    const tileRect = tileEl.getBoundingClientRect();
-    const pillW = pill.offsetWidth || 100;
-    const pillH = pill.offsetHeight || 30;
-    const pad = 12;
+      const node = nodes[idx];
+      const x0 = node.x * GLOBE_RADIUS;
+      const y0 = node.y * GLOBE_RADIUS;
+      const z0 = node.z * GLOBE_RADIUS;
 
-    const rawX = tileRect.left + tileRect.width / 2 - stageRect.left - pillW / 2;
-    const x = clamp(rawX, pad, Math.max(pad, stageRect.width - pillW - pad));
+      const x1 = x0 * cosTurn + z0 * sinTurn;
+      const z1 = -x0 * sinTurn + z0 * cosTurn;
+      const y2 = y0 * cosTilt - z1 * sinTilt;
+      const z2 = y0 * sinTilt + z1 * cosTilt;
 
-    let rawY = tileRect.top - stageRect.top - pillH - 10;
-    if (rawY < pad) {
-      rawY = tileRect.bottom - stageRect.top + 10;
-    }
-    const y = clamp(rawY, pad, Math.max(pad, stageRect.height - pillH - pad));
+      const perspectiveScale = STAGE_PERSPECTIVE / Math.max(120, STAGE_PERSPECTIVE - z2);
+      const tileCenterX = state.stageWidth / 2 + x1 * state.mass * perspectiveScale;
+      const tileCenterY = state.stageHeight / 2 + y2 * state.mass * perspectiveScale;
+      const tileHalfH = (TILE_SIZE / 2) * state.mass * perspectiveScale;
 
-    pill.style.left = `${x}px`;
-    pill.style.top = `${y}px`;
-    pill.classList.add('is-open');
-  }, []);
+      const pillW = state.pillWidth;
+      const pillH = state.pillHeight;
+      const pad = 12;
+
+      const x = Math.round(
+        clamp(tileCenterX - pillW / 2, pad, Math.max(pad, state.stageWidth - pillW - pad)),
+      );
+      let rawY = tileCenterY - tileHalfH - pillH - 10;
+      if (rawY < pad) {
+        rawY = tileCenterY + tileHalfH + 10;
+      }
+      const y = Math.round(clamp(rawY, pad, Math.max(pad, state.stageHeight - pillH - pad)));
+
+      pill.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1)`;
+      if (!pill.classList.contains('is-open')) {
+        pill.classList.add('is-open');
+      }
+    },
+    [nodes],
+  );
 
   const showTileLabel = useCallback(
-    (index: number) => {
+    (index: number, isHover = false) => {
       const state = physicsRef.current;
+      if (isHover) {
+        state.isHovered = true;
+      }
       if (state.dragMoved) return;
       if (state.activeIndex !== null && state.activeIndex !== index) {
         tileRefs.current[state.activeIndex]?.classList.remove('is-highlighted');
       }
       state.activeIndex = index;
       tileRefs.current[index]?.classList.add('is-highlighted');
+
+      const pill = pillRef.current;
+      if (pill) {
+        const label = SKILL_ITEMS[index].alt;
+        if (pill.textContent !== label) {
+          pill.textContent = label;
+          state.pillWidth = pill.offsetWidth || 100;
+          state.pillHeight = pill.offsetHeight || 30;
+        }
+      }
       updatePillPosition();
     },
     [updatePillPosition],
   );
 
-  const hideTileLabel = useCallback((index?: number) => {
+  const hideTileLabel = useCallback((index?: number, isHoverLeave = false) => {
     const state = physicsRef.current;
+    if (isHoverLeave) {
+      state.isHovered = false;
+    }
     if (index !== undefined && state.activeIndex !== index) return;
     if (state.activeIndex !== null) {
       tileRefs.current[state.activeIndex]?.classList.remove('is-highlighted');
     }
     state.activeIndex = null;
-    pillRef.current?.classList.remove('is-open');
+    const pill = pillRef.current;
+    if (pill) {
+      pill.classList.remove('is-open');
+    }
   }, []);
 
   const applySphereFrame = useCallback(() => {
@@ -136,7 +177,7 @@ export const Skills = () => {
     if (!sphere) return;
 
     const state = physicsRef.current;
-    sphere.style.transform = `rotateX(${state.tilt}deg) rotateY(${state.turn}deg)`;
+    sphere.style.transform = `rotateX(${state.tilt.toFixed(3)}deg) rotateY(${state.turn.toFixed(3)}deg)`;
 
     const sy = Math.sin(state.turn * RAD);
     const cy = Math.cos(state.turn * RAD);
@@ -144,15 +185,23 @@ export const Skills = () => {
     const cx = Math.cos(state.tilt * RAD);
 
     for (let i = 0; i < nodes.length; i += 1) {
-      const tileEl = tileRefs.current[i];
-      if (!tileEl) continue;
       const opacity = computeDepthOpacity(nodes[i], sy, cy, sx, cx);
       state.opacities[i] = opacity;
-      tileEl.style.opacity = opacity.toFixed(4);
+    }
+
+    for (let i = 0; i < nodes.length; i += 1) {
+      const opacity = state.opacities[i];
+      if (Math.abs(opacity - state.renderedOpacities[i]) > 0.001) {
+        const tileEl = tileRefs.current[i];
+        if (tileEl) {
+          tileEl.style.opacity = opacity.toFixed(3);
+          state.renderedOpacities[i] = opacity;
+        }
+      }
     }
 
     if (state.activeIndex !== null) {
-      updatePillPosition();
+      updatePillPosition(sy, cy, sx, cx);
     }
   }, [nodes, updatePillPosition]);
 
@@ -252,9 +301,13 @@ export const Skills = () => {
     const state = physicsRef.current;
 
     const updateScale = () => {
-      const rect = stage.getBoundingClientRect();
-      const mass = Math.min(1, rect.width / 760, rect.height / 720);
-      scaleEl.style.transform = `scale(${Math.max(0.2, mass)})`;
+      const width = stage.clientWidth || 760;
+      const height = stage.clientHeight || 600;
+      const mass = Math.max(0.2, Math.min(1, width / 760, height / 720));
+      state.stageWidth = width;
+      state.stageHeight = height;
+      state.mass = mass;
+      scaleEl.style.transform = `scale(${mass})`;
       if (state.activeIndex !== null) updatePillPosition();
     };
 
@@ -291,7 +344,6 @@ export const Skills = () => {
       state.lastX = e.clientX;
       state.lastY = e.clientY;
       state.lastMoveTime = performance.now();
-      state.swing = 0;
       stage.classList.add('is-dragging');
       stage.setPointerCapture(e.pointerId);
       if (!(e.target as HTMLElement | null)?.closest('.tile')) {
@@ -313,7 +365,8 @@ export const Skills = () => {
 
       state.turn += dx * 0.32;
       state.tilt = clamp(state.tilt - dy * 0.22, -52, 52);
-      state.swing = (dx * 0.32 * 1000) / moveDt;
+      const instantSwing = (dx * 0.32 * 1000) / moveDt;
+      state.swing = state.swing * 0.45 + instantSwing * 0.55;
 
       state.lastX = e.clientX;
       state.lastY = e.clientY;
@@ -337,35 +390,29 @@ export const Skills = () => {
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
 
-    let rafId = 0;
-    let lastFrameTime = performance.now();
-
-    const tick = (now: number) => {
-      const delta = now - lastFrameTime;
-      lastFrameTime = now;
-      const dt = Math.min(delta, 50) / 1000;
+    const tick = (_time: number, deltaTime: number) => {
+      const dt = Math.min(deltaTime, 50) / 1000;
 
       if (!state.isDragging) {
-        if (Math.abs(state.swing) > GLOBE_TEMPO) {
-          state.turn += state.swing * dt;
-          state.swing += (GLOBE_TEMPO - state.swing) * Math.min(1, dt * 1.6);
-        } else {
-          state.turn += GLOBE_TEMPO * dt;
-          state.swing = GLOBE_TEMPO;
+        const targetSpeed = state.isHovered ? 0 : GLOBE_TEMPO;
+        const rate = state.isHovered ? HOVER_DAMPING : COAST_DAMPING;
+        const alpha = 1 - Math.exp(-rate * dt);
+        state.swing += (targetSpeed - state.swing) * alpha;
+        if (Math.abs(state.swing - targetSpeed) < 0.01) {
+          state.swing = targetSpeed;
         }
+        state.turn += state.swing * dt;
       }
 
       if (state.isInView) {
         applySphereFrame();
       }
-
-      rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
+    gsap.ticker.add(tick);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
       stage.removeEventListener('pointerdown', onPointerDown);
@@ -458,10 +505,10 @@ export const Skills = () => {
                     transform: formatTileTransform(nodes[idx], GLOBE_RADIUS),
                   }}
                   onPointerEnter={(e) => {
-                    if (e.pointerType !== 'touch') showTileLabel(idx);
+                    if (e.pointerType !== 'touch') showTileLabel(idx, true);
                   }}
                   onPointerLeave={(e) => {
-                    if (e.pointerType !== 'touch') hideTileLabel(idx);
+                    if (e.pointerType !== 'touch') hideTileLabel(idx, true);
                   }}
                   onFocus={() => showTileLabel(idx)}
                   onBlur={() => hideTileLabel(idx)}

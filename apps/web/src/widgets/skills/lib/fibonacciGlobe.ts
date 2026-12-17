@@ -32,7 +32,7 @@ export function buildGlobeNodes(count: number): GlobeNode[] {
 }
 
 export function formatTileTransform(node: GlobeNode, radius: number): string {
-  return `rotateY(${node.lon}deg) rotateX(${-node.lat}deg) translateZ(${radius}px)`;
+  return `rotateY(${node.lon}deg) rotateX(${-node.lat}deg) translate3d(0, 0, ${radius}px)`;
 }
 
 export function computeDepthOpacity(

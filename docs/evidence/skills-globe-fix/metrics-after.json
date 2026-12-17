@@ -1,0 +1,32 @@
+{
+  "phase": "after",
+  "metrics": {
+    "frames": 254,
+    "durationMs": 5021.2,
+    "avgMs": 19.77,
+    "p95Ms": 33.4,
+    "maxMs": 50,
+    "fps": 50.59,
+    "droppedOver20ms": 47,
+    "droppedOver33ms": 16
+  },
+  "titleDebug": {
+    "accentRect": {
+      "width": 345.65625,
+      "height": 78.09375,
+      "top": 429.46875,
+      "bottom": 507.5625
+    },
+    "accentStyles": {
+      "lineHeight": "64.48px",
+      "paddingBottom": "13.64px",
+      "marginBottom": "-13.64px",
+      "overflow": "visible",
+      "display": "inline-block"
+    },
+    "titleStyles": {
+      "lineHeight": "64.48px",
+      "overflow": "visible"
+    }
+  }
+}

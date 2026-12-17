@@ -52,6 +52,8 @@
 }
 
 .skills-screen .skills-title-accent {
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
   text-shadow: none;
   background: var(--gradient-spectrum-text);
   background-size: 300% 100%;
@@ -98,6 +100,7 @@
   -webkit-user-select: none;
   cursor: grab;
   overflow: hidden;
+  will-change: transform;
 }
 
 .skills-screen .orbit-stage.is-dragging {
@@ -110,12 +113,10 @@
 
 .skills-screen .sphere-entrance {
   transform-style: preserve-3d;
-  will-change: transform, opacity;
 }
 
 .skills-screen .sphere-scale {
   transform-style: preserve-3d;
-  will-change: transform;
 }
 
 .skills-screen .sphere {
@@ -141,21 +142,17 @@
     rgba(255, 255, 255, 0.02) 48%,
     rgba(114, 38, 255, 0.08) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow:
-    0 6px 20px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
   backface-visibility: visible;
-  will-change: opacity, transform;
   pointer-events: auto;
   cursor: pointer;
   outline: none;
 }
 
-.skills-screen .tile::before {
+.skills-screen .tile.is-highlighted::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -167,9 +164,8 @@
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  opacity: 0;
+  opacity: 0.9;
   pointer-events: none;
-  transition: opacity 150ms var(--apple-spring);
 }
 
 .skills-screen .tile.is-highlighted {
@@ -179,10 +175,6 @@
     0 6px 24px rgba(0, 0, 0, 0.65),
     0 0 22px rgba(240, 66, 255, 0.35),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
-}
-
-.skills-screen .tile.is-highlighted::before {
-  opacity: 0.9;
 }
 
 .skills-screen .tile:focus-visible {
@@ -228,19 +220,21 @@
   letter-spacing: -0.01em;
   color: var(--ink, #ffffff);
   background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
     0 10px 28px rgba(0, 0, 0, 0.6);
   opacity: 0;
-  transform: scale(0.92);
+  transform: translate3d(0, 0, 0) scale(0.92);
   transform-origin: center bottom;
-  transition:
-    opacity 150ms var(--apple-spring),
-    transform 150ms var(--apple-spring);
+  transition: opacity 150ms var(--apple-spring);
+}
+
+.skills-screen .skill-pill.is-open {
+  opacity: 1;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
 }
 
 .skills-screen .skill-pill::before {
@@ -260,15 +254,10 @@
 }
 
 @supports (backdrop-filter: url(#liquid-glass-filter)) {
-  .skills-screen .skill-pill {
+  .skills-screen .skill-pill.is-open {
     background: rgba(28, 28, 34, 0.24);
     backdrop-filter: blur(12px) saturate(180%) url(#liquid-glass-filter);
   }
-}
-
-.skills-screen .skill-pill.is-open {
-  opacity: 1;
-  transform: scale(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
