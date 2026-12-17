@@ -10,6 +10,7 @@ import {
   TIMELINE_PATH_D,
   TIMELINE_VIEWBOX,
   TRAIL_DOTS,
+  findPathProgressAtPoints,
   syncStageHeight,
 } from '../lib/timeline';
 import './Experience.css';
@@ -46,6 +47,12 @@ export const Experience = () => {
       const headingChars = Array.from(
         section.querySelectorAll<HTMLElement>('.exp-split-char'),
       );
+      const theLineEl = section.querySelector<SVGPathElement>('.exp-the-line');
+      const [p1, p2, p3] = findPathProgressAtPoints(
+        theLineEl,
+        EXPERIENCE_ENTRIES.map((e) => ({ cx: e.ballCx, cy: e.ballCy })),
+      );
+
       const trailDotIds = ['trail-1', 'trail-2', 'trail-3', 'trail-4', 'trail-5'];
       const trailDots = trailDotIds
         .map((id) => section.querySelector<SVGCircleElement>(`#${id}`))
@@ -64,7 +71,7 @@ export const Experience = () => {
           reduceMotion: '(prefers-reduced-motion: reduce)',
         },
         (context) => {
-          const { isMobile, reduceMotion } = context.conditions ?? {};
+          const { reduceMotion } = context.conditions ?? {};
 
           if (reduceMotion) {
             gsap.set(headingChars, { autoAlpha: 1, y: 0, rotationX: 0 });
@@ -83,24 +90,22 @@ export const Experience = () => {
                 end: 1,
               },
             });
-            gsap.set(
-              '.exp-ball02, .exp-ball03, .exp-ball04, .exp-text01, .exp-text02, .exp-text03',
-              {
-                autoAlpha: 1,
-                scale: 2,
-                transformOrigin: 'center',
-              },
-            );
+            gsap.set('.exp-ball02, .exp-ball03, .exp-ball04', {
+              autoAlpha: 1,
+              scale: 2,
+              transformOrigin: 'center',
+            });
+            gsap.set('.exp-text01, .exp-text02, .exp-text03', {
+              autoAlpha: 1,
+            });
             gsap.set('.exp-present-glow-ring', { autoAlpha: 1 });
             gsap.set('.exp-trail-group', { autoAlpha: 0 });
             gsap.set('.exp-card', {
               autoAlpha: 1,
-              yPercent: isMobile ? 0 : -50,
               x: 0,
-              scale: 1,
-              filter: 'blur(0px)',
+              clearProps: 'transform',
             });
-            gsap.set('.exp-card-anim', { autoAlpha: 1, y: 0 });
+            gsap.set('.exp-card-anim', { autoAlpha: 1, y: 0, clearProps: 'transform' });
             return () => {};
           }
 
@@ -131,16 +136,16 @@ export const Experience = () => {
           });
 
           gsap.set('.exp-card', {
-            yPercent: isMobile ? 0 : -50,
             autoAlpha: 0,
-            x: 40,
-            scale: 0.94,
-            filter: 'blur(6px)',
+            x: 32,
           });
           gsap.set('.exp-card-anim', { autoAlpha: 0, y: 10 });
           gsap.set('.exp-line01, .exp-line02, .exp-line03', {
             autoAlpha: 1,
             drawSVG: '0% 0%',
+          });
+          gsap.set('.exp-text01, .exp-text02, .exp-text03', {
+            autoAlpha: 0,
           });
 
           const trailTweens = trailDots.map((dot) =>
@@ -157,21 +162,24 @@ export const Experience = () => {
           );
 
           const pulses = gsap
-            .timeline({
-              defaults: {
+            .timeline()
+            // Node 1: FIA Global Technology — AI Engineer
+            .to(
+              '.exp-ball02',
+              {
                 duration: 0.05,
                 autoAlpha: 1,
                 scale: 2,
                 transformOrigin: 'center',
                 ease: 'elastic(2.5, 1)',
               },
-            })
-            // Node 1 (0.20): FIA Global Technology — AI Engineer
-            .to('.exp-ball02, .exp-text01', {}, 0.2)
+              p1,
+            )
+            .to('.exp-text01', { duration: 0.03, autoAlpha: 1, ease: 'power2.out' }, p1)
             .to(
               '.exp-line01',
-              { drawSVG: '0% 100%', duration: 0.04, scale: 1, ease: 'power2.out' },
-              0.2,
+              { drawSVG: '0% 100%', duration: 0.04, ease: 'power2.out' },
+              p1,
             )
             .to(
               '.exp-card--1',
@@ -179,11 +187,10 @@ export const Experience = () => {
                 duration: 0.06,
                 autoAlpha: 1,
                 x: 0,
-                scale: 1,
-                filter: 'blur(0px)',
                 ease: 'power3.out',
+                clearProps: 'transform',
               },
-              0.2,
+              p1,
             )
             .to(
               '.exp-card--1 .exp-card-anim',
@@ -191,18 +198,29 @@ export const Experience = () => {
                 duration: 0.04,
                 autoAlpha: 1,
                 y: 0,
-                scale: 1,
                 stagger: 0.01,
                 ease: 'power2.out',
+                clearProps: 'transform',
               },
-              0.215,
+              p1 + 0.015,
             )
-            // Node 2 (0.33): Smart Analytica — AI Engineer
-            .to('.exp-ball03, .exp-text02', {}, 0.33)
+            // Node 2: Smart Analytica — AI Engineer
+            .to(
+              '.exp-ball03',
+              {
+                duration: 0.05,
+                autoAlpha: 1,
+                scale: 2,
+                transformOrigin: 'center',
+                ease: 'elastic(2.5, 1)',
+              },
+              p2,
+            )
+            .to('.exp-text02', { duration: 0.03, autoAlpha: 1, ease: 'power2.out' }, p2)
             .to(
               '.exp-line02',
-              { drawSVG: '0% 100%', duration: 0.04, scale: 1, ease: 'power2.out' },
-              0.33,
+              { drawSVG: '0% 100%', duration: 0.04, ease: 'power2.out' },
+              p2,
             )
             .to(
               '.exp-card--2',
@@ -210,11 +228,10 @@ export const Experience = () => {
                 duration: 0.06,
                 autoAlpha: 1,
                 x: 0,
-                scale: 1,
-                filter: 'blur(0px)',
                 ease: 'power3.out',
+                clearProps: 'transform',
               },
-              0.33,
+              p2,
             )
             .to(
               '.exp-card--2 .exp-card-anim',
@@ -222,18 +239,29 @@ export const Experience = () => {
                 duration: 0.04,
                 autoAlpha: 1,
                 y: 0,
-                scale: 1,
                 stagger: 0.01,
                 ease: 'power2.out',
+                clearProps: 'transform',
               },
-              0.345,
+              p2 + 0.015,
             )
-            // Node 3 (0.46): Smart Analytica — AI Engineer II (Promotion, Present)
-            .to('.exp-ball04, .exp-text03', {}, 0.46)
+            // Node 3: Smart Analytica — AI Engineer II (Promotion, Present)
+            .to(
+              '.exp-ball04',
+              {
+                duration: 0.05,
+                autoAlpha: 1,
+                scale: 2,
+                transformOrigin: 'center',
+                ease: 'elastic(2.5, 1)',
+              },
+              p3,
+            )
+            .to('.exp-text03', { duration: 0.03, autoAlpha: 1, ease: 'power2.out' }, p3)
             .to(
               '.exp-line03',
-              { drawSVG: '0% 100%', duration: 0.04, scale: 1, ease: 'power2.out' },
-              0.46,
+              { drawSVG: '0% 100%', duration: 0.04, ease: 'power2.out' },
+              p3,
             )
             .fromTo(
               '.exp-promo-pulse-ring',
@@ -245,12 +273,12 @@ export const Experience = () => {
                 ease: 'power2.out',
                 immediateRender: false,
               },
-              0.46,
+              p3,
             )
             .to(
               '.exp-present-glow-ring',
               { duration: 0.06, autoAlpha: 1, scale: 1.4, ease: 'power2.out' },
-              0.46,
+              p3,
             )
             .to(
               '.exp-card--3',
@@ -258,11 +286,10 @@ export const Experience = () => {
                 duration: 0.06,
                 autoAlpha: 1,
                 x: 0,
-                scale: 1,
-                filter: 'blur(0px)',
-                ease: 'back.out(1.4)',
+                ease: 'power3.out',
+                clearProps: 'transform',
               },
-              0.46,
+              p3,
             )
             .to(
               '.exp-card--3 .exp-card-anim',
@@ -270,11 +297,11 @@ export const Experience = () => {
                 duration: 0.04,
                 autoAlpha: 1,
                 y: 0,
-                scale: 1,
                 stagger: 0.01,
                 ease: 'power2.out',
+                clearProps: 'transform',
               },
-              0.475,
+              p3 + 0.015,
             );
 
           const main = gsap
@@ -352,7 +379,6 @@ export const Experience = () => {
       </div>
 
       <header className="exp-header">
-        <p className="exp-eyebrow">{EXPERIENCE_HEADER.eyebrow}</p>
         <h2
           id="experience-heading"
           className="exp-section-title"
@@ -360,7 +386,6 @@ export const Experience = () => {
         >
           {renderSplitHeading(EXPERIENCE_HEADER.title)}
         </h2>
-        <p className="exp-scroll-hint">{EXPERIENCE_HEADER.scrollHint}</p>
       </header>
 
       <div className="exp-stage">
@@ -448,8 +473,8 @@ export const Experience = () => {
                   className="exp-trail-dot"
                   id={dot.id}
                   r={dot.r}
-                  cx="50"
-                  cy="100"
+                  cx="-360"
+                  cy="-40"
                 />
               ))}
             </g>
@@ -460,8 +485,8 @@ export const Experience = () => {
             <circle
               className="exp-ball exp-ball01"
               r="20"
-              cx="50"
-              cy="100"
+              cx="-360"
+              cy="-40"
               filter="url(#exp-glow-soft)"
             />
             {EXPERIENCE_ENTRIES.map((entry) => (

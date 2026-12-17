@@ -37,7 +37,7 @@ test.describe('Experience section', () => {
       const stage = document.querySelector('#exp-svg-stage');
       if (!stage) return;
       const rect = stage.getBoundingClientRect();
-      window.scrollBy(0, rect.top + rect.height / 2 - window.innerHeight / 2 + 120);
+      window.scrollBy(0, rect.top + rect.height * 0.72 - window.innerHeight / 2);
     });
     await page.waitForTimeout(300);
 

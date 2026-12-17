@@ -20,13 +20,10 @@ export interface ExperienceEntry {
   connectorStartX: number;
   ballCx: number;
   ballCy: number;
-  pulseAt: number;
 }
 
 export const EXPERIENCE_HEADER = {
-  eyebrow: 'Muhammed Naseeb · AI Engineer',
   title: 'Experience',
-  scrollHint: 'Scroll to explore',
 } as const;
 
 export const EXPERIENCE_ENTRIES: ExperienceEntry[] = [
@@ -49,7 +46,6 @@ export const EXPERIENCE_ENTRIES: ExperienceEntry[] = [
     connectorStartX: 278,
     ballCx: 278,
     ballCy: 201,
-    pulseAt: 0.2,
   },
   {
     id: 'smart-analytica-ai-engineer',
@@ -70,7 +66,6 @@ export const EXPERIENCE_ENTRIES: ExperienceEntry[] = [
     connectorStartX: 327,
     ballCx: 327,
     ballCy: 401,
-    pulseAt: 0.33,
   },
   {
     id: 'smart-analytica-ai-engineer-ii',
@@ -93,6 +88,5 @@ export const EXPERIENCE_ENTRIES: ExperienceEntry[] = [
     connectorStartX: 203,
     ballCx: 203,
     ballCy: 601,
-    pulseAt: 0.46,
   },
 ];
