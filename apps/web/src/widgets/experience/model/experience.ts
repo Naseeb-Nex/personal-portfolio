@@ -23,7 +23,7 @@ export interface ExperienceEntry {
 }
 
 export const EXPERIENCE_HEADER = {
-  title: 'Experience',
+  title: 'The road so far.',
 } as const;
 
 export const EXPERIENCE_ENTRIES: ExperienceEntry[] = [
