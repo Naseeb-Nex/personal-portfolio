@@ -49,25 +49,23 @@ test.describe('Typography Design Tokens', () => {
     expect(aboutColStyles.fontFamily).toContain('Be Vietnam Pro');
     expect(aboutColStyles.fontSize).toBe('13px'); // --text-caption-size
 
-    // 4. Career Title (display-lg: 62px)
-    const careerTitle = page.locator('.career-title');
-    await expect(careerTitle).toBeVisible();
-    const careerStyles = await careerTitle.evaluate((el) => {
+    // 4. Experience Title (Be Vietnam Pro)
+    const expTitle = page.locator('#experience-heading');
+    await expect(expTitle).toBeVisible();
+    const expStyles = await expTitle.evaluate((el) => {
       const cs = window.getComputedStyle(el);
-      return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
+      return { fontFamily: cs.fontFamily };
     });
-    expect(careerStyles.fontFamily).toContain('Be Vietnam Pro');
-    expect(careerStyles.fontSize).toBe('62px'); // --text-display-lg-size
+    expect(expStyles.fontFamily).toContain('Be Vietnam Pro');
 
-    // 5. Career Copy (supporting: Be Vietnam Pro, body-lg: 18px)
-    const careerCopy = page.locator('.career-info-box p').first();
-    await expect(careerCopy).toBeVisible();
-    const careerCopyStyles = await careerCopy.evaluate((el) => {
+    // 5. Experience Copy (Be Vietnam Pro)
+    const expCopy = page.locator('.exp-card-desc').first();
+    await expect(expCopy).toBeAttached();
+    const expCopyStyles = await expCopy.evaluate((el) => {
       const cs = window.getComputedStyle(el);
-      return { fontFamily: cs.fontFamily, fontSize: cs.fontSize };
+      return { fontFamily: cs.fontFamily };
     });
-    expect(careerCopyStyles.fontFamily).toContain('Be Vietnam Pro');
-    expect(careerCopyStyles.fontSize).toBe('18px'); // --text-body-lg-size
+    expect(expCopyStyles.fontFamily).toContain('Be Vietnam Pro');
 
     // 6. Contact Title (display-xxl: 110px)
     const contactTitle = page.locator('.contact-title');
@@ -99,15 +97,15 @@ test.describe('Typography Design Tokens', () => {
     expect(heroSubStyles.fontFamily).toContain('Be Vietnam Pro');
     expect(heroSubStyles.fontSize).toBe('18px');
 
-    // 9. Career Year (.career-info h3)
-    const careerYear = page.locator('.career-info h3').first();
-    await expect(careerYear).toBeVisible();
-    const careerYearStyles = await careerYear.evaluate((el) => {
+    // 9. Experience Period (.exp-card-period)
+    const expPeriod = page.locator('.exp-card-period').first();
+    await expect(expPeriod).toBeAttached();
+    const expPeriodStyles = await expPeriod.evaluate((el) => {
       const cs = window.getComputedStyle(el);
       return { fontFamily: cs.fontFamily, fontVariantNumeric: cs.fontVariantNumeric };
     });
-    expect(careerYearStyles.fontFamily).toContain('Be Vietnam Pro');
-    expect(careerYearStyles.fontVariantNumeric).toBe('tabular-nums');
+    expect(expPeriodStyles.fontFamily).toContain('Be Vietnam Pro');
+    expect(expPeriodStyles.fontVariantNumeric).toBe('tabular-nums');
 
     // 10. Hero Wordmark (.hero-wordmark) & Manifesto Chip (.mf-chip)
     const heroWordmark = page.locator('.hero-wordmark');

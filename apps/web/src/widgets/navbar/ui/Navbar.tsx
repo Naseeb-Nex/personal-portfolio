@@ -6,7 +6,7 @@ type NavItem = { label: string; target: string; icon: ReactNode };
 const NAV_ITEMS: NavItem[] = [
   { label: 'Home', target: '.app-container', icon: <HomeIcon /> },
   { label: 'About', target: '.about-section', icon: <AboutIcon /> },
-  { label: 'Career', target: '.career-section', icon: <CareerIcon /> },
+  { label: 'Experience', target: '#experience', icon: <ExperienceIcon /> },
 ];
 
 const CONTACT_INDEX = NAV_ITEMS.length;
@@ -95,4 +95,4 @@ function Icon({ children }: { children: ReactNode }) {
 }
 function HomeIcon() { return <Icon><path d="m3 11 9-7 9 7" /><path d="M5 10v10h14V10M9 20v-6h6v6" /></Icon>; }
 function AboutIcon() { return <Icon><circle cx="12" cy="8" r="3" /><path d="M5 21a7 7 0 0 1 14 0" /></Icon>; }
-function CareerIcon() { return <Icon><path d="M4 17V7l8-4 8 4v10l-8 4-8-4Z" /><path d="m8 9 4 2 4-2M12 11v6" /></Icon>; }
+function ExperienceIcon() { return <Icon><path d="M4 17V7l8-4 8 4v10l-8 4-8-4Z" /><path d="m8 9 4 2 4-2M12 11v6" /></Icon>; }

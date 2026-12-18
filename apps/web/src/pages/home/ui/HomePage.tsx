@@ -3,7 +3,7 @@ import { Manifesto } from '../../../widgets/manifesto';
 import { About } from '../../../widgets/about';
 import { HowIBuild } from '../../../widgets/how-i-build';
 import { Skills } from '../../../widgets/skills';
-import { Career } from '../../../widgets/career';
+import { Experience } from '../../../widgets/experience';
 import { Contact } from '../../../widgets/contact';
 import { Navbar } from '../../../widgets/navbar';
 import { SharedRobot } from '../../../widgets/shared-robot';
@@ -31,7 +31,7 @@ export const HomePage = () => {
       <PixelTransition color="#000000" backgroundColor="transparent" overlapNext scrollEnd="bottom top" />
       <HowIBuild />
       <Skills />
-      <Career />
+      <Experience />
       <Contact />
       {/* ONE persistent lilpix robot: Hero -> Manifesto -> About */}
       <SharedRobot />

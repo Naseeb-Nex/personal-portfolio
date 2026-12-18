@@ -390,7 +390,7 @@ test.describe('Fonts Coverage Audit — Be Vietnam Pro', () => {
         const sections = [
           { name: 'Manifesto Section', selector: '.manifesto-section' },
           { name: 'About Section', selector: '.about-section' },
-          { name: 'Career Section', selector: '.career-section' },
+          { name: 'Experience Section', selector: '#experience' },
           { name: 'Contact Section', selector: '.contact-section' },
           { name: 'Footer Section', selector: '.footer-container' },
         ];
