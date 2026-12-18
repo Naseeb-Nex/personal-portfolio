@@ -181,13 +181,13 @@
   stroke: var(--exp-stop-2);
   stroke-width: 2px;
   opacity: 0;
-  transform-origin: 203px 601px;
+  visibility: hidden;
 }
 
 .exp-present-glow-ring {
   fill: rgba(114, 38, 255, 0.28);
   opacity: 0;
-  transform-origin: 203px 601px;
+  visibility: hidden;
 }
 
 .exp-cards-column {

@@ -10,6 +10,7 @@ import {
   TIMELINE_PATH_D,
   TIMELINE_VIEWBOX,
   TRAIL_DOTS,
+  applyStageScale,
   findPathProgressAtPoints,
   syncStageHeight,
 } from '../lib/timeline';
@@ -47,306 +48,343 @@ export const Experience = () => {
       const headingChars = Array.from(
         section.querySelectorAll<HTMLElement>('.exp-split-char'),
       );
+      const svgEl = section.querySelector<SVGSVGElement>('#exp-svg-stage');
       const theLineEl = section.querySelector<SVGPathElement>('.exp-the-line');
-      const [p1, p2, p3] = findPathProgressAtPoints(
-        theLineEl,
-        EXPERIENCE_ENTRIES.map((e) => ({ cx: e.ballCx, cy: e.ballCy })),
-      );
 
       const trailDotIds = ['trail-1', 'trail-2', 'trail-3', 'trail-4', 'trail-5'];
       const trailDots = trailDotIds
         .map((id) => section.querySelector<SVGCircleElement>(`#${id}`))
         .filter((el): el is SVGCircleElement => el !== null);
 
-      const handleSync = () => syncStageHeight(svgCol, cards);
-      handleSync();
-      ScrollTrigger.addEventListener('refreshInit', handleSync);
+      let currentKy = 1;
+      const syncAndScale = () => {
+        const nextKy = syncStageHeight(svgCol, cards);
+        const changed = Math.abs(nextKy - currentKy) > 0.002;
+        currentKy = nextKy;
+        applyStageScale(svgEl, currentKy);
+        return changed;
+      };
+
+      syncAndScale();
 
       const mm = gsap.matchMedia();
 
-      mm.add(
-        {
-          isDesktop: '(min-width: 700px)',
-          isMobile: '(max-width: 699px)',
-          reduceMotion: '(prefers-reduced-motion: reduce)',
-        },
-        (context) => {
-          const { reduceMotion } = context.conditions ?? {};
+      const buildAnimations = () => {
+        const [p1, p2, p3] = findPathProgressAtPoints(
+          theLineEl,
+          EXPERIENCE_ENTRIES.map((e) => ({ cx: e.ballCx, cy: e.guideY * currentKy + 1 })),
+        );
 
-          if (reduceMotion) {
-            gsap.set(headingChars, { autoAlpha: 1, y: 0, rotationX: 0 });
-            gsap.set('.exp-the-line', { drawSVG: '0% 100%' });
+        mm.add(
+          {
+            isDesktop: '(min-width: 700px)',
+            isMobile: '(max-width: 699px)',
+            reduceMotion: '(prefers-reduced-motion: reduce)',
+          },
+          (context) => {
+            const { reduceMotion } = context.conditions ?? {};
+
+            if (reduceMotion) {
+              gsap.set(headingChars, { autoAlpha: 1, y: 0, rotationX: 0 });
+              gsap.set('.exp-the-line', { drawSVG: '0% 100%' });
+              gsap.set('.exp-line01, .exp-line02, .exp-line03', {
+                autoAlpha: 1,
+                drawSVG: '0% 100%',
+              });
+              gsap.set('.exp-ball01', {
+                autoAlpha: 1,
+                motionPath: {
+                  path: '.exp-the-line',
+                  align: '.exp-the-line',
+                  alignOrigin: [0.5, 0.5],
+                  start: 1,
+                  end: 1,
+                },
+              });
+              gsap.set('.exp-ball02, .exp-ball03, .exp-ball04', {
+                autoAlpha: 1,
+                scale: 2,
+                transformOrigin: 'center',
+              });
+              gsap.set('.exp-text01, .exp-text02, .exp-text03', {
+                autoAlpha: 1,
+              });
+              gsap.set('.exp-present-glow-ring', {
+                autoAlpha: 1,
+                scale: 1.4,
+                transformOrigin: 'center',
+              });
+              gsap.set('.exp-trail-group', { autoAlpha: 0 });
+              gsap.set('.exp-card', {
+                autoAlpha: 1,
+                x: 0,
+                clearProps: 'transform',
+              });
+              gsap.set('.exp-card-anim', { autoAlpha: 1, y: 0, clearProps: 'transform' });
+              return () => {};
+            }
+
+            gsap.from(headingChars, {
+              y: 26,
+              autoAlpha: 0,
+              rotationX: -20,
+              stagger: 0.025,
+              duration: 0.65,
+              ease: 'power3.out',
+              clearProps: 'transform',
+              scrollTrigger: {
+                trigger: '.exp-header',
+                start: 'top 85%',
+                once: true,
+              },
+            });
+
+            gsap.to('.exp-bg-layer', {
+              yPercent: -10,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: section,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+              },
+            });
+
+            gsap.set('.exp-card', {
+              autoAlpha: 0,
+              x: 32,
+            });
+            gsap.set('.exp-card-anim', { autoAlpha: 0, y: 10 });
             gsap.set('.exp-line01, .exp-line02, .exp-line03', {
               autoAlpha: 1,
-              drawSVG: '0% 100%',
-            });
-            gsap.set('.exp-ball01', {
-              autoAlpha: 1,
-              motionPath: {
-                path: '.exp-the-line',
-                align: '.exp-the-line',
-                alignOrigin: [0.5, 0.5],
-                start: 1,
-                end: 1,
-              },
-            });
-            gsap.set('.exp-ball02, .exp-ball03, .exp-ball04', {
-              autoAlpha: 1,
-              scale: 2,
-              transformOrigin: 'center',
+              drawSVG: '0% 0%',
             });
             gsap.set('.exp-text01, .exp-text02, .exp-text03', {
-              autoAlpha: 1,
+              autoAlpha: 0,
             });
-            gsap.set('.exp-present-glow-ring', { autoAlpha: 1 });
-            gsap.set('.exp-trail-group', { autoAlpha: 0 });
-            gsap.set('.exp-card', {
-              autoAlpha: 1,
-              x: 0,
-              clearProps: 'transform',
+            gsap.set('.exp-promo-pulse-ring, .exp-present-glow-ring', {
+              autoAlpha: 0,
+              scale: 1,
+              transformOrigin: 'center',
             });
-            gsap.set('.exp-card-anim', { autoAlpha: 1, y: 0, clearProps: 'transform' });
-            return () => {};
-          }
 
-          gsap.from(headingChars, {
-            y: 26,
-            autoAlpha: 0,
-            rotationX: -20,
-            stagger: 0.025,
-            duration: 0.65,
-            ease: 'power3.out',
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: '.exp-header',
-              start: 'top 85%',
-              once: true,
-            },
-          });
-
-          gsap.to('.exp-bg-layer', {
-            yPercent: -10,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: true,
-            },
-          });
-
-          gsap.set('.exp-card', {
-            autoAlpha: 0,
-            x: 32,
-          });
-          gsap.set('.exp-card-anim', { autoAlpha: 0, y: 10 });
-          gsap.set('.exp-line01, .exp-line02, .exp-line03', {
-            autoAlpha: 1,
-            drawSVG: '0% 0%',
-          });
-          gsap.set('.exp-text01, .exp-text02, .exp-text03', {
-            autoAlpha: 0,
-          });
-
-          const trailTweens = trailDots.map((dot) =>
-            gsap.to(dot, {
-              motionPath: {
-                path: '.exp-the-line',
-                align: '.exp-the-line',
-                alignOrigin: [0.5, 0.5],
-              },
-              ease: 'none',
-              duration: 1,
-              paused: true,
-            }),
-          );
-
-          const pulses = gsap
-            .timeline()
-            // Node 1: FIA Global Technology — AI Engineer
-            .to(
-              '.exp-ball02',
-              {
-                duration: 0.05,
-                autoAlpha: 1,
-                scale: 2,
-                transformOrigin: 'center',
-                ease: 'elastic(2.5, 1)',
-              },
-              p1,
-            )
-            .to('.exp-text01', { duration: 0.03, autoAlpha: 1, ease: 'power2.out' }, p1)
-            .to(
-              '.exp-line01',
-              { drawSVG: '0% 100%', duration: 0.04, ease: 'power2.out' },
-              p1,
-            )
-            .to(
-              '.exp-card--1',
-              {
-                duration: 0.06,
-                autoAlpha: 1,
-                x: 0,
-                ease: 'power3.out',
-                clearProps: 'transform',
-              },
-              p1,
-            )
-            .to(
-              '.exp-card--1 .exp-card-anim',
-              {
-                duration: 0.04,
-                autoAlpha: 1,
-                y: 0,
-                stagger: 0.01,
-                ease: 'power2.out',
-                clearProps: 'transform',
-              },
-              p1 + 0.015,
-            )
-            // Node 2: Smart Analytica — AI Engineer
-            .to(
-              '.exp-ball03',
-              {
-                duration: 0.05,
-                autoAlpha: 1,
-                scale: 2,
-                transformOrigin: 'center',
-                ease: 'elastic(2.5, 1)',
-              },
-              p2,
-            )
-            .to('.exp-text02', { duration: 0.03, autoAlpha: 1, ease: 'power2.out' }, p2)
-            .to(
-              '.exp-line02',
-              { drawSVG: '0% 100%', duration: 0.04, ease: 'power2.out' },
-              p2,
-            )
-            .to(
-              '.exp-card--2',
-              {
-                duration: 0.06,
-                autoAlpha: 1,
-                x: 0,
-                ease: 'power3.out',
-                clearProps: 'transform',
-              },
-              p2,
-            )
-            .to(
-              '.exp-card--2 .exp-card-anim',
-              {
-                duration: 0.04,
-                autoAlpha: 1,
-                y: 0,
-                stagger: 0.01,
-                ease: 'power2.out',
-                clearProps: 'transform',
-              },
-              p2 + 0.015,
-            )
-            // Node 3: Smart Analytica — AI Engineer II (Promotion, Present)
-            .to(
-              '.exp-ball04',
-              {
-                duration: 0.05,
-                autoAlpha: 1,
-                scale: 2,
-                transformOrigin: 'center',
-                ease: 'elastic(2.5, 1)',
-              },
-              p3,
-            )
-            .to('.exp-text03', { duration: 0.03, autoAlpha: 1, ease: 'power2.out' }, p3)
-            .to(
-              '.exp-line03',
-              { drawSVG: '0% 100%', duration: 0.04, ease: 'power2.out' },
-              p3,
-            )
-            .fromTo(
-              '.exp-promo-pulse-ring',
-              { scale: 1, autoAlpha: 0.85 },
-              {
-                scale: 2.8,
-                autoAlpha: 0,
-                duration: 0.08,
-                ease: 'power2.out',
-                immediateRender: false,
-              },
-              p3,
-            )
-            .to(
-              '.exp-present-glow-ring',
-              { duration: 0.06, autoAlpha: 1, scale: 1.4, ease: 'power2.out' },
-              p3,
-            )
-            .to(
-              '.exp-card--3',
-              {
-                duration: 0.06,
-                autoAlpha: 1,
-                x: 0,
-                ease: 'power3.out',
-                clearProps: 'transform',
-              },
-              p3,
-            )
-            .to(
-              '.exp-card--3 .exp-card-anim',
-              {
-                duration: 0.04,
-                autoAlpha: 1,
-                y: 0,
-                stagger: 0.01,
-                ease: 'power2.out',
-                clearProps: 'transform',
-              },
-              p3 + 0.015,
-            );
-
-          const main = gsap
-            .timeline({
-              defaults: { duration: 1, ease: 'none' },
-              scrollTrigger: {
-                trigger: '.exp-svg-stage',
-                scrub: true,
-                start: 'top center',
-                end: 'bottom center',
-                invalidateOnRefresh: true,
-              },
-              onUpdate: () => {
-                const p = main.progress();
-                gsap.set('.exp-trail-group', { autoAlpha: p > 0.008 ? 1 : 0 });
-                trailTweens.forEach((tw, i) => {
-                  tw.progress(Math.max(0, p - (i + 1) * 0.012));
-                });
-              },
-            })
-            .to('.exp-ball01', { duration: 0.01, autoAlpha: 1 })
-            .from('.exp-the-line', { drawSVG: 0 }, 0)
-            .to(
-              '.exp-ball01',
-              {
+            const trailTweens = trailDots.map((dot) =>
+              gsap.to(dot, {
                 motionPath: {
                   path: '.exp-the-line',
                   align: '.exp-the-line',
                   alignOrigin: [0.5, 0.5],
                 },
-              },
-              0,
-            )
-            .add(pulses, 0);
+                ease: 'none',
+                duration: 1,
+                paused: true,
+              }),
+            );
 
-          return () => {
-            trailTweens.forEach((tw) => tw.kill());
-          };
-        },
-      );
+            const pulses = gsap
+              .timeline()
+              // Node 1: FIA Global Technology — AI Engineer
+              .to(
+                '.exp-ball02',
+                {
+                  duration: 0.05,
+                  autoAlpha: 1,
+                  scale: 2,
+                  transformOrigin: 'center',
+                  ease: 'elastic(2.5, 1)',
+                },
+                p1,
+              )
+              .to('.exp-text01', { duration: 0.03, autoAlpha: 1, ease: 'power2.out' }, p1)
+              .to(
+                '.exp-line01',
+                { drawSVG: '0% 100%', duration: 0.04, ease: 'power2.out' },
+                p1,
+              )
+              .to(
+                '.exp-card--1',
+                {
+                  duration: 0.06,
+                  autoAlpha: 1,
+                  x: 0,
+                  ease: 'power3.out',
+                  clearProps: 'transform',
+                },
+                p1,
+              )
+              .to(
+                '.exp-card--1 .exp-card-anim',
+                {
+                  duration: 0.04,
+                  autoAlpha: 1,
+                  y: 0,
+                  stagger: 0.01,
+                  ease: 'power2.out',
+                  clearProps: 'transform',
+                },
+                p1 + 0.015,
+              )
+              // Node 2: Smart Analytica — AI Engineer
+              .to(
+                '.exp-ball03',
+                {
+                  duration: 0.05,
+                  autoAlpha: 1,
+                  scale: 2,
+                  transformOrigin: 'center',
+                  ease: 'elastic(2.5, 1)',
+                },
+                p2,
+              )
+              .to('.exp-text02', { duration: 0.03, autoAlpha: 1, ease: 'power2.out' }, p2)
+              .to(
+                '.exp-line02',
+                { drawSVG: '0% 100%', duration: 0.04, ease: 'power2.out' },
+                p2,
+              )
+              .to(
+                '.exp-card--2',
+                {
+                  duration: 0.06,
+                  autoAlpha: 1,
+                  x: 0,
+                  ease: 'power3.out',
+                  clearProps: 'transform',
+                },
+                p2,
+              )
+              .to(
+                '.exp-card--2 .exp-card-anim',
+                {
+                  duration: 0.04,
+                  autoAlpha: 1,
+                  y: 0,
+                  stagger: 0.01,
+                  ease: 'power2.out',
+                  clearProps: 'transform',
+                },
+                p2 + 0.015,
+              )
+              // Node 3: Smart Analytica — AI Engineer II (Promotion, Present)
+              .to(
+                '.exp-ball04',
+                {
+                  duration: 0.05,
+                  autoAlpha: 1,
+                  scale: 2,
+                  transformOrigin: 'center',
+                  ease: 'elastic(2.5, 1)',
+                },
+                p3,
+              )
+              .to('.exp-text03', { duration: 0.03, autoAlpha: 1, ease: 'power2.out' }, p3)
+              .to(
+                '.exp-line03',
+                { drawSVG: '0% 100%', duration: 0.04, ease: 'power2.out' },
+                p3,
+              )
+              .fromTo(
+                '.exp-promo-pulse-ring',
+                { scale: 1, autoAlpha: 0.85, transformOrigin: 'center' },
+                {
+                  scale: 2.8,
+                  autoAlpha: 0,
+                  duration: 0.08,
+                  transformOrigin: 'center',
+                  ease: 'power2.out',
+                  immediateRender: false,
+                },
+                p3,
+              )
+              .to(
+                '.exp-present-glow-ring',
+                {
+                  duration: 0.06,
+                  autoAlpha: 1,
+                  scale: 1.4,
+                  transformOrigin: 'center',
+                  ease: 'power2.out',
+                },
+                p3,
+              )
+              .to(
+                '.exp-card--3',
+                {
+                  duration: 0.06,
+                  autoAlpha: 1,
+                  x: 0,
+                  ease: 'power3.out',
+                  clearProps: 'transform',
+                },
+                p3,
+              )
+              .to(
+                '.exp-card--3 .exp-card-anim',
+                {
+                  duration: 0.04,
+                  autoAlpha: 1,
+                  y: 0,
+                  stagger: 0.01,
+                  ease: 'power2.out',
+                  clearProps: 'transform',
+                },
+                p3 + 0.015,
+              );
+
+            const main = gsap
+              .timeline({
+                defaults: { duration: 1, ease: 'none' },
+                scrollTrigger: {
+                  trigger: '.exp-svg-stage',
+                  scrub: true,
+                  start: 'top center',
+                  end: 'bottom center',
+                  invalidateOnRefresh: true,
+                },
+                onUpdate: () => {
+                  const p = main.progress();
+                  gsap.set('.exp-trail-group', { autoAlpha: p > 0.008 ? 1 : 0 });
+                  trailTweens.forEach((tw, i) => {
+                    tw.progress(Math.max(0, p - (i + 1) * 0.012));
+                  });
+                },
+              })
+              .to('.exp-ball01', { duration: 0.01, autoAlpha: 1 })
+              .from('.exp-the-line', { drawSVG: 0 }, 0)
+              .to(
+                '.exp-ball01',
+                {
+                  motionPath: {
+                    path: '.exp-the-line',
+                    align: '.exp-the-line',
+                    alignOrigin: [0.5, 0.5],
+                  },
+                },
+                0,
+              )
+              .add(pulses, 0);
+
+            return () => {
+              trailTweens.forEach((tw) => tw.kill());
+            };
+          },
+        );
+      };
+
+      const handleRefreshInit = () => {
+        if (syncAndScale()) {
+          mm.revert();
+          buildAnimations();
+        }
+      };
+
+      buildAnimations();
+      ScrollTrigger.addEventListener('refreshInit', handleRefreshInit);
 
       let disposed = false;
       const refreshAfterFonts = () => {
         if (disposed) return;
-        handleSync();
+        handleRefreshInit();
         ScrollTrigger.refresh();
       };
 
@@ -359,7 +397,7 @@ export const Experience = () => {
 
       return () => {
         disposed = true;
-        ScrollTrigger.removeEventListener('refreshInit', handleSync);
+        ScrollTrigger.removeEventListener('refreshInit', handleRefreshInit);
         mm.revert();
       };
     },
@@ -395,7 +433,7 @@ export const Experience = () => {
             className="exp-svg-stage"
             xmlns="http://www.w3.org/2000/svg"
             viewBox={TIMELINE_VIEWBOX}
-            preserveAspectRatio="none"
+            preserveAspectRatio="xMidYMid meet"
           >
             <defs>
               <linearGradient

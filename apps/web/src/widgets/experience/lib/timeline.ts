@@ -1,9 +1,6 @@
-export const TIMELINE_VIEWBOX = '0 0 600 1200';
+import { EXPERIENCE_ENTRIES } from '../model/experience';
 
-// Starts off-screen left (x = -360, y = -200) with control point (-187, -92)
-// collinear with (-5, 0) -> (450, 230) so the tangent at (-5, 0) is exact C1.
-export const TIMELINE_PATH_D =
-  'M -360,-200 Q -187,-92 -5,0 Q 450 230 300 450 T 130 750 Q 100 850 300 1000 T 150 1200';
+export const TIMELINE_VIEWBOX = '0 0 600 1200';
 
 export const FAINT_GUIDE_Y = [800, 1000] as const;
 
@@ -19,22 +16,31 @@ const MOBILE_BREAKPOINT = 700;
 const MIN_CARD_GAP = 24;
 
 /**
- * Ensures the SVG stage column is tall enough on desktop so cards centered at
- * y = 201 / 401 / 601 (1/6, 2/6, 3/6 of 1200) never overlap each other, and
- * snaps card vertical centering to integer pixels to avoid subpixel blur.
+ * Builds the C1-continuous SVG path scaled vertically by `ky` so uniform
+ * `preserveAspectRatio="xMidYMid meet"` keeps balls round and labels unstretched.
+ */
+export function buildTimelinePathD(ky = 1): string {
+  return `M -360,${-200 * ky} Q -187,${-92 * ky} -5,0 Q 450 ${230 * ky} 300 ${450 * ky} T 130 ${750 * ky} Q 100 ${850 * ky} 300 ${1000 * ky} T 150 ${1200 * ky}`;
+}
+
+export const TIMELINE_PATH_D = buildTimelinePathD(1);
+
+/**
+ * Computes the vertical scale factor `ky` needed so cards never overlap,
+ * snaps card vertical centering to integer pixels, and returns `ky`.
  */
 export function syncStageHeight(
   svgCol: HTMLElement | null,
   cards: HTMLElement[],
-): void {
-  if (!svgCol) return;
+): number {
+  if (!svgCol) return 1;
 
   if (window.innerWidth < MOBILE_BREAKPOINT) {
     svgCol.style.minHeight = '';
     cards.forEach((card) => {
       card.style.marginTop = '';
     });
-    return;
+    return 1;
   }
 
   svgCol.style.minHeight = '';
@@ -50,6 +56,72 @@ export function syncStageHeight(
   cards.forEach((card) => {
     card.style.marginTop = `${-Math.round(card.offsetHeight / 2)}px`;
   });
+
+  const actualHeight = svgCol.getBoundingClientRect().height;
+  return svgColWidth > 0 ? Math.max(1, actualHeight / (svgColWidth * 2)) : 1;
+}
+
+/**
+ * Applies uniform `ky` scaling to the SVG viewBox, gradient, guides, labels,
+ * nodes, rings, and curved path so circles stay round and text unstretched.
+ */
+export function applyStageScale(svg: SVGSVGElement | null, ky: number): void {
+  if (!svg) return;
+
+  svg.setAttribute('viewBox', `0 0 600 ${Math.round(1200 * ky)}`);
+
+  const grad = svg.querySelector('#exp-spectrum-gradient');
+  if (grad) grad.setAttribute('y2', String(1200 * ky));
+
+  const guides = svg.querySelectorAll('.exp-guide-track, .exp-line-faint');
+  const guideYs = [
+    ...EXPERIENCE_ENTRIES.map((e) => e.guideY),
+    ...FAINT_GUIDE_Y,
+  ];
+  guides.forEach((el, i) => {
+    const baseY = guideYs[i];
+    if (baseY !== undefined) {
+      const y = baseY * ky;
+      el.setAttribute('d', `M 10 ${y} 600 ${y}`);
+    }
+  });
+
+  EXPERIENCE_ENTRIES.forEach((entry) => {
+    const conn = svg.querySelector(`.exp-line0${entry.nodeNumber}`);
+    if (conn) {
+      conn.setAttribute(
+        'd',
+        `M ${entry.connectorStartX} ${entry.guideY * ky} 600 ${entry.guideY * ky}`,
+      );
+    }
+
+    const label = svg.querySelector(`.exp-text0${entry.nodeNumber}`);
+    if (label) {
+      label.setAttribute('y', String(entry.guideY * ky - 10));
+    }
+
+    const ball = svg.querySelector(`.exp-ball0${entry.nodeNumber + 1}`);
+    if (ball) {
+      ball.setAttribute('cy', String(entry.guideY * ky + 1));
+    }
+  });
+
+  const promoCy = String(600 * ky + 1);
+  const pulseRing = svg.querySelector('.exp-promo-pulse-ring');
+  if (pulseRing) pulseRing.setAttribute('cy', promoCy);
+  const glowRing = svg.querySelector('.exp-present-glow-ring');
+  if (glowRing) glowRing.setAttribute('cy', promoCy);
+
+  const ball01 = svg.querySelector('.exp-ball01');
+  if (ball01) ball01.setAttribute('cy', String(-200 * ky));
+  svg.querySelectorAll('.exp-trail-dot').forEach((dot) => {
+    dot.setAttribute('cy', String(-200 * ky));
+  });
+
+  const theLine = svg.querySelector('.exp-the-line');
+  if (theLine) {
+    theLine.setAttribute('d', buildTimelinePathD(ky));
+  }
 }
 
 /**
