@@ -474,7 +474,7 @@ export const Experience = () => {
                   id={dot.id}
                   r={dot.r}
                   cx="-360"
-                  cy="-40"
+                  cy="-200"
                 />
               ))}
             </g>
@@ -486,7 +486,7 @@ export const Experience = () => {
               className="exp-ball exp-ball01"
               r="20"
               cx="-360"
-              cy="-40"
+              cy="-200"
               filter="url(#exp-glow-soft)"
             />
             {EXPERIENCE_ENTRIES.map((entry) => (

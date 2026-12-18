@@ -1,9 +1,9 @@
 export const TIMELINE_VIEWBOX = '0 0 600 1200';
 
-// Starts off-screen left (x = -360) and enters smoothly into (0, 0) so the
-// drawn line enters from the very left edge of the viewport at all widths.
+// Starts off-screen left (x = -360, y = -200) with control point (-187, -92)
+// collinear with (-5, 0) -> (450, 230) so the tangent at (-5, 0) is exact C1.
 export const TIMELINE_PATH_D =
-  'M -360,-40 Q -160,-20 -5,0 Q 450 230 300 450 T 130 750 Q 100 850 300 1000 T 150 1200';
+  'M -360,-200 Q -187,-92 -5,0 Q 450 230 300 450 T 130 750 Q 100 850 300 1000 T 150 1200';
 
 export const FAINT_GUIDE_Y = [800, 1000] as const;
 
