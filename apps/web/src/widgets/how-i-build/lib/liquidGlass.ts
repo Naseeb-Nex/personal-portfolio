@@ -164,7 +164,7 @@ export function applyLiquidGlass(
       strength,
       chromaticAberration,
     });
-    glassBox.style.backdropFilter = `blur(${blur / 2}px) url('${filterUrl}') blur(${blur}px) brightness(${brightness}) saturate(${saturate})`;
+    glassBox.style.backdropFilter = `url('${filterUrl}') blur(${blur}px) brightness(${brightness}) saturate(${saturate})`;
   } else {
     const fallback = `blur(${Math.round(w / 14)}px) saturate(180%)`;
     glassBox.style.setProperty('-webkit-backdrop-filter', fallback);

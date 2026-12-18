@@ -206,6 +206,9 @@
   --edge-r: 0;
   --edge-l: 0;
   --fill: 0;
+  --sheen: 36%;
+  --rim-x: 0.25;
+  --rim-y: 0.2;
 }
 
 .card-deal-section .deal-card.is-landed {
@@ -248,24 +251,87 @@
   --cx: -100px;
   --cy: -100px;
   box-shadow:
-    0 20px 46px -18px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(255, 255, 255, 0.1);
+    0 24px 54px -16px rgba(2, 4, 18, 0.86),
+    0 10px 26px -10px color-mix(in srgb, var(--tint) 32%, rgba(0, 0, 0, 0.65));
   transition: box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 1px inset gradient rim border: brighter top & light-facing edge, faint bottom edge */
+.card-deal-section .deal-flat::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    calc(125deg + (var(--rim-x, 0.25) - 0.5) * 45deg),
+    rgba(218, 234, 255, 0.62) 0%,
+    color-mix(in srgb, var(--tint) 55%, rgba(165, 200, 255, 0.36)) 28%,
+    rgba(130, 165, 255, 0.14) 64%,
+    rgba(90, 120, 255, 0.08) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
 }
 
 .card-deal-section .deal-card.is-landed.is-hovered .deal-flat {
   box-shadow:
-    0 28px 60px -16px rgba(0, 0, 0, 0.85),
-    0 0 0 1px rgba(255, 255, 255, 0.22);
+    0 32px 68px -16px rgba(2, 4, 18, 0.92),
+    0 14px 32px -10px color-mix(in srgb, var(--tint) 45%, rgba(0, 0, 0, 0.72));
 }
 
+/* Translucent glassy blue body + caustic glow */
 .card-deal-section .lg-overlay-bg {
   position: absolute;
   inset: 0;
   z-index: 1;
   border-radius: inherit;
-  background: rgba(8, 10, 22, 0.32);
+  background:
+    radial-gradient(
+      90% 70% at calc(16% + var(--rim-x, 0.25) * 40%) calc(12% + var(--rim-y, 0.2) * 32%),
+      color-mix(in srgb, var(--tint) 42%, rgba(160, 205, 255, 0.32)) 0%,
+      transparent 66%
+    ),
+    radial-gradient(
+      70% 55% at 86% 92%,
+      color-mix(in srgb, var(--tint) 24%, rgba(60, 110, 255, 0.16)) 0%,
+      transparent 62%
+    ),
+    linear-gradient(
+      142deg,
+      color-mix(in srgb, color-mix(in srgb, var(--tint) 62%, #8eb8ff) 40%, transparent) 0%,
+      color-mix(in srgb, color-mix(in srgb, var(--tint) 48%, #1d2268) 38%, transparent) 48%,
+      color-mix(in srgb, color-mix(in srgb, var(--tint) 30%, #070b24) 64%, transparent) 100%
+    );
   pointer-events: none;
+}
+
+/* Sweeping specular sheen band driven by scroll progress + card tilt */
+.card-deal-section .lg-overlay-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(195, 222, 255, 0.06) 36%,
+    rgba(228, 240, 255, 0.18) 44%,
+    rgba(255, 255, 255, 0.26) 48%,
+    rgba(190, 218, 255, 0.1) 53%,
+    transparent 64%
+  );
+  background-size: 240% 240%;
+  background-position: var(--sheen, 36%) 50%;
 }
 
 .card-deal-section .lg-filter-layer {
@@ -282,8 +348,9 @@
   border-radius: inherit;
   background: transparent;
   box-shadow:
-    inset 0 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+    inset 0 1px 0 0 rgba(225, 238, 255, 0.36),
+    inset 0 18px 34px -16px color-mix(in srgb, var(--tint) 38%, rgba(165, 205, 255, 0.22)),
+    inset 0 -20px 34px -16px rgba(4, 7, 26, 0.65);
 }
 
 .card-deal-section .lg-content {
@@ -355,6 +422,11 @@
   box-shadow: none;
 }
 
+.card-deal-section .lg-content--invert .deal-card-face::before,
+.card-deal-section .lg-content--invert .deal-card-face::after {
+  content: none;
+}
+
 .card-deal-section .lg-content--invert .deal-card-title,
 .card-deal-section .lg-content--invert .deal-card-line {
   color: #000000;
@@ -367,11 +439,16 @@
   inset: 0;
 }
 
-/* During curled strip flight, keep opaque dark glass fill + no internal border lines so strip overlaps never show lines */
+/* During curled strip flight, keep layered deep glassy blue fill + no internal border seams across strips */
 .card-deal-section .deal-strips .face-layer:first-child {
-  --deal-bg: #110d1b;
+  --deal-bg: linear-gradient(
+    142deg,
+    color-mix(in srgb, var(--tint) 38%, #1e2758) 0%,
+    color-mix(in srgb, var(--tint) 24%, #0d102c) 52%,
+    #060818 100%
+  );
   --deal-border: transparent;
-  --deal-highlight: transparent;
+  --deal-highlight: rgba(195, 220, 255, 0.24);
 }
 
 /* Once flat inside .lg-content, face-layer stays transparent so LiquidGlass refraction shines through */
@@ -382,11 +459,22 @@
 }
 
 .card-deal-section .face-tinted {
-  --deal-bg: var(--tint);
+  --deal-bg:
+    radial-gradient(
+      85% 65% at calc(18% + var(--rim-x, 0.25) * 38%) calc(14% + var(--rim-y, 0.2) * 30%),
+      color-mix(in srgb, var(--tint) 52%, rgba(175, 212, 255, 0.36)) 0%,
+      transparent 64%
+    ),
+    linear-gradient(
+      142deg,
+      color-mix(in srgb, color-mix(in srgb, var(--tint) 76%, #9bc2ff) 78%, transparent) 0%,
+      color-mix(in srgb, color-mix(in srgb, var(--tint) 82%, #291c82) 76%, transparent) 48%,
+      color-mix(in srgb, color-mix(in srgb, var(--tint) 58%, #0c1036) 84%, transparent) 100%
+    );
   --deal-ink: var(--tint-ink);
-  --deal-mute: rgba(255, 255, 255, 0.86);
+  --deal-mute: rgba(255, 255, 255, 0.88);
   --deal-border: transparent;
-  --deal-highlight: transparent;
+  --deal-highlight: rgba(225, 240, 255, 0.42);
   mask-image: radial-gradient(
     circle at 100% 0%,
     #000 calc(var(--fill) * 150% - 40%),
@@ -397,6 +485,27 @@
     #000 calc(var(--fill) * 150% - 40%),
     transparent calc(var(--fill) * 150%)
   );
+}
+
+/* Specular reflection sheen on tinted/curling face below crisp text */
+.card-deal-section .face-tinted .deal-card-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(205, 228, 255, 0.08) 37%,
+    rgba(235, 245, 255, 0.24) 46%,
+    rgba(255, 255, 255, 0.32) 49%,
+    rgba(195, 220, 255, 0.1) 55%,
+    transparent 66%
+  );
+  background-size: 240% 240%;
+  background-position: var(--sheen, 36%) 50%;
 }
 
 .card-deal-section .face-shade {
@@ -416,12 +525,14 @@
 }
 
 .card-deal-section .face-shade--left {
-  background: linear-gradient(90deg, var(--shade), transparent 45%);
+  background: linear-gradient(90deg, rgba(190, 220, 255, 0.18), transparent 28%),
+    linear-gradient(90deg, var(--shade), transparent 45%);
   opacity: var(--edge-l);
 }
 
 /* Card typography (container query width) */
 .card-deal-section .deal-card-face {
+  position: relative;
   width: 100%;
   height: 100%;
   background: var(--deal-bg, transparent);
@@ -433,11 +544,24 @@
 }
 
 .card-deal-section .deal-card-inner {
+  position: relative;
+  z-index: 2;
   display: flex;
   height: 100%;
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(18px, 6cqw, 30px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-deal-section .deal-flat,
+  .card-deal-section .tilt-glare {
+    transition: none;
+  }
+  .card-deal-section .lg-overlay-bg::after,
+  .card-deal-section .face-tinted .deal-card-face::after {
+    background-position: 36% 50%;
+  }
 }
 
 .card-deal-section .deal-card-title {
