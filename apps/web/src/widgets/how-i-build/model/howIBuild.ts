@@ -25,9 +25,9 @@ export const LIQUID_GLASS_CONFIG = {
   depth: 10,
   strength: 85,
   chromaticAberration: 1.5,
-  blur: 0,
-  saturate: 1.35,
-  brightness: 1.05,
+  blur: 6,
+  saturate: 1.55,
+  brightness: 1.08,
 } as const;
 
 export const HOW_I_BUILD_ITEMS: readonly HowIBuildItem[] = [

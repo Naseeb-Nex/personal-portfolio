@@ -512,6 +512,29 @@ export const HowIBuild = () => {
           flatEl.style.transform = '';
         }
 
+        if (reduced) {
+          el.style.setProperty('--sheen', '36%');
+          el.style.setProperty('--rim-x', '0.25');
+          el.style.setProperty('--rim-y', '0.2');
+        } else {
+          const tiltX = st.landed ? st.ry.v / TILT_MAX : -ry / 62;
+          const tiltY = st.landed ? -st.rx.v / TILT_MAX : rx / 28;
+          const sheenPos = clamp(
+            0.14 + P * 0.72 + tiltX * 0.35 + ((i % 3) - 1) * 0.08,
+            -0.15,
+            1.15,
+          );
+          el.style.setProperty('--sheen', `${(sheenPos * 100).toFixed(1)}%`);
+          el.style.setProperty(
+            '--rim-x',
+            clamp(0.32 + tiltX * 0.45, 0, 1).toFixed(3),
+          );
+          el.style.setProperty(
+            '--rim-y',
+            clamp(0.24 + tiltY * 0.45, 0, 1).toFixed(3),
+          );
+        }
+
         landed += smooth(clamp((t - 0.6) / 0.4)) / n;
       });
       stage!.classList.toggle('is-all-flat', allFlat);
