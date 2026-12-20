@@ -70,6 +70,9 @@
 }
 
 .exp-section-title {
+  position: relative;
+  display: block;
+  width: 100%;
   font-family: var(--exp-font-display);
   font-size: var(--text-display-lg-size, 62px);
   font-weight: var(--text-display-lg-weight, 500);
@@ -77,16 +80,38 @@
   letter-spacing: var(--text-display-lg-ls, -3.1px);
   font-feature-settings: var(--text-display-lg-features, normal);
   color: var(--exp-ink);
-  perspective: 600px;
+  margin: 0 auto;
 }
 
-.exp-split-word {
-  display: inline-block;
+.exp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
   white-space: nowrap;
+  border: 0;
 }
 
-.exp-split-char {
-  display: inline-block;
+.exp-title-svg {
+  display: block;
+  width: 100%;
+  max-width: 434px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.exp-title-glyph {
+  fill: var(--exp-ink);
+  fill-opacity: 0;
+  stroke: url(#exp-title-gradient);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-opacity: 1;
 }
 
 .exp-stage {
@@ -364,6 +389,10 @@
 
   .exp-header {
     padding: 0 16px;
+  }
+
+  .exp-title-svg {
+    max-width: 340px;
   }
 
   .exp-stage {

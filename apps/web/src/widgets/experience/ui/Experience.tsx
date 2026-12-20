@@ -1,10 +1,11 @@
-import { Fragment, useRef } from 'react';
+import { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { useGSAP } from '@gsap/react';
 import { EXPERIENCE_ENTRIES, EXPERIENCE_HEADER } from '../model/experience';
+import { TITLE_GLYPHS, TITLE_VIEWBOX } from '../model/titlePaths';
 import {
   FAINT_GUIDE_Y,
   TIMELINE_PATH_D,
@@ -18,22 +19,6 @@ import './Experience.css';
 
 gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, MotionPathPlugin, useGSAP);
 
-function renderSplitHeading(text: string) {
-  const words = text.trim().split(/\s+/);
-  return words.map((word, wordIdx) => (
-    <Fragment key={wordIdx}>
-      <span className="exp-split-word" aria-hidden="true">
-        {Array.from(word).map((ch, charIdx) => (
-          <span className="exp-split-char" key={charIdx}>
-            {ch}
-          </span>
-        ))}
-      </span>
-      {wordIdx < words.length - 1 ? ' ' : null}
-    </Fragment>
-  ));
-}
-
 export const Experience = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const svgColRef = useRef<HTMLDivElement>(null);
@@ -45,8 +30,8 @@ export const Experience = () => {
       if (!section || !svgCol) return;
 
       const cards = Array.from(section.querySelectorAll<HTMLElement>('.exp-card'));
-      const headingChars = Array.from(
-        section.querySelectorAll<HTMLElement>('.exp-split-char'),
+      const titleGlyphs = Array.from(
+        section.querySelectorAll<SVGPathElement>('.exp-title-glyph'),
       );
       const svgEl = section.querySelector<SVGSVGElement>('#exp-svg-stage');
       const theLineEl = section.querySelector<SVGPathElement>('.exp-the-line');
@@ -85,7 +70,11 @@ export const Experience = () => {
             const { reduceMotion } = context.conditions ?? {};
 
             if (reduceMotion) {
-              gsap.set(headingChars, { autoAlpha: 1, y: 0, rotationX: 0 });
+              gsap.set(titleGlyphs, {
+                drawSVG: '0% 100%',
+                fillOpacity: 1,
+                strokeOpacity: 0,
+              });
               gsap.set('.exp-the-line', { drawSVG: '0% 100%' });
               gsap.set('.exp-line01, .exp-line02, .exp-line03', {
                 autoAlpha: 1,
@@ -124,20 +113,50 @@ export const Experience = () => {
               return () => {};
             }
 
-            gsap.from(headingChars, {
-              y: 26,
-              autoAlpha: 0,
-              rotationX: -20,
-              stagger: 0.025,
-              duration: 0.65,
-              ease: 'power3.out',
-              clearProps: 'transform',
+            gsap.set(titleGlyphs, {
+              drawSVG: '0% 0%',
+              fillOpacity: 0,
+              strokeOpacity: 1,
+            });
+
+            const titleTl = gsap.timeline({
               scrollTrigger: {
                 trigger: '.exp-header',
                 start: 'top 85%',
-                once: true,
+                endTrigger: '.exp-svg-stage',
+                end: 'top center',
+                scrub: true,
+                invalidateOnRefresh: true,
               },
             });
+
+            titleTl
+              .to(titleGlyphs, {
+                drawSVG: '0% 100%',
+                duration: 0.35,
+                stagger: 0.04,
+                ease: 'power1.inOut',
+              })
+              .to(
+                titleGlyphs,
+                {
+                  fillOpacity: 1,
+                  duration: 0.25,
+                  stagger: 0.015,
+                  ease: 'power2.out',
+                },
+                '>-0.12',
+              )
+              .to(
+                titleGlyphs,
+                {
+                  strokeOpacity: 0,
+                  duration: 0.2,
+                  stagger: 0.01,
+                  ease: 'power2.out',
+                },
+                '<+0.05',
+              );
 
             gsap.to('.exp-bg-layer', {
               yPercent: -10,
@@ -422,7 +441,37 @@ export const Experience = () => {
           className="exp-section-title"
           aria-label={EXPERIENCE_HEADER.title}
         >
-          {renderSplitHeading(EXPERIENCE_HEADER.title)}
+          <span className="exp-sr-only">{EXPERIENCE_HEADER.title}</span>
+          <svg
+            className="exp-title-svg"
+            viewBox={TITLE_VIEWBOX}
+            role="presentation"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <linearGradient
+                id="exp-title-gradient"
+                gradientUnits="userSpaceOnUse"
+                x1="0"
+                y1="0"
+                x2="434"
+                y2="0"
+              >
+                <stop offset="0%" stopColor="var(--spectrum-stop-1, #FFE5F1)" />
+                <stop offset="50%" stopColor="var(--spectrum-stop-2, #F042FF)" />
+                <stop offset="100%" stopColor="var(--spectrum-stop-3, #7226FF)" />
+              </linearGradient>
+            </defs>
+            {TITLE_GLYPHS.map((glyph) => (
+              <path
+                key={glyph.id}
+                id={glyph.id}
+                className="exp-title-glyph"
+                d={glyph.d}
+              />
+            ))}
+          </svg>
         </h2>
       </header>
 

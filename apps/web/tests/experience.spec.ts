@@ -20,7 +20,7 @@ test.describe('Experience section', () => {
 
     const section = page.locator('#experience');
     await expect(section).toBeVisible();
-    await expect(section.locator('#experience-heading')).toContainText('Experience');
+    await expect(section.locator('#experience-heading')).toContainText('The road so far.');
 
     // Before scrolling into the SVG timeline, cards must be hidden
     await section.locator('.exp-header').scrollIntoViewIfNeeded();
